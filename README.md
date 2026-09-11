@@ -35,3 +35,55 @@ El portal de cara al usuario/cliente final cuenta con una navegación intuitiva 
 
 **📞 Contáctanos:**
   - Información detallada sobre la ubicación física y canales directos para contactar al propietario y área de ventas.
+
+## ⚙️ Funcionalidades del Panel Administrativo
+
+El panel de control del administrador reúne los módulos esenciales para la gestión integral del negocio:
+
+**📊 Dashboard:** Resumen en tiempo real del estado general del negocio, incluyendo alertas de stock, pedidos pendientes y balance general de movimientos y productos.
+
+**🛒 Pedidos:** Módulo CRUD completo para **crear, editar, ver, eliminar y exportar** pedidos mayoristas.
+
+**👥 Clientes:** Módulo CRUD para **crear, editar, ver, eliminar y exportar** la base de datos de clientes.
+
+**📦 Productos:** Módulo para **crear, editar, ver, exportar e importar** masivamente los artículos del catálogo.
+
+**🎨 Variantes de Productos:** Módulo CRUD para **crear, editar y ver** las diferentes presentaciones y especificaciones técnicas de cada producto.
+
+**🛠️ Servicios:** Módulo para **crear, editar, ver y deshabilitar** los tipos de servicios de plastificado.
+
+**📄 Órdenes de Servicio:** Módulo operativo para **crear, editar, ver, cancelar y exportar** las órdenes de plastificado de piezas.
+
+**🔄 Movimientos (Inventario):** Módulo de trazabilidad para **crear, editar, ver, exportar y consultar el historial** completo de entradas (producción) y salidas (ventas) de mercancía.
+
+**🔐 Administradores:** Módulo de control de acceso para **crear, editar, ver, deshabilitar y gestionar permisos específicos** para los usuarios administrativos del sistema.
+
+**👥 Roles del sistema**:
+El sistema contempla diferentes niveles de acceso según el rol del usuario y los permisos asignados.
+
+**🔐 Seguridad**:
+El sistema contempla control de acceso mediante usuarios, roles y permisos para restringir las funcionalidades según el tipo de usuario.
+
+## 📈 Estado del proyecto
+🚧 En desarrollo.
+
+Actualmente se encuentran en proceso de implementación y conexión con la base de datos los diferentes módulos administrativos y del cliente.
+
+## 👨‍💻 Autores
+Proyecto desarrollado por aprendices del programa de Análisis y Desarrollo de Software (ADSO) del SENA:
+
+Diana Carolina Santofimio
+
+Sara Estefania Jimenez
+
+Sandra Valentina Rodríguez
+
+David Santiago Villareal
+
+## 🏛️ Institución y Empresa Beneficiaria
+Centro de Formación: SENA (Servicio Nacional de Aprendizaje) — Ficha 3406013
+
+Cliente / Proyecto Real: FILUMJAR SAS
+
+## 📄 Licencia
+Este proyecto fue desarrollado con fines académicos y de formación.
