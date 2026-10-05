@@ -15,12 +15,6 @@ import canastasImage from "@/assets/imgs/Home/canastas.jpg";
 import rejillasThreeImage from "@/assets/imgs/Home/rejillas-3.jpg";
 import loceroTwoImage from "@/assets/imgs/Home/locero-2.jpg";
 
-/* =====================================================
-   DATOS
-   Fuera del componente para que no se recreen en cada render.
-   Más adelante estos arreglos pueden venir de la API.
-   ===================================================== */
-
 const PRODUCTS = [
   {
     id: "plateros",
