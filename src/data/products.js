@@ -1,12 +1,12 @@
 // Datos de ejemplo del catálogo.
 // Cuando exista la API / base de datos, este archivo se reemplaza por el fetch.
 
-import locero_casita from '@/assets/imgs/locero-casita.jpg'
-import locero_pared from '@/assets/imgs/locero-pared.jpg'
-import champucera from '@/assets/imgs/champucera.jpg'
-import champucera_doble from '@/assets/imgs/champucera-doble.jpg'
-import portavasos from '@/assets/imgs/portavasos.jpg'
-import organizador_multiuso from '@/assets/imgs/organizador-multiuso.avif'
+import locero_casita from '@/assets/img/product/locero-casita.jpg'
+import locero_pared from '@/assets/img/product/locero-pared.jpg'
+import champucera from '@/assets/img/product/champucera.jpg'
+import champucera_doble from '@/assets/img/product/champucera-doble.jpg'
+import portavasos from '@/assets/img/product/portavasos.jpg'
+import organizador_multiuso from '@/assets/img/product/organizador-multiuso.avif'
 export const FILTER_ALL = 'all'
 
 export const categories = ['Cocina', 'Baño', 'Habitación']
