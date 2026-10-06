@@ -3,22 +3,20 @@
    ============================================================ */
 
 .nosotros {
+  /* Un solo valor controla el padding de TODAS las tarjetas */
+  --nosotros-card-padding: clamp(1.5rem, 2.5vw, 2rem);
+
   width: 100%;
   background: #f0f5f6;
-  color: #ffffff;
 }
-
 
 /* ============================================================
    ENCABEZADO
    ============================================================ */
 
 .nosotros-header {
-  background: linear-gradient(
-    135deg,
-    #3b8f9d 0%,
-    #00515c 100%
-  );
+  background: linear-gradient(135deg, #3b8f9d 0%, #00515c 100%);
+  color: #ffffff;
 }
 
 .nosotros-header h1 {
@@ -29,7 +27,6 @@
   font-size: clamp(1rem, 2vw, 1.25rem);
 }
 
-
 /* ============================================================
    CONTENIDO
    ============================================================ */
@@ -38,13 +35,17 @@
   background: #f0f5f6;
 }
 
-
 /* ============================================================
    TARJETAS PRINCIPALES
+   (la distribución en columna de la tarjeta izquierda se hace
+   en el JSX con las clases de Bootstrap d-flex flex-column)
    ============================================================ */
 
 .nosotros-card {
+  padding: var(--nosotros-card-padding);
+
   background: #005561;
+  color: #ffffff;
   border-radius: 0.45rem;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
 
@@ -53,63 +54,66 @@
     box-shadow 0.25s ease;
 }
 
-.nosotros-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 10px 25px rgba(10, 46, 56, 0.18);
+.nosotros-card p {
+  font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
+  line-height: 1.65;
 }
-
 
 /* ============================================================
    ESTADÍSTICAS
    ============================================================ */
 
 .nosotros-stat {
+  padding: clamp(1.25rem, 2vw, 1.5rem);
+
   background: #f0f5f6;
   color: #07566a;
   border-radius: 0.45rem;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .nosotros-stat div:first-child {
   line-height: 1.2;
+  
 }
 
 .nosotros-stat div:last-child {
   font-size: 0.9rem;
 }
 
+/* ============================================================
+   HOVER (solo con puntero; en táctil se queda "pegado")
+   ============================================================ */
 
-/* =========================================================
-   ANIMACIONES
-   ========================================================= */
+@media (hover: hover) {
+  .nosotros-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(10, 46, 56, 0.15);
+  }
+
+  .nosotros-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(10, 46, 56, 0.12);
+  }
+}
+
+/* ============================================================
+   ANIMACIONES DE ENTRADA
+   Se usa "backwards" y no "both": con "both" la animación se queda
+   aplicando transform al terminar y bloquea el translateY del hover.
+   ============================================================ */
 
 .nosotros-header {
-  animation: nosotrosHeader 0.7s ease-out both;
+  animation: nosotrosHeader 0.7s ease-out backwards;
 }
 
 .nosotros-card {
-  animation: nosotrosCard 0.7s ease-out both;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
+  animation: nosotrosCard 0.7s ease-out backwards;
 }
 
-.nosotros-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(10, 46, 56, 0.15);
-}
-
-.nosotros-stat {
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.nosotros-stat:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 14px rgba(10, 46, 56, 0.12);
-}
-
-/* Entrada del encabezado */
 @keyframes nosotrosHeader {
   from {
     opacity: 0;
@@ -122,7 +126,6 @@
   }
 }
 
-/* Entrada de las tarjetas */
 @keyframes nosotrosCard {
   from {
     opacity: 0;
@@ -135,7 +138,6 @@
   }
 }
 
-/* Reduce las animaciones si el usuario las tiene desactivadas */
 @media (prefers-reduced-motion: reduce) {
   .nosotros-header,
   .nosotros-card {
@@ -145,30 +147,5 @@
   .nosotros-card,
   .nosotros-stat {
     transition: none;
-  }
-}
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-
-@media (max-width: 991.98px) {
-  .nosotros-header .container {
-    text-align: center;
-  }
-}
-
-@media (max-width: 575.98px) {
-  .nosotros-card {
-    padding: 1.5rem !important;
-  }
-
-  .nosotros-card p {
-    font-size: 0.9rem;
-    line-height: 1.65;
-  }
-
-  .nosotros-stat {
-    padding: 1.25rem !important;
   }
 }
