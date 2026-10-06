@@ -4,16 +4,16 @@ import { Link } from "react-router-dom"; // si aún no usan react-router, cambie
 
 import { useHomeCarousel } from "./Home.js";
 
-import { ArrowRight, ChevronLeft, ChevronRight, FileEarmarkCheckFill, GearFill, Truck } from "react-bootstrap-icons";
+import { ArrowRight, ChevronLeft, ChevronRight, FileEarmarkCheckFill, GearFill, Truck, BoxSeamFill } from "react-bootstrap-icons";
 
-import heroImage from "@/assets/imgs/Home/hero-home.jpeg";
-import platerosImage from "@/assets/imgs/Home/plateros.png";
-import locerosImage from "@/assets/imgs/Home/loceros.jpg";
-import rejillasImage from "@/assets/imgs/Home/rejillas.jpg";
-import rejillasTwoImage from "@/assets/imgs/Home/rejillas-2.webp";
-import canastasImage from "@/assets/imgs/Home/canastas.jpg";
-import rejillasThreeImage from "@/assets/imgs/Home/rejillas-3.jpg";
-import loceroTwoImage from "@/assets/imgs/Home/locero-2.jpg";
+import heroImage from "@/assets/img/product/hero-home.jpeg";
+import platerosImage from "@/assets/img/product/plateros.png";
+import locerosImage from "@/assets/img/product/loceros.jpg";
+import rejillasImage from "@/assets/img/product/rejillas.jpg";
+import rejillasTwoImage from "@/assets/img/product/rejillas-2.webp";
+import canastasImage from "@/assets/img/product/canastas.jpg";
+import rejillasThreeImage from "@/assets/img/product/rejillas-3.jpg";
+import loceroTwoImage from "@/assets/img/product/locero-2.jpg";
 
 const PRODUCTS = [
   {
@@ -96,7 +96,7 @@ const BENEFITS = [
   {
     title: "Entrega rápida",
     description: "Procesos ágiles para entregas eficientes y seguras.",
-    icon: <Truck aria-hidden="true" />,
+    icon: <BoxSeamFill aria-hidden="true" />,
   },
 ];
 
@@ -169,8 +169,8 @@ return (
             </button>
 
             <div className="home-catalog__track" ref={trackRef} onScroll={updateCarousel}>
-              {PRODUCTS.map((product) => (
-                <div className="home-catalog__item" key={product.id}>
+              {[...PRODUCTS, ...PRODUCTS].map((product, index) => (
+                <div className="home-catalog__item" key={`${product.id}-${index}`}>
                   <article className="product-card">
                     <div className="product-card__image-wrapper">
                       <img src={product.image} alt={product.alt} className="product-card__image" loading="lazy" decoding="async" />

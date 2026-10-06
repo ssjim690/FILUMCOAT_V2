@@ -51,7 +51,7 @@
   margin: 0 0 1.25rem;
   color: #ffffff;
   /* Un solo clamp reemplaza los 3 tamaños que había en los media queries */
-  font-size: clamp(2rem, 4.5vw + 0.5rem, 4rem);
+  font-size: clamp(1.8rem, 4vw + 0.4rem, 3.5rem);
   font-weight: 700;
   line-height: 1.1;
 }

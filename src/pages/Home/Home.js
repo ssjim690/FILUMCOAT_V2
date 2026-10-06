@@ -6,36 +6,44 @@ export function useHomeCarousel() {
   const [carousel, setCarousel] = useState({
     page: 0,
     pages: 1,
-    atStart: true,
-    atEnd: true,
+    atStart: false,
+    atEnd: false,
   });
 
   const updateCarousel = useCallback(() => {
     const track = trackRef.current;
-
     if (!track) return;
 
     const { scrollLeft, scrollWidth, clientWidth } = track;
 
+    // Tenemos dos copias de PRODUCTS
+    const originalWidth = scrollWidth / 2;
+
     const pages = Math.max(
       1,
-      Math.ceil((scrollWidth - 2) / clientWidth)
+      Math.ceil((originalWidth - 2) / clientWidth)
     );
 
-    const atStart = scrollLeft <= 2;
+    /*
+     * Si pasamos a la segunda copia,
+     * mantenemos la misma posición pero
+     * dentro de la primera copia.
+     */
+    if (scrollLeft >= originalWidth) {
+      track.scrollLeft = scrollLeft - originalWidth;
+      return;
+    }
 
-    const atEnd =
-      scrollLeft + clientWidth >= scrollWidth - 2;
-
-    const page = atEnd
-      ? pages - 1
-      : Math.round(scrollLeft / clientWidth);
+    const page = Math.min(
+      pages - 1,
+      Math.round(scrollLeft / clientWidth)
+    );
 
     setCarousel({
       page,
       pages,
-      atStart,
-      atEnd,
+      atStart: false,
+      atEnd: false,
     });
   }, []);
 
@@ -51,7 +59,6 @@ export function useHomeCarousel() {
 
   useEffect(() => {
     const track = trackRef.current;
-
     if (!track) return;
 
     const reduceMotion = window
@@ -63,20 +70,38 @@ export function useHomeCarousel() {
     const interval = setInterval(() => {
       const { scrollLeft, scrollWidth, clientWidth } = track;
 
-      const atEnd =
-        scrollLeft + clientWidth >= scrollWidth - 2;
+      const originalWidth = scrollWidth / 2;
 
-      if (atEnd) {
-        track.scrollTo({
-          left: 0,
-          behavior: "smooth",
-        });
-      } else {
+      /*
+       * Calculamos la siguiente posición.
+       */
+      const nextPosition = scrollLeft + clientWidth;
+
+      /*
+       * Si la siguiente posición entra en la segunda copia,
+       * hacemos primero el salto invisible a la primera copia.
+       */
+      if (nextPosition >= originalWidth) {
+        const equivalentPosition =
+          nextPosition - originalWidth;
+
+        track.scrollLeft = equivalentPosition;
+
+        /*
+         * Después continuamos normalmente.
+         */
         track.scrollBy({
           left: clientWidth,
           behavior: "smooth",
         });
+
+        return;
       }
+
+      track.scrollBy({
+        left: clientWidth,
+        behavior: "smooth",
+      });
     }, 4000);
 
     return () => {
@@ -86,15 +111,50 @@ export function useHomeCarousel() {
 
   const scrollCatalog = (direction) => {
     const track = trackRef.current;
-
     if (!track) return;
 
     const reduceMotion = window
       .matchMedia("(prefers-reduced-motion: reduce)")
       .matches;
 
+    const { scrollLeft, scrollWidth, clientWidth } = track;
+
+    const originalWidth = scrollWidth / 2;
+
+    /*
+     * SIGUIENTE
+     */
+    if (direction > 0) {
+      const nextPosition = scrollLeft + clientWidth;
+
+      if (nextPosition >= originalWidth) {
+        track.scrollLeft = nextPosition - originalWidth;
+
+        track.scrollBy({
+          left: clientWidth,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+
+        return;
+      }
+    }
+
+    /*
+     * ANTERIOR
+     */
+    if (direction < 0 && scrollLeft <= 2) {
+      track.scrollLeft = originalWidth;
+
+      track.scrollBy({
+        left: -clientWidth,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+
+      return;
+    }
+
     track.scrollBy({
-      left: direction * track.clientWidth,
+      left: direction * clientWidth,
       behavior: reduceMotion ? "auto" : "smooth",
     });
   };
