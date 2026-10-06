@@ -1,3 +1,4 @@
+
 import { PersonFill, CartFill } from "react-bootstrap-icons";
 
 function Navbar() {
@@ -17,7 +18,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="#nosotros">
+              <a className="nav-link" href="/nosotros">
                 Nosotros
               </a>
             </li>
