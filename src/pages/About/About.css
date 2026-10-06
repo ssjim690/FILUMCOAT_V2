@@ -1,0 +1,174 @@
+/* ============================================================
+   NOSOTROS
+   ============================================================ */
+
+.nosotros {
+  width: 100%;
+  background: #f0f5f6;
+  color: #ffffff;
+}
+
+
+/* ============================================================
+   ENCABEZADO
+   ============================================================ */
+
+.nosotros-header {
+  background: linear-gradient(
+    135deg,
+    #3b8f9d 0%,
+    #00515c 100%
+  );
+}
+
+.nosotros-header h1 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+}
+
+.nosotros-header p {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+
+/* ============================================================
+   CONTENIDO
+   ============================================================ */
+
+.nosotros-content {
+  background: #f0f5f6;
+}
+
+
+/* ============================================================
+   TARJETAS PRINCIPALES
+   ============================================================ */
+
+.nosotros-card {
+  background: #005561;
+  border-radius: 0.45rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.nosotros-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 25px rgba(10, 46, 56, 0.18);
+}
+
+
+/* ============================================================
+   ESTADÍSTICAS
+   ============================================================ */
+
+.nosotros-stat {
+  background: #f0f5f6;
+  color: #07566a;
+  border-radius: 0.45rem;
+}
+
+.nosotros-stat div:first-child {
+  line-height: 1.2;
+}
+
+.nosotros-stat div:last-child {
+  font-size: 0.9rem;
+}
+
+
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
+
+.nosotros-header {
+  animation: nosotrosHeader 0.7s ease-out both;
+}
+
+.nosotros-card {
+  animation: nosotrosCard 0.7s ease-out both;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.nosotros-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(10, 46, 56, 0.15);
+}
+
+.nosotros-stat {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.nosotros-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(10, 46, 56, 0.12);
+}
+
+/* Entrada del encabezado */
+@keyframes nosotrosHeader {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Entrada de las tarjetas */
+@keyframes nosotrosCard {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduce las animaciones si el usuario las tiene desactivadas */
+@media (prefers-reduced-motion: reduce) {
+  .nosotros-header,
+  .nosotros-card {
+    animation: none;
+  }
+
+  .nosotros-card,
+  .nosotros-stat {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 991.98px) {
+  .nosotros-header .container {
+    text-align: center;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nosotros-card {
+    padding: 1.5rem !important;
+  }
+
+  .nosotros-card p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .nosotros-stat {
+    padding: 1.25rem !important;
+  }
+}
