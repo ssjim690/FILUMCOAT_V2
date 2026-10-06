@@ -1,0 +1,248 @@
+/* ============ Detalle de producto ============ */
+.product-detail {
+  --cat-primary: #0e3a3a;
+  --cat-accent: #16788c;
+  --cat-bg: #f4f6f6;
+  --cat-border: #d8e0e0;
+  --cat-text: #243332;
+  --cat-muted: #6b7f7d;
+
+  background-color: var(--cat-bg);
+  min-height: 100vh;
+  color: var(--cat-text);
+}
+
+/* ---- Breadcrumb ---- */
+.detail-breadcrumb {
+  font-size: 0.9rem;
+  color: var(--cat-muted);
+  margin-bottom: 1.5rem;
+}
+
+.detail-breadcrumb__link {
+  color: var(--cat-accent);
+  text-decoration: none;
+}
+
+.detail-breadcrumb__link:hover {
+  text-decoration: underline;
+}
+
+.detail-breadcrumb__sep {
+  margin: 0 0.4rem;
+}
+
+.detail-breadcrumb__current {
+  font-weight: 700;
+  color: var(--cat-primary);
+}
+
+/* ---- Galería ---- */
+.detail-gallery__main {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.detail-gallery__thumbs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.detail-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+}
+
+.detail-thumb img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+.detail-thumb.is-active {
+  border-color: var(--cat-accent);
+}
+
+/* ---- Información ---- */
+.detail-info__name {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #16211f;
+}
+
+.detail-info__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  color: var(--cat-muted);
+  margin-bottom: 1rem;
+}
+
+.detail-info__meta p {
+  margin: 0;
+}
+
+.detail-info__label {
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+}
+
+.detail-info__sku {
+  font-size: 0.85rem;
+  color: var(--cat-text);
+}
+
+.detail-info__desc {
+  color: var(--cat-muted);
+  margin-bottom: 1.5rem;
+}
+
+/* ---- Bloques ---- */
+.detail-block {
+  margin-bottom: 1.25rem;
+}
+
+.detail-block__title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--cat-muted);
+  margin-bottom: 0.6rem;
+}
+
+.detail-pills {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.detail-pills--wrap {
+  flex-wrap: wrap;
+}
+
+.detail-pill {
+  padding: 0.4rem 1.1rem;
+  border: 1px solid var(--cat-border);
+  border-radius: 999px;
+  background-color: #fff;
+  color: var(--cat-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.detail-pill:hover {
+  border-color: var(--cat-accent);
+  color: var(--cat-accent);
+}
+
+.detail-pill.is-active {
+  background-color: var(--cat-primary);
+  border-color: var(--cat-primary);
+  color: #fff;
+}
+
+/* ---- Cantidad personalizada ---- */
+.detail-qty-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--cat-border);
+  border-radius: 8px;
+}
+
+.detail-qty-input:focus {
+  outline: 2px solid var(--cat-accent);
+  outline-offset: -1px;
+  border-color: var(--cat-accent);
+}
+
+.detail-hint {
+  font-size: 0.85rem;
+  color: var(--cat-muted);
+  margin-top: 0.5rem;
+}
+
+/* ---- Disponibilidad ---- */
+.detail-stock {
+  font-size: 0.9rem;
+  color: var(--cat-muted);
+  margin-bottom: 1.5rem;
+}
+
+.detail-stock__badge {
+  background-color: #fff;
+  border: 1px solid var(--cat-border);
+  border-radius: 999px;
+  padding: 0.3rem 1rem;
+  color: var(--cat-primary);
+  font-weight: 700;
+}
+
+/* ---- Botones ---- */
+.detail-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.detail-actions__cart {
+  flex: 1;
+  min-width: 240px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--cat-accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.detail-actions__cart:hover {
+  background-color: #0f5f6e;
+}
+
+.detail-actions__whatsapp {
+  flex: 1;
+  min-width: 240px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--cat-border);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--cat-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail-actions__whatsapp:hover {
+  border-color: #25d366;
+  color: #128c4b;
+}
+
+/* ---- Toast carrito ---- */
+.cart-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--cat-primary);
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  z-index: 1050;
+}

@@ -1,0 +1,130 @@
+/* ============ Página del catálogo ============ */
+.catalog-page {
+  --cat-primary: #0e3a3a;
+  --cat-accent: #16788c;
+  --cat-bg: #f4f6f6;
+  --cat-border: #d8e0e0;
+  --cat-text: #243332;
+  --cat-muted: #6b7f7d;
+
+  background-color: var(--cat-bg);
+  min-height: 100vh;
+  color: var(--cat-text);
+}
+
+/* ---- Barra superior ---- */
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.catalog-search {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.catalog-search__icon {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  color: var(--cat-muted);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.catalog-search__input {
+  width: 100%;
+  padding: 0.65rem 2.6rem 0.65rem 1rem;
+  border: 1px solid var(--cat-border);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--cat-text);
+}
+
+.catalog-search__input:focus {
+  outline: 2px solid var(--cat-accent);
+  outline-offset: -1px;
+  border-color: var(--cat-accent);
+}
+
+.catalog-counter {
+  margin: 0;
+  color: var(--cat-muted);
+  font-size: 0.9rem;
+}
+
+/* ---- Sidebar de filtros ---- */
+.filter-card {
+  background-color: #fff;
+  border: 1px solid var(--cat-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.filter-card__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.filter-card__title--spaced {
+  margin-top: 1.5rem;
+}
+
+.filter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-pill {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--cat-border);
+  border-radius: 999px;
+  background-color: #fff;
+  color: var(--cat-text);
+  font-size: 0.9rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--cat-accent);
+  color: var(--cat-accent);
+}
+
+.filter-pill.is-active {
+  background-color: var(--cat-primary);
+  border-color: var(--cat-primary);
+  color: #fff;
+}
+
+/* ---- Estado vacío ---- */
+.catalog-empty {
+  background-color: #fff;
+  border: 1px solid var(--cat-border);
+  border-radius: 12px;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--cat-muted);
+}
+
+.catalog-empty__btn {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--cat-accent);
+  color: #fff;
+}

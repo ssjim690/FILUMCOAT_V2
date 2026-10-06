@@ -1,0 +1,197 @@
+import { useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { Cart3, Whatsapp } from 'react-bootstrap-icons'
+import { products } from '@/data/products'
+import './ProductDetail.css'
+
+export default function ProductDetail() {
+  const { productId } = useParams()
+  const product = products.find((p) => p.id === productId)
+
+  const [activeImage, setActiveImage] = useState(product?.image)
+  const [activePresentation, setActivePresentation] = useState(
+    product?.presentations[0]
+  )
+  const [activePack, setActivePack] = useState(product?.wholesalePacks[0])
+  const [customQty, setCustomQty] = useState('')
+  const [showCartToast, setShowCartToast] = useState(false)
+
+  if (!product) {
+    return <Navigate to="/catalog" replace />
+  }
+
+  // La galería reutiliza la misma imagen hasta tener fotos reales por ángulo
+  const gallery = [product.image, product.image, product.image]
+
+  const stockInDozens = (product.stock / 12).toFixed(1)
+
+  const handleAddToCart = () => {
+    // TODO: conectar con el contexto / estado global del carrito
+    setShowCartToast(true)
+    setTimeout(() => setShowCartToast(false), 2500)
+  }
+
+  const whatsappMessage = encodeURIComponent(
+    `Hola, me interesa el producto ${product.name} (${product.sku}). ¿Me pueden dar más información?`
+  )
+
+  return (
+    <main className="product-detail">
+      <div className="container py-4">
+        {/* Breadcrumb */}
+        <nav className="detail-breadcrumb">
+          <Link to="/catalog" className="detail-breadcrumb__link">
+            Catálogo
+          </Link>
+          <span className="detail-breadcrumb__sep">›</span>
+          <span>{product.category}</span>
+          <span className="detail-breadcrumb__sep">›</span>
+          <span className="detail-breadcrumb__current">{product.type}</span>
+        </nav>
+
+        <div className="row g-5">
+          {/* Galería */}
+          <div className="col-lg-6">
+            <div className="detail-gallery">
+              <img
+                src={activeImage}
+                alt={product.name}
+                className="detail-gallery__main"
+              />
+              <div className="detail-gallery__thumbs">
+                {gallery.map((src, index) => (
+                  <button
+                    key={index}
+                    className={`detail-thumb ${
+                      activeImage === src ? 'is-active' : ''
+                    }`}
+                    onClick={() => setActiveImage(src)}
+                  >
+                    <img src={src} alt={`${product.name} vista ${index + 1}`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Información */}
+          <div className="col-lg-6">
+            <div className="detail-info">
+              <h1 className="detail-info__name">{product.name}</h1>
+
+              <div className="detail-info__meta">
+                <p>
+                  <span className="detail-info__label">CATEGORÍA:</span>{' '}
+                  {product.category}
+                </p>
+                <span className="detail-info__sku">{product.sku}</span>
+              </div>
+
+              <p className="detail-info__desc">{product.description}</p>
+
+              {/* Presentaciones */}
+              <div className="detail-block">
+                <h2 className="detail-block__title">
+                  PRESENTACIONES DISPONIBLES:
+                </h2>
+                <div className="detail-pills">
+                  {product.presentations.map((presentation) => (
+                    <button
+                      key={presentation}
+                      className={`detail-pill ${
+                        activePresentation === presentation ? 'is-active' : ''
+                      }`}
+                      onClick={() => setActivePresentation(presentation)}
+                    >
+                      {presentation}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Cantidad por empaque */}
+              <div className="detail-block">
+                <h2 className="detail-block__title">
+                  CANTIDAD (EMPAQUE MAYORISTA):
+                </h2>
+                <div className="detail-pills detail-pills--wrap">
+                  {product.wholesalePacks.map((pack) => (
+                    <button
+                      key={pack.units}
+                      className={`detail-pill ${
+                        activePack?.units === pack.units ? 'is-active' : ''
+                      }`}
+                      onClick={() => {
+                        setActivePack(pack)
+                        setCustomQty('')
+                      }}
+                    >
+                      {pack.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Cantidad personalizada */}
+              <div className="detail-block">
+                <h2 className="detail-block__title">
+                  CANTIDAD PERSONALIZADA (OPCIONAL):
+                </h2>
+                <input
+                  type="number"
+                  min={product.minUnits}
+                  className="detail-qty-input"
+                  placeholder="Ej: 30"
+                  value={customQty}
+                  onChange={(e) => {
+                    setCustomQty(e.target.value)
+                    if (e.target.value !== '') setActivePack(null)
+                  }}
+                />
+                <p className="detail-hint">
+                  Mínimo {product.minUnits} unidades (1 docena). Disponible:{' '}
+                  {product.stock} unidades.
+                </p>
+              </div>
+
+              {/* Disponibilidad */}
+              <p className="detail-stock">
+                Disponibilidad Actual:{' '}
+                <span className="detail-stock__badge">
+                  {product.stock} unidades ({stockInDozens} Doc.)
+                </span>
+              </p>
+
+              {/* Botones */}
+              <div className="detail-actions">
+                <button
+                  className="detail-actions__cart"
+                  onClick={handleAddToCart}
+                >
+                  <Cart3 className="me-2" />
+                  Añadir al Carrito
+                </button>
+                <a
+                  className="detail-actions__whatsapp"
+                  href={`https://wa.me/5215500000000?text=${whatsappMessage}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Whatsapp className="me-2" />
+                  Consultar Precio por WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Toast del carrito (funcionalidad pendiente) */}
+      {showCartToast && (
+        <div className="cart-toast">
+          🛒 El carrito estará disponible próximamente
+        </div>
+      )}
+    </main>
+  )
+}
