@@ -29,7 +29,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="#catalogo">
+              <a className="nav-link" href="/catalog">
                 Catálogo
               </a>
             </li>
