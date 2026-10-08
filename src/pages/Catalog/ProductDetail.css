@@ -268,6 +268,24 @@
   margin-top: 0.1rem;
 }
 
+.detail-stock__badge--warning {
+  background-color: #fdecec;
+  border-color: #f3c2c2;
+  color: #a83232;
+}
+.detail-stock__badge--warning::before {
+  background-color: #d9534f;
+  box-shadow: 0 0 0 3px rgba(217, 83, 79, 0.18);
+}
+.detail-qty-input.is-invalid {
+  border-color: #d9534f;
+  box-shadow: 0 0 0 4px rgba(217, 83, 79, 0.1);
+}
+.detail-hint--warning {
+  color: #a83232;
+  font-weight: 600;
+}
+
 /* ---- Disponibilidad ---- */
 .detail-stock {
   font-size: 0.9rem;

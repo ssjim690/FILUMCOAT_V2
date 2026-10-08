@@ -23,7 +23,26 @@ export default function ProductDetail() {
   // La galería reutiliza la misma imagen hasta tener fotos reales por ángulo
   const gallery = [product.image, product.image, product.image]
 
-  const stockInDozens = (product.stock / 12).toFixed(1)
+  // ---- Disponibilidad según la presentación activa ----
+  const currentStock =
+    product.stockByPresentation?.[activePresentation] ?? product.stock
+  const currentStockInDozens = (currentStock / 12).toFixed(1)
+
+  // Solo se muestran empaques que alcance con el stock de esa presentación
+  const availablePacks = product.wholesalePacks.filter(
+    (pack) => pack.units <= currentStock
+  )
+
+  // Si el empaque activo ya no existe en la presentación, se usa el primero disponible
+  const effectivePack =
+    availablePacks.find((pack) => pack.units === activePack?.units) ??
+    availablePacks[0] ??
+    null
+
+  const handlePresentationChange = (presentation) => {
+    setActivePresentation(presentation)
+    setCustomQty('')
+  }
 
   const handleAddToCart = () => {
     // TODO: conectar con el contexto / estado global del carrito
@@ -31,8 +50,12 @@ export default function ProductDetail() {
     setTimeout(() => setShowCartToast(false), 2500)
   }
 
+  const selectedQty = customQty !== '' ? Number(customQty) : effectivePack?.units
+  const exceedsStock = selectedQty != null && selectedQty > currentStock
+
   const whatsappMessage = encodeURIComponent(
-    `Hola, me interesa el producto ${product.name} (${product.sku}). ¿Me pueden dar más información?`
+    `Hola, me interesa el producto ${product.name} (${product.sku})` +
+      ` en presentación ${activePresentation}. ¿Me pueden dar más información?`
   )
 
   return (
@@ -101,7 +124,7 @@ export default function ProductDetail() {
                       className={`detail-pill ${
                         activePresentation === presentation ? 'is-active' : ''
                       }`}
-                      onClick={() => setActivePresentation(presentation)}
+                      onClick={() => handlePresentationChange(presentation)}
                     >
                       {presentation}
                     </button>
@@ -109,17 +132,19 @@ export default function ProductDetail() {
                 </div>
               </div>
 
-              {/* Cantidad por empaque */}
+              {/* Cantidad por empaque (filtrada por stock de la presentación) */}
               <div className="detail-block">
                 <h2 className="detail-block__title">
                   CANTIDAD (EMPAQUE MAYORISTA):
                 </h2>
                 <div className="detail-pills detail-pills--wrap">
-                  {product.wholesalePacks.map((pack) => (
+                  {availablePacks.map((pack) => (
                     <button
                       key={pack.units}
                       className={`detail-pill ${
-                        activePack?.units === pack.units ? 'is-active' : ''
+                        effectivePack?.units === pack.units && customQty === ''
+                          ? 'is-active'
+                          : ''
                       }`}
                       onClick={() => {
                         setActivePack(pack)
@@ -140,7 +165,7 @@ export default function ProductDetail() {
                 <input
                   type="number"
                   min={product.minUnits}
-                  className="detail-qty-input"
+                  className={`detail-qty-input ${exceedsStock ? 'is-invalid' : ''}`}
                   placeholder="Ej: 30"
                   value={customQty}
                   onChange={(e) => {
@@ -148,17 +173,22 @@ export default function ProductDetail() {
                     if (e.target.value !== '') setActivePack(null)
                   }}
                 />
-                <p className="detail-hint">
-                  Mínimo {product.minUnits} unidades (1 docena). Disponible:{' '}
-                  {product.stock} unidades.
+                <p
+                  className={`detail-hint ${exceedsStock ? 'detail-hint--warning' : ''}`}
+                >
+                  {exceedsStock
+                    ? `Supera el stock de la presentación ${activePresentation}: solo hay ${currentStock} unidades.`
+                    : `Mínimo ${product.minUnits} unidades (1 docena). Disponible: ${currentStock} unidades.`}
                 </p>
               </div>
 
-              {/* Disponibilidad */}
+              {/* Disponibilidad: cambia según la presentación activa */}
               <p className="detail-stock">
-                Disponibilidad Actual:{' '}
-                <span className="detail-stock__badge">
-                  {product.stock} unidades ({stockInDozens} Doc.)
+                Disponibilidad Actual ({activePresentation}):{' '}
+                <span
+                  className={`detail-stock__badge ${exceedsStock ? 'detail-stock__badge--warning' : ''}`}
+                >
+                  {currentStock} unidades ({currentStockInDozens} Doc.)
                 </span>
               </p>
 
