@@ -1,0 +1,168 @@
+.table {
+    --bs-table-color: var(--text-primary);
+    --bs-table-bg: var(--bg-surface);
+    --bs-table-border-color: var(--border-subtle);
+
+    --bs-table-striped-color: var(--text-secondary);
+    --bs-table-striped-bg: var(--bg-subtle);
+
+    --bs-table-hover-color: var(--text-primary);
+    --bs-table-hover-bg: var(--border-subtle);
+
+}
+
+.table-primary {
+    --bs-table-color: var(--text-inverse);
+    --bs-table-bg: var(--brand-primary);
+    --bs-table-border-color: var(--border-strong);
+
+    --bs-table-hover-bg: var(--brand-hover);
+    --bs-table-hover-color: var(--text-inverse);
+}
+
+.table-success {
+    --bs-table-color: var(--color-success-text);
+    --bs-table-bg: var(--color-success-bg);
+    --bs-table-border-color: var(--color-success-border);
+
+    --bs-table-hover-bg: var(--color-success-border);
+    --bs-table-hover-color: var(--color-success-text);
+}
+
+.table-warning {
+    --bs-table-color: var(--color-warning-text);
+    --bs-table-bg: var(--color-warning-bg);
+    --bs-table-border-color: var(--color-warning-border);
+
+    --bs-table-hover-bg: var(--color-warning-border);
+    --bs-table-hover-color: var(--color-warning-text);
+}
+
+.table-danger {
+    --bs-table-color: var(--color-danger-text);
+    --bs-table-bg: var(--color-danger-bg);
+    --bs-table-border-color: var(--color-danger-border);
+
+    --bs-table-hover-bg: var(--color-danger-border);
+    --bs-table-hover-color: var(--color-danger-text);
+}
+
+.table-info {
+    --bs-table-color: var(--color-info-text);
+    --bs-table-bg: var(--color-info-bg);
+    --bs-table-border-color: var(--color-info-border);
+
+    --bs-table-hover-bg: var(--color-info-border);
+    --bs-table-hover-color: var(--color-info-text);
+}
+
+.table-primary,
+.table-success,
+.table-warning,
+.table-danger,
+.table-info {
+    --bs-table-striped-bg: var(--bs-table-bg);
+    --bs-table-striped-color: var(--bs-table-color);
+    --bs-table-accent-bg: transparent;
+}
+
+.table>thead>tr>th,
+.table>tbody>tr>td {
+    padding: 0.75rem 1rem;
+}
+
+/* Encabezado de todas las tablas */
+.table>thead>tr>th {
+    --bs-table-bg: var(--bg-subtle);
+    --bs-table-color: var(--text-primary);
+    --bs-table-accent-bg: transparent;
+    --bs-table-bg-state: transparent;
+    --bs-table-bg-type: transparent;
+
+    border-bottom: 2px solid var(--border-subtle);
+}
+
+/* Zebra invertido: filas normales impares */
+.table-striped>tbody>tr:nth-of-type(odd):not(.table-primary):not(.table-success):not(.table-warning):not(.table-danger):not(.table-info)>* {
+    --bs-table-bg-type: var(--table-bg);
+}
+
+/* Zebra invertido: filas normales pares */
+.table-striped>tbody>tr:nth-of-type(even):not(.table-primary):not(.table-success):not(.table-warning):not(.table-danger):not(.table-info)>*:not(.table-primary):not(.table-success):not(.table-warning):not(.table-danger):not(.table-info) {
+    --bs-table-bg-type: var(--table-striped-bg);
+    --bs-table-color-state: var(--text-secondary);
+}
+
+/* Fondo normal de las celdas semánticas */
+.table>tbody>tr>td.table-primary,
+.table>tbody>tr>td.table-success,
+.table>tbody>tr>td.table-warning,
+.table>tbody>tr>td.table-danger,
+.table>tbody>tr>td.table-info {
+    --bs-table-bg-type: var(--bs-table-bg);
+    --bs-table-bg-state: var(--bs-table-bg);
+}
+
+/* 1. Hover de filas normales */
+.table-striped.table-hover>tbody>tr:not(.table-primary):not(.table-success):not(.table-warning):not(.table-danger):not(.table-info):hover>*:not(.table-primary):not(.table-success):not(.table-warning):not(.table-danger):not(.table-info) {
+    --bs-table-bg-state: var(--table-hover-bg);
+    --bs-table-color-state: var(--text-primary);
+}
+
+/* 2. Hover de filas completas con estado semántico */
+.table-hover>tbody>tr.table-primary:hover>*,
+.table-hover>tbody>tr.table-success:hover>*,
+.table-hover>tbody>tr.table-warning:hover>*,
+.table-hover>tbody>tr.table-danger:hover>*,
+.table-hover>tbody>tr.table-info:hover>* {
+    --bs-table-bg-state: var(--bs-table-hover-bg);
+    --bs-table-color-state: var(--bs-table-hover-color);
+}
+
+/* 3. Hover de celdas semánticas individuales */
+.table-hover>tbody>tr:hover>td.table-primary,
+.table-hover>tbody>tr:hover>td.table-success,
+.table-hover>tbody>tr:hover>td.table-warning,
+.table-hover>tbody>tr:hover>td.table-danger,
+.table-hover>tbody>tr:hover>td.table-info {
+    --bs-table-bg-state: var(--bs-table-hover-bg);
+    --bs-table-color-state: var(--bs-table-hover-color);
+}
+
+/* Borde interior de las filas semánticas */
+.table>tbody>tr.table-success>*:first-child,
+.table>tbody>tr.table-warning>*:first-child,
+.table>tbody>tr.table-danger>*:first-child,
+.table>tbody>tr.table-info>*:first-child {
+    position: relative;
+    border-left: none;
+}
+
+.table>tbody>tr.table-success>*:first-child::before,
+.table>tbody>tr.table-warning>*:first-child::before,
+.table>tbody>tr.table-danger>*:first-child::before,
+.table>tbody>tr.table-info>*:first-child::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0px;
+    bottom: 0px;
+    width: 3px;
+    pointer-events: none;
+}
+
+.table>tbody>tr.table-success>*:first-child::before {
+    background-color: var(--color-success);
+}
+
+.table>tbody>tr.table-warning>*:first-child::before {
+    background-color: var(--color-warning);
+}
+
+.table>tbody>tr.table-danger>*:first-child::before {
+    background-color: var(--color-danger);
+}
+
+.table>tbody>tr.table-info>*:first-child::before {
+    background-color: var(--color-info);
+}
