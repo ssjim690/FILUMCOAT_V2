@@ -3,6 +3,7 @@ import Navbar from '@/components/Navbar/Navbar'
 import Catalog from '@/pages/Catalog/Catalog'
 import ProductDetail from '@/pages/Catalog/ProductDetail'
 import Home from '@/pages/Home/Home.jsx'
+import Contact from './pages/Contact/Contact';
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:productId" element={<ProductDetail />} />
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/contact" element={<Contact />} />
       </Routes>
     </BrowserRouter>
   )
