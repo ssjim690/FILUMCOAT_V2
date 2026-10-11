@@ -6,7 +6,7 @@ function Navbar() {
     <nav className="navbar navbar-expand-lg bg-dark navbar-dark">
       <div className="container">
         <a className="navbar-brand" href="/">
-          FILUMCOAT
+          FILUMJAR SAS
         </a>
 
         <div className="collapse navbar-collapse" id="navbarMain">
@@ -30,7 +30,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="#catalogo">
+              <a className="nav-link" href="/catalog">
                 Catálogo
               </a>
             </li>
