@@ -26,6 +26,9 @@
   color: var(--brand-primary);
   text-decoration: none;
   font-weight: 600;
+  /* base.css da padding-bottom: 4px a todos los <a>; aquí se anula
+     para que el flex centrado del breadcrumb no desnivele el texto */
+  padding: 0 4px;
   transition: color var(--transition-base);
 }
 
