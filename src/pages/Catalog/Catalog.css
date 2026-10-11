@@ -1,29 +1,13 @@
 /* ============================================================
-   Página del catálogo — v2
+   Página del catálogo — alineado a base.css (design tokens)
    ============================================================ */
-:root {
-  --cat-primary: #0e3a3a;
-  --cat-primary-dark: #0a2c2c;
-  --cat-accent: #16788c;
-  --cat-accent-hover: #0f5f6e;
-  --cat-bg: #f4f6f6;
-  --cat-border: #d8e0e0;
-  --cat-text: #243332;
-  --cat-muted: #6b7f7d;
-  --cat-radius-sm: 8px;
-  --cat-radius-md: 12px;
-  --cat-radius-pill: 999px;
-  --cat-shadow-sm: 0 1px 3px rgba(14, 58, 58, 0.06);
-  --cat-shadow-md: 0 8px 24px rgba(14, 58, 58, 0.12);
-  --cat-transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
 .catalog-page {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(22, 120, 140, 0.06), transparent),
-    var(--cat-bg);
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 54, 74, 0.05), transparent),
+    var(--bg-app);
   min-height: 100vh;
-  color: var(--cat-text);
+  color: var(--text-primary);
   padding-bottom: 3rem;
 }
 
@@ -48,58 +32,58 @@
   top: 50%;
   right: 1rem;
   transform: translateY(-50%);
-  color: var(--cat-muted);
+  color: var(--text-tertiary);
   font-size: 1.05rem;
   pointer-events: none;
-  transition: color var(--cat-transition);
+  transition: color var(--transition-fast);
 }
 
 .catalog-search:focus-within .catalog-search__icon {
-  color: var(--cat-accent);
+  color: var(--brand-primary);
 }
 
 .catalog-search__input {
   width: 100%;
   padding: 0.75rem 2.8rem 0.75rem 1.1rem;
-  border: 1.5px solid var(--cat-border);
-  border-radius: var(--cat-radius-pill);
-  background-color: #fff;
-  color: var(--cat-text);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
   font-size: 0.95rem;
-  box-shadow: var(--cat-shadow-sm);
+  box-shadow: var(--shadow-sm);
   transition:
-    border-color var(--cat-transition),
-    box-shadow var(--cat-transition);
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 .catalog-search__input::placeholder {
-  color: #9db3b1;
+  color: var(--text-tertiary);
 }
 
 .catalog-search__input:focus {
   outline: none;
-  border-color: var(--cat-accent);
-  box-shadow: 0 0 0 4px rgba(22, 120, 140, 0.12);
+  border-color: var(--focus-input-border);
+  box-shadow: 0 0 0 4px var(--focus-input-ring);
 }
 
 .catalog-counter {
   margin: 0;
-  color: var(--cat-muted);
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 .catalog-counter strong {
-  color: var(--cat-primary);
+  color: var(--brand-primary);
   font-weight: 700;
 }
 
 /* ---- Sidebar de filtros ---- */
 .catalog-page .filter-card {
-  background-color: #fff;
-  border: 1px solid var(--cat-border);
-  border-radius: var(--cat-radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 1rem 0.9rem;
-  box-shadow: var(--cat-shadow-sm);
+  box-shadow: var(--shadow-sm);
   position: sticky;
   top: 1.5rem;
 }
@@ -109,14 +93,14 @@
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: var(--cat-muted);
+  color: var(--text-tertiary);
   margin-bottom: 0.7rem;
 }
 
 .filter-card__title--spaced {
   margin-top: 1.25rem;
   padding-top: 1.1rem;
-  border-top: 1px solid var(--cat-border);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .filter-list {
@@ -134,22 +118,22 @@
   text-align: left;
   padding: 0.4rem 0.9rem;
   border: 1.5px solid transparent;
-  border-radius: var(--cat-radius-pill);
+  border-radius: var(--radius-md);
   background-color: transparent;
-  color: var(--cat-text);
+  color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   transition:
-    background-color var(--cat-transition),
-    border-color var(--cat-transition),
-    color var(--cat-transition),
-    transform var(--cat-transition);
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-base),
+    transform var(--transition-fast);
 }
 
 .filter-pill:hover {
-  background-color: rgba(22, 120, 140, 0.08);
-  color: var(--cat-accent);
+  background-color: var(--brand-hover-bg);
+  color: var(--brand-primary);
   border-color: transparent;
 }
 
@@ -158,31 +142,32 @@
 }
 
 .filter-pill:focus-visible {
-  outline: 2px solid var(--cat-accent);
+  outline: 2px solid var(--focus-border);
   outline-offset: 2px;
+  box-shadow: var(--shadow-glow);
 }
 
 .filter-pill.is-active {
-  background-color: var(--cat-primary);
-  border-color: var(--cat-primary);
-  color: #fff;
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--text-inverse);
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(14, 58, 58, 0.25);
+  box-shadow: var(--shadow-md);
 }
 
 .filter-pill.is-active:hover {
-  background-color: var(--cat-primary-dark);
-  color: #fff;
+  background-color: var(--brand-hover);
+  color: var(--text-inverse);
 }
 
 /* ---- Estado vacío ---- */
 .catalog-empty {
-  background-color: #fff;
-  border: 1.5px dashed var(--cat-border);
-  border-radius: var(--cat-radius-md);
+  background-color: var(--bg-surface);
+  border: 1.5px dashed var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 4rem 1.5rem;
   text-align: center;
-  color: var(--cat-muted);
+  color: var(--text-secondary);
 }
 
 .catalog-empty p {
@@ -194,21 +179,21 @@
   margin-top: 1rem;
   padding: 0.6rem 1.75rem;
   border: none;
-  border-radius: var(--cat-radius-pill);
-  background-color: var(--cat-accent);
-  color: #fff;
+  border-radius: var(--radius-md);
+  background-color: var(--brand-primary);
+  color: var(--text-inverse);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
   transition:
-    background-color var(--cat-transition),
-    transform var(--cat-transition),
-    box-shadow var(--cat-transition);
+    background-color var(--transition-base),
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 .catalog-empty__btn:hover {
-  background-color: var(--cat-accent-hover);
-  box-shadow: 0 4px 12px rgba(22, 120, 140, 0.3);
+  background-color: var(--brand-hover);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
@@ -217,6 +202,7 @@
 }
 
 .catalog-empty__btn:focus-visible {
-  outline: 2px solid var(--cat-accent);
+  outline: 2px solid var(--focus-border);
   outline-offset: 2px;
+  box-shadow: var(--shadow-glow);
 }
