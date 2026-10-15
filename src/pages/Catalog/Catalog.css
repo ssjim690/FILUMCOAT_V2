@@ -4,7 +4,7 @@
 
 .catalog-page {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 54, 74, 0.05), transparent),
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--bg-glow), transparent),
     var(--bg-app);
   min-height: 100vh;
   color: var(--text-primary);
