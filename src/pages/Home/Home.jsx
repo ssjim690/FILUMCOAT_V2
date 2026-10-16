@@ -22,8 +22,7 @@ const PRODUCTS = [
     image: platerosImage,
     alt: "Platero metálico para organizar vajilla",
     to: "/catalogo/plateros",
-    description:
-      "Plateros diseñados para mantener la vajilla organizada y accesible. Su estructura permite una mejor optimización del espacio y facilita la exhibición.",
+    description: "Plateros diseñados para mantener la vajilla organizada y accesible. Su estructura permite una mejor optimización del espacio y facilita la exhibición.",
   },
   {
     id: "loceros",
@@ -31,8 +30,7 @@ const PRODUCTS = [
     image: locerosImage,
     alt: "Locero metálico negro con platos",
     to: "/catalogo/loceros",
-    description:
-      "Loceros ideales para almacenar y exhibir la loza con elegancia. Mantienen las piezas en perfecto estado y aportan organización al espacio.",
+    description: "Loceros ideales para almacenar y exhibir la loza con elegancia. Mantienen las piezas en perfecto estado y aportan organización al espacio.",
   },
   {
     id: "rejillas",
@@ -40,8 +38,7 @@ const PRODUCTS = [
     image: rejillasImage,
     alt: "Rejillas metálicas para exhibición",
     to: "/catalogo/rejillas",
-    description:
-      "Prácticas y resistentes, facilitan la organización de productos. Su diseño adaptable asegura un soporte confiable y una presentación ordenada.",
+    description: "Prácticas y resistentes, facilitan la organización de productos. Su diseño adaptable asegura un soporte confiable y una presentación ordenada.",
   },
   {
     id: "rejillas-versatiles",
@@ -49,8 +46,7 @@ const PRODUCTS = [
     image: rejillasTwoImage,
     alt: "Pila de rejillas blancas recién fabricadas",
     to: "/catalogo/rejillas",
-    description:
-      "Rejillas resistentes y versátiles para la organización y exhibición. Se adaptan a diferentes estructuras y garantizan un soporte seguro.",
+    description: "Rejillas resistentes y versátiles para la organización y exhibición. Se adaptan a diferentes estructuras y garantizan un soporte seguro.",
   },
   {
     id: "canastas",
@@ -58,28 +54,25 @@ const PRODUCTS = [
     image: canastasImage,
     alt: "Canastas metálicas de malla con base de madera",
     to: "/catalogo/canastas",
-    description:
-      "Canastas funcionales y estéticas que permiten almacenar y exhibir productos de forma ordenada. Disponibles en diversos tamaños y estilos.",
+    description: "Canastas funcionales y estéticas que permiten almacenar y exhibir productos de forma ordenada. Disponibles en diversos tamaños y estilos.",
   },
 
-{
-  id: "rejillas-3",
-  name: "Rejillas",
-  image: rejillasThreeImage,
-  alt: "Rejillas metálicas",
-  to: "/catalogo/rejillas",
-  description:
-    "Rejillas resistentes y funcionales para organización y exhibición.",
-},
-{
-  id: "locero-2",
-  name: "Loceros",
-  image: loceroTwoImage,
-  alt: "Locero metálico",
-  to: "/catalogo/loceros",
-  description:
-    "Loceros diseñados para organizar y exhibir diferentes tipos de vajilla.",
-},
+  {
+    id: "rejillas-3",
+    name: "Rejillas",
+    image: rejillasThreeImage,
+    alt: "Rejillas metálicas",
+    to: "/catalogo/rejillas",
+    description: "Rejillas resistentes y funcionales para organización y exhibición.",
+  },
+  {
+    id: "locero-2",
+    name: "Loceros",
+    image: loceroTwoImage,
+    alt: "Locero metálico",
+    to: "/catalogo/loceros",
+    description: "Loceros diseñados para organizar y exhibir diferentes tipos de vajilla.",
+  },
 ];
 
 const BENEFITS = [
@@ -101,20 +94,11 @@ const BENEFITS = [
 ];
 
 function Home() {
-    const {
-  trackRef,
-  carousel,
-  updateCarousel,
-  scrollCatalog,
-} = useHomeCarousel();
+  const { trackRef, carousel, updateCarousel, scrollCatalog } = useHomeCarousel();
 
-return (
+  return (
     <main className="home">
-
-
-      {/* =====================================================
-          HERO
-          ===================================================== */}
+      {/* HERO*/}
       <section className="home-hero">
         <div className="container">
           <div className="row align-items-center g-4">
@@ -128,8 +112,7 @@ return (
                   En FILUMCOAT fabricamos productos con altos estándares de calidad, enfocados en innovación, durabilidad y atención personalizada.
                 </p>
 
-                {/* Navega a otra vista: es un enlace, no un botón */}
-                <Link to="/catalogo" className="home-hero__button">
+                <Link to="/Catalog" className="home-hero__button">
                   Ver catálogo
                   <ArrowRight aria-hidden="true" />
                 </Link>
@@ -146,9 +129,7 @@ return (
         </div>
       </section>
 
-      {/* =====================================================
-          CATÁLOGO DE PRODUCTOS
-          ===================================================== */}
+      {/* CATÁLOGO DE PRODUCTOS*/}
       <section className="home-catalog" aria-labelledby="home-catalog-title">
         <div className="container">
           <h2 className="home-section__title" id="home-catalog-title">
@@ -182,7 +163,7 @@ return (
                       <p className="product-card__description">{product.description}</p>
                     </div>
 
-                    <Link to={product.to} className="product-card__link">
+                    <Link to={`/catalog/${product.id}`} className="product-card__link">
                       <span>Descubre más</span>
                       <ArrowRight aria-hidden="true" />
                     </Link>
