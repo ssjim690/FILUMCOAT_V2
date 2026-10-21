@@ -26,7 +26,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" href="#servicios">
+              <Link className="nav-link" to="#servicios">
                 Servicios
               </Link>
             </li>
@@ -44,7 +44,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item d-md-none">
-              <a className="nav-link d-flex align-items-center gap-2" href="/acceder">
+              <a className="nav-link d-flex align-items-center gap-2" to="/acceder">
                 <PersonFill />
                 Acceder
               </a>

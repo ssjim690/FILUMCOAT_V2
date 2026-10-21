@@ -1,5 +1,5 @@
 /* ============================================================
-   NOSOTROS
+   NOSOTROS — adaptado a los design tokens de base.css (temas claro/oscuro)
    ============================================================ */
 
 .nosotros {
@@ -7,16 +7,24 @@
   --nosotros-card-padding: clamp(1.5rem, 2.5vw, 2rem);
 
   width: 100%;
-  background: #f0f5f6;
+  background: var(--bg-app);
 }
 
 /* ============================================================
    ENCABEZADO
+   Sección intencionalmente oscura: mismo gradiente en ambos temas.
+   El texto se queda blanco fijo porque el fondo SIEMPRE es oscuro.
    ============================================================ */
 
 .nosotros-header {
   background: linear-gradient(135deg, #3b8f9d 0%, #00515c 100%);
   color: #ffffff;
+}
+
+/* Tema oscuro: mismo nivel que --bg-app oscuro (un tono mas claro para
+   separar visualmente el encabezado del contenido) */
+[data-theme="dark"] .nosotros-header {
+  background: linear-gradient(135deg, #10444f 0%, #09282f 100%);
 }
 
 .nosotros-header h1 {
@@ -32,14 +40,8 @@
    ============================================================ */
 
 .nosotros-content {
-  background: #f0f5f6;
+  background: var(--bg-app);
 }
-
-/* ============================================================
-   TARJETAS PRINCIPALES
-   (la distribución en columna de la tarjeta izquierda se hace
-   en el JSX con las clases de Bootstrap d-flex flex-column)
-   ============================================================ */
 
 .nosotros-card {
   padding: var(--nosotros-card-padding);
@@ -47,7 +49,7 @@
   background: #005561;
   color: #ffffff;
   border-radius: 0.45rem;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
 
   transition:
     transform 0.25s ease,
@@ -61,13 +63,15 @@
 
 /* ============================================================
    ESTADÍSTICAS
+   Antes: fondo gris claro y texto azul quemados (invisibles en oscuro).
+   Ahora: superficie y texto del tema activo.
    ============================================================ */
 
 .nosotros-stat {
   padding: clamp(1.25rem, 2vw, 1.5rem);
 
-  background: #f0f5f6;
-  color: #07566a;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   border-radius: 0.45rem;
 
   transition:
@@ -77,7 +81,6 @@
 
 .nosotros-stat div:first-child {
   line-height: 1.2;
-  
 }
 
 .nosotros-stat div:last-child {
@@ -91,12 +94,12 @@
 @media (hover: hover) {
   .nosotros-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(10, 46, 56, 0.15);
+    box-shadow: var(--shadow-md);
   }
 
   .nosotros-stat:hover {
     transform: translateY(-3px);
-    box-shadow: 0 5px 14px rgba(10, 46, 56, 0.12);
+    box-shadow: var(--shadow-md);
   }
 }
 

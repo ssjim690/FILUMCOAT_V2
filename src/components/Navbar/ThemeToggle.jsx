@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { MoonStarsFill, SunFill } from 'react-bootstrap-icons'
+import './ThemeToggle.css'
 
 const THEME_KEY = 'app-theme'
 
@@ -24,7 +25,7 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
-      className="btn btn-outline-light d-flex align-items-center"
+      className="btn btn-outline-light theme-toggle"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
       title={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
