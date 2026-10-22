@@ -1,48 +1,50 @@
-
+import { Link } from "react-router-dom";
 import { PersonFill, CartFill } from "react-bootstrap-icons";
+import ThemeToggle from "./ThemeToggle";
 
 function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg bg-dark navbar-dark">
       <div className="container">
-        <a className="navbar-brand" href="/">
+        {/* Rutas internas: <Link> navega SIN recargar la app (SPA) */}
+        <Link className="navbar-brand" to="/">
           FILUMJAR SAS
-        </a>
+        </Link>
 
         <div className="collapse navbar-collapse" id="navbarMain">
           <ul className="navbar-nav ms-auto me-5">
             <li className="nav-item">
-              <a className="nav-link" href="/">
+              <Link className="nav-link" to="/">
                 Inicio
-              </a>
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/nosotros">
+              <Link className="nav-link" to="/nosotros">
                 Nosotros
-              </a>
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="#servicios">
+              <Link className="nav-link" to="#servicios">
                 Servicios
-              </a>
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/catalog">
+              <Link className="nav-link" to="/catalog">
                 Catálogo
-              </a>
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/contact">
+              <Link className="nav-link" to="/contact">
                 Contacto
-              </a>
+              </Link>
             </li>
 
             <li className="nav-item d-md-none">
-              <a className="nav-link d-flex align-items-center gap-2" href="/acceder">
+              <a className="nav-link d-flex align-items-center gap-2" to="/acceder">
                 <PersonFill />
                 Acceder
               </a>
@@ -52,18 +54,21 @@ function Navbar() {
 
         <div className="d-flex align-items-center gap-2 ms-auto">
           {/* Acceder: visible desde md */}
-          <a href="#acceder" className="btn btn-outline-light d-none d-sm-inline-flex align-items-center gap-2">
+          <Link href="#acceder" className="btn btn-outline-light d-none d-sm-inline-flex align-items-center gap-2">
             <PersonFill />
             <span>Acceder</span>
-          </a>
+          </Link>
 
           {/* Carrito: siempre visible */}
-          <a href="#carrito" className="btn btn-outline-light d-flex align-items-center gap-2">
+          <Link href="#carrito" className="btn btn-outline-light d-flex align-items-center gap-2">
             <CartFill />
 
             <span className="d-none d-sm-inline">Carrito</span>
             <span className="d-none d-md-inline"> de pedidos</span>
-          </a>
+          </Link>
+
+          {/* Interruptor de tema claro/oscuro */}
+          <ThemeToggle />
 
           {/* Menú hamburguesa */}
           <button

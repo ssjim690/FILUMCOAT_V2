@@ -1,9 +1,6 @@
 import "./Home.css";
-
-import { Link } from "react-router-dom"; // si aún no usan react-router, cambien <Link to> por <a href>
-
+import { Link } from "react-router-dom"; 
 import { useHomeCarousel } from "./Home.js";
-
 import { ArrowRight, ChevronLeft, ChevronRight, FileEarmarkCheckFill, GearFill, Truck, BoxSeamFill } from "react-bootstrap-icons";
 
 import heroImage from "@/assets/img/product/hero-home.jpeg";
@@ -21,7 +18,7 @@ const PRODUCTS = [
     name: "Plateros",
     image: platerosImage,
     alt: "Platero metálico para organizar vajilla",
-    to: "/catalogo/plateros",
+    to: "/catalog/plateros",
     description:
       "Plateros diseñados para mantener la vajilla organizada y accesible. Su estructura permite una mejor optimización del espacio y facilita la exhibición.",
   },
@@ -30,7 +27,7 @@ const PRODUCTS = [
     name: "Loceros",
     image: locerosImage,
     alt: "Locero metálico negro con platos",
-    to: "/catalogo/loceros",
+    to: "/catalog/loceros",
     description:
       "Loceros ideales para almacenar y exhibir la loza con elegancia. Mantienen las piezas en perfecto estado y aportan organización al espacio.",
   },
@@ -39,7 +36,7 @@ const PRODUCTS = [
     name: "Rejillas",
     image: rejillasImage,
     alt: "Rejillas metálicas para exhibición",
-    to: "/catalogo/rejillas",
+    to: "/catalog/rejillas",
     description:
       "Prácticas y resistentes, facilitan la organización de productos. Su diseño adaptable asegura un soporte confiable y una presentación ordenada.",
   },
@@ -48,7 +45,7 @@ const PRODUCTS = [
     name: "Rejillas versátiles",
     image: rejillasTwoImage,
     alt: "Pila de rejillas blancas recién fabricadas",
-    to: "/catalogo/rejillas",
+    to: "/catalog/rejillas",
     description:
       "Rejillas resistentes y versátiles para la organización y exhibición. Se adaptan a diferentes estructuras y garantizan un soporte seguro.",
   },
@@ -57,7 +54,7 @@ const PRODUCTS = [
     name: "Canastas",
     image: canastasImage,
     alt: "Canastas metálicas de malla con base de madera",
-    to: "/catalogo/canastas",
+    to: "/catalog/canastas",
     description:
       "Canastas funcionales y estéticas que permiten almacenar y exhibir productos de forma ordenada. Disponibles en diversos tamaños y estilos.",
   },
@@ -67,7 +64,7 @@ const PRODUCTS = [
   name: "Rejillas",
   image: rejillasThreeImage,
   alt: "Rejillas metálicas",
-  to: "/catalogo/rejillas",
+  to: "/catalog/rejillas",
   description:
     "Rejillas resistentes y funcionales para organización y exhibición.",
 },
@@ -76,7 +73,7 @@ const PRODUCTS = [
   name: "Loceros",
   image: loceroTwoImage,
   alt: "Locero metálico",
-  to: "/catalogo/loceros",
+  to: "/catalog/loceros",
   description:
     "Loceros diseñados para organizar y exhibir diferentes tipos de vajilla.",
 },
@@ -129,7 +126,7 @@ return (
                 </p>
 
                 {/* Navega a otra vista: es un enlace, no un botón */}
-                <Link to="/catalogo" className="home-hero__button">
+                <Link to="/catalog" className="home-hero__button">
                   Ver catálogo
                   <ArrowRight aria-hidden="true" />
                 </Link>

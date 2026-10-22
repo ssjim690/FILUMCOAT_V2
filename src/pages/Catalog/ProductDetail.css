@@ -4,7 +4,7 @@
 
 .product-detail {
   background:
-    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0, 54, 74, 0.05), transparent),
+    radial-gradient(ellipse 80% 40% at 50% -10%, var(--bg-glow), transparent),
     var(--bg-app);
   min-height: 100vh;
   color: var(--text-primary);
@@ -270,7 +270,7 @@
 }
 .detail-stock__badge--warning::before {
   background-color: var(--color-danger);
-  box-shadow: 0 0 0 3px rgba(219, 0, 0, 0.18);
+  box-shadow: var(--color-danger-glow) rgba(255, 53, 53, 0.25);
 }
 .detail-qty-input.is-invalid {
   border-color: var(--color-danger);

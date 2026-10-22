@@ -1,19 +1,20 @@
 /* ============================================================
-   HOME
-   Mismos nombres de clase que el maquetado (BEM).
-   Nuevas: .home-catalog__track y .home-catalog__item (carrusel).
+   HOME — adaptado a los design tokens de base.css (temas claro/oscuro)
    ============================================================ */
 
 .home {
-  /* Tokens (si ya tienen un archivo global, pueden moverse allá) */
+  /* Los tokens locales ahora "apuntan" a las variables globales:
+     cambian solos cuando <html data-theme="dark"> está activo.
+     --home-dark / --home-dark-deep se quedan fijos a propósito:
+     el hero es intencionalmente oscuro en AMBOS temas. */
   --home-dark: #0f4653;
   --home-dark-deep: #0b3540;
-  --home-ink: #173d47;
-  --home-text: #47717d;
-  --home-primary: #0b7f9b; /* botones y links: contraste AA con texto blanco / sobre blanco */
-  --home-primary-hover: #086a82;
-  --home-accent: #0e91b0;
-  --home-border: #dce3e5;
+  --home-ink: var(--text-primary);
+  --home-text: var(--text-secondary);
+  --home-primary: var(--brand-primary);
+  --home-primary-hover: var(--brand-hover);
+  --home-accent: var(--brand-primary);
+  --home-border: var(--border-subtle);
 
   --home-section-py: clamp(3rem, 6vw, 4rem);
   --home-radius-card: 0.65rem;
@@ -22,13 +23,25 @@
 }
 
 /* ============================================================
-   HERO
+   HERO - en tema claro conserva su verde fijo; en tema oscuro se alinea
+   al fondo --bg-app para no resaltar respecto al carrusel
    ============================================================ */
 
 .home-hero {
+  /* Tokens de fondo: claros por defecto, oscuros en tema oscuro */
+  --hero-bg-from: var(--home-dark);
+  --hero-bg-to: var(--home-dark-deep);
+
   padding-block: clamp(2.5rem, 6vw, 4rem);
-  background: linear-gradient(135deg, var(--home-dark) 0%, var(--home-dark-deep) 100%);
+  background: linear-gradient(135deg, var(--hero-bg-from) 0%, var(--hero-bg-to) 100%);
   color: #ffffff;
+}
+
+/* Tema oscuro: el hero baja al mismo nivel que --bg-app
+   (fondo del carrusel), solo un tono mas claro para darle profundidad */
+[data-theme="dark"] .home-hero {
+  --hero-bg-from: #00131D;
+  --hero-bg-to: #00131D;
 }
 
 .home-hero__content {
@@ -41,7 +54,7 @@
   padding: 0.45rem 1rem;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 999px;
-  color: #6fd6ea; /* más claro que #13a6c5 para mejorar el contraste sobre fondo oscuro */
+  color: #6fd6ea;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -50,7 +63,6 @@
 .home-hero__title {
   margin: 0 0 1.25rem;
   color: #ffffff;
-  /* Un solo clamp reemplaza los 3 tamaños que había en los media queries */
   font-size: clamp(1.8rem, 4vw + 0.4rem, 3.5rem);
   font-weight: 700;
   line-height: 1.1;
@@ -72,10 +84,10 @@
   border: 0;
   border-radius: 0.35rem;
   background: var(--home-primary);
-  color: #ffffff;
+  color: var(--text-inverse);
   font-size: 0.95rem;
   font-weight: 600;
-  text-decoration: none; /* ahora es <a> */
+  text-decoration: none;
   transition:
     background-color 0.2s ease,
     transform 0.2s ease;
@@ -83,18 +95,17 @@
 
 .home-hero__button:hover {
   background: var(--home-primary-hover);
-  color: #ffffff;
+  color: var(--text-inverse);
   transform: translateY(-1px);
 }
 
 .home-hero__button:focus-visible {
-  outline: 3px solid #ffffff;
+  outline: 3px solid var(--focus-border);
   outline-offset: 3px;
 }
 
 .home-hero__image-wrapper {
   width: 100%;
-  /* La proporción reemplaza las alturas fijas (380 / 330 / 260 / 230px) */
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 1.2rem;
@@ -126,22 +137,18 @@
 
 .home-catalog {
   padding-block: var(--home-section-py);
-  background: #f2f2f2;
+  background: var(--bg-app);
 }
 
 .home-catalog__wrapper {
   position: relative;
+  width: 100%;
 }
 
 /* Carrusel: scroll horizontal con "imanes" (sin JS para el desplazamiento táctil) */
 /* ============================================================
    CARRUSEL
    ============================================================ */
-
-.home-catalog__wrapper {
-  position: relative;
-  width: 100%;
-}
 
 .home-catalog__track {
   --gap: 1rem;
@@ -210,8 +217,8 @@
   border: 0;
   border-radius: 50%;
 
-  background: #dce7e9;
-  color: #214d58;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
 
   transform: translateY(-50%);
 
@@ -225,12 +232,12 @@
 }
 
 .home-catalog__control:hover:not(:disabled) {
-  background: #cbdcdf;
+  background: var(--border-subtle);
   color: var(--home-accent);
 }
 
 .home-catalog__control:focus-visible {
-  outline: 3px solid var(--home-primary);
+  outline: 3px solid var(--focus-border);
   outline-offset: 2px;
 }
 
@@ -257,7 +264,6 @@
 
 /* ------------------------------------------------------------
    PANTALLAS PEQUEÑAS
-   Las flechas se acercan al carrusel para no salirse.
    ------------------------------------------------------------ */
 
 @media (max-width: 767px) {
@@ -292,11 +298,15 @@
     right: 0.25rem;
   }
 }
+
 /* ============================================================
    TARJETAS DE PRODUCTOS
+   NOTA: el selector base lleva prefijo .home porque la clase
+   .product-card también existe en el catálogo (ProductCard.css).
+   Sin el prefijo, los estilos chocaban entre páginas.
    ============================================================ */
 
-.product-card {
+.home .product-card {
   height: 100%;
 
   display: flex;
@@ -304,10 +314,10 @@
 
   overflow: hidden;
 
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--home-border);
   border-radius: var(--home-radius-card);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
 
   transition:
     transform 0.2s ease,
@@ -357,13 +367,13 @@
 
   padding: 0.7rem 0.75rem;
 
-  background: #ffffff;
-  border-top: 1px solid #e1e7e9;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
 
   color: var(--home-primary);
   font-size: 0.8rem;
   font-weight: 700;
-  text-decoration: none; /* ahora es <a> */
+  text-decoration: none;
 
   transition: color 0.2s ease;
 }
@@ -373,7 +383,7 @@
 }
 
 .product-card__link:focus-visible {
-  outline: 3px solid var(--home-primary);
+  outline: 3px solid var(--focus-border);
   outline-offset: -3px; /* hacia adentro: la card tiene overflow hidden */
 }
 
@@ -395,7 +405,8 @@
   height: 7px;
   display: block;
   border-radius: 50%;
-  background: #c7cdd0;
+  /* Antes: #c7cdd0 quemado */
+  background: var(--border-subtle);
 }
 
 .home-catalog__indicators span.active {
@@ -408,7 +419,8 @@
 
 .home-benefits {
   padding-block: var(--home-section-py);
-  background: #edf5f7;
+  /* Antes: #edf5f7 quemado */
+  background: var(--bg-app);
 }
 
 .benefit-card {
@@ -416,10 +428,11 @@
 
   padding: clamp(1.7rem, 3vw, 2rem) clamp(1.3rem, 3vw, 1.5rem);
 
-  background: #ffffff;
-  border: 1px solid #dce5e7;
+  /* Antes: #ffffff / #dce5e7 quemados */
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 0.5rem;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
 
   text-align: center;
 
@@ -438,6 +451,7 @@
   align-items: center;
   justify-content: center;
 
+  /* Chip decorativo claro: funciona igual en ambos temas */
   border-radius: 50%;
   background: linear-gradient(180deg, #d9f2f7 0%, #1aa1c0 100%);
   color: #087c99;
@@ -460,22 +474,23 @@
 }
 
 /* ============================================================
-   HOVER (solo en dispositivos con puntero; en táctil se queda "pegado")
+   HOVER (solo en dispositivos con puntero)
    ============================================================ */
 
 @media (hover: hover) {
-  .product-card:hover {
+  /* Prefijo .home: evita el choque con .product-card del catálogo */
+  .home .product-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-md);
   }
 
-  .product-card:hover .product-card__image {
+  .home .product-card:hover .product-card__image {
     transform: scale(1.03);
   }
 
   .benefit-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
   }
 }
 
