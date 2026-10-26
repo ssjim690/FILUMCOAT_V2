@@ -6,7 +6,7 @@ function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg bg-dark navbar-dark">
       <div className="container">
-        {/* Rutas internas: <Link> navega SIN recargar la app (SPA) */}
+
         <Link className="navbar-brand" to="/">
           FILUMJAR SAS
         </Link>
@@ -20,7 +20,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/nosotros">
+              <Link className="nav-link" to="/about">
                 Nosotros
               </Link>
             </li>
@@ -53,13 +53,12 @@ function Navbar() {
         </div>
 
         <div className="d-flex align-items-center gap-2 ms-auto">
-          {/* Acceder: visible desde md */}
+
           <Link href="#acceder" className="btn btn-outline-light d-none d-sm-inline-flex align-items-center gap-2">
             <PersonFill />
             <span>Acceder</span>
           </Link>
 
-          {/* Carrito: siempre visible */}
           <Link href="#carrito" className="btn btn-outline-light d-flex align-items-center gap-2">
             <CartFill />
 
