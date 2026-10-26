@@ -27,7 +27,7 @@
   --bg-app: #E7F2F7;
   --bg-surface: #FFFFFF;
   --bg-subtle: #D8E9F1;
-
+  
   --brand-primary: #00364A;
   --brand-hover: #002233;
   --brand-hover-bg: #E5F3F7;
@@ -37,6 +37,10 @@
   --text-secondary: #355C70;
   --text-tertiary: #678392;
   --text-inverse: #FFFFFF;
+
+  --bg-navigation: #002233;
+  --text-navigation: #FFFFFF;
+  --text-navigation-secondary: #7B9AAC;
 
   --btn-disabled-bg: #C0D6EA;
   --btn-disabled-color: #355C70;
@@ -248,6 +252,10 @@
   --text-tertiary: #7A9FB8;
   --text-inverse: #002233;
 
+  --bg-navigation: #002233;
+  --text-navigation: #FFFFFF;
+  --text-navigation-secondary: #7B9AAC;
+  
   --btn-disabled-bg: var(--brand-primary);
   --btn-disabled-color: var(--text-inverse);
   --btn-disabled-border: var(--brand-primary);
