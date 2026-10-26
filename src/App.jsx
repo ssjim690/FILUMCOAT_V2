@@ -8,6 +8,7 @@ import ProductDetail from "@/pages/Catalog/ProductDetail";
 import Home from "@/pages/Home/Home.jsx";
 import Contact from "@/pages/Contact/Contact";
 import HelpCenter from "@/pages/HelpCenter/HelpCenter";
+import Services from "@/pages/Services/Services.jsx";
 
 function AppContent() {
   const location = useLocation();
@@ -25,6 +26,7 @@ function AppContent() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/services" element={<Services />}/>
       </Routes>
 
       <Footer />

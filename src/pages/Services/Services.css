@@ -1,0 +1,81 @@
+
+.services-page {
+  color: var(--text-primary);
+}
+
+/* Encabezado */
+.services-header {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-subtle);
+}
+
+.services-header__eyebrow {
+  color: var(--brand-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.services-header__title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+}
+
+.services-header__description {
+  max-width: 650px;
+  line-height: 1.7;
+}
+
+/* Tarjetas */
+.services-card {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.services-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.services-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--brand-primary);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  font-size: 1.8rem;
+}
+
+.services-card__title {
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.services-card__description {
+  margin-bottom: 1.25rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.services-card__button {
+  white-space: normal;
+  text-align: left;
+}
+
+@media (max-width: 575.98px) {
+  .services-card__button {
+    width: 100%;
+    text-align: center;
+  }
+}

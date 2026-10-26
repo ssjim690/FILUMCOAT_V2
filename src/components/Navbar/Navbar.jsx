@@ -26,7 +26,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="#servicios">
+              <Link className="nav-link" to="/Services">
                 Servicios
               </Link>
             </li>
