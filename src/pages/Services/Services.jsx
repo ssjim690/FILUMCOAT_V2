@@ -1,8 +1,14 @@
-
-import { Link } from "react-router-dom";
-import { ArrowRight } from "react-bootstrap-icons";
 import { services } from "./Services.js";
 import "./Services.css";
+import { ArrowRight, Whatsapp } from "react-bootstrap-icons";
+
+const WHATSAPP_NUMBER = "573000000000";
+
+const getWhatsAppUrl = (serviceName) => {
+  const message = `Hola, quisiera solicitar información sobre el servicio de ${serviceName}.`;
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+};
 
 export default function Services() {
   return (
@@ -12,18 +18,11 @@ export default function Services() {
         <div className="container py-5">
           <div className="row">
             <div className="col-12 col-lg-9">
-              <p className="services-header__eyebrow mb-2">
-                Nuestros servicios
-              </p>
+              <p className="services-header__eyebrow mb-2">Nuestros servicios</p>
 
-              <h1 className="services-header__title mb-3">
-                Servicios especializados
-              </h1>
+              <h1 className="services-header__title mb-3">Servicios especializados</h1>
 
-              <p className="services-header__description mb-0">
-                Soluciones de acabado para piezas metálicas,
-                adaptadas a las necesidades de cada proyecto.
-              </p>
+              <p className="services-header__description mb-0">Soluciones de acabado para piezas metálicas, adaptadas a las necesidades de cada proyecto.</p>
             </div>
           </div>
         </div>
@@ -44,21 +43,15 @@ export default function Services() {
                     </div>
 
                     <div className="d-flex flex-column flex-grow-1">
-                      <h2 className="services-card__title">
-                        {service.title}
-                      </h2>
+                      <h2 className="services-card__title">{service.title}</h2>
 
-                      <p className="services-card__description">
-                        {service.description}
-                      </p>
+                      <p className="services-card__description">{service.description}</p>
 
-                      <Link
-                        to="/contacto"
-                        className="btn btn-primary services-card__button mt-auto align-self-start"
-                      >
+                      <a href={getWhatsAppUrl(service.title)} target="_blank" rel="noopener noreferrer" className="btn btn-primary services-card__button mt-auto align-self-start">
+                        <Whatsapp className="me-2" aria-hidden="true" />
                         Solicitar este servicio
                         <ArrowRight className="ms-2" aria-hidden="true" />
-                      </Link>
+                      </a>
                     </div>
                   </div>
                 </article>
