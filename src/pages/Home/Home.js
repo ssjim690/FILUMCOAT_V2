@@ -1,7 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+function getLoopWidth(track) {
+  if (!track || track.children.length < 2) return 0;
+
+  const middleIndex = Math.floor(track.children.length / 2);
+  const firstItem = track.children[0];
+  const firstDuplicate = track.children[middleIndex];
+
+  if (!firstItem || !firstDuplicate) return 0;
+
+  return firstDuplicate.getBoundingClientRect().left - firstItem.getBoundingClientRect().left;
+}
+
 export function useHomeCarousel() {
   const trackRef = useRef(null);
+  const resetTimeoutRef = useRef(null);
 
   const [carousel, setCarousel] = useState({
     page: 0,
@@ -14,30 +27,35 @@ export function useHomeCarousel() {
     const track = trackRef.current;
     if (!track) return;
 
-    const { scrollLeft, scrollWidth, clientWidth } = track;
+    const { scrollLeft, clientWidth } = track;
+    const loopWidth = getLoopWidth(track);
 
-    // Tenemos dos copias de PRODUCTS
-    const originalWidth = scrollWidth / 2;
+    if (!loopWidth || !clientWidth) return;
 
-    const pages = Math.max(
-      1,
-      Math.ceil((originalWidth - 2) / clientWidth)
-    );
-
-    /*
-     * Si pasamos a la segunda copia,
-     * mantenemos la misma posición pero
-     * dentro de la primera copia.
-     */
-    if (scrollLeft >= originalWidth) {
-      track.scrollLeft = scrollLeft - originalWidth;
-      return;
+    // Esperar a que termine el desplazamiento antes de ajustar
+    if (resetTimeoutRef.current) {
+      clearTimeout(resetTimeoutRef.current);
     }
 
-    const page = Math.min(
-      pages - 1,
-      Math.round(scrollLeft / clientWidth)
-    );
+    if (scrollLeft >= loopWidth - 1) {
+      resetTimeoutRef.current = setTimeout(() => {
+        const currentTrack = trackRef.current;
+        if (!currentTrack) return;
+
+        const currentLoopWidth = getLoopWidth(currentTrack);
+
+        if (currentLoopWidth > 0 && currentTrack.scrollLeft >= currentLoopWidth - 1) {
+          currentTrack.scrollLeft -= currentLoopWidth;
+        }
+      }, 120);
+    }
+
+    // Calcular la posición equivalente dentro de la primera copia
+    const normalizedScroll = scrollLeft >= loopWidth ? scrollLeft % loopWidth : scrollLeft;
+
+    const pages = Math.max(1, Math.ceil((loopWidth - 2) / clientWidth));
+
+    const page = Math.min(pages - 1, Math.round(normalizedScroll / clientWidth));
 
     setCarousel({
       page,
@@ -61,51 +79,25 @@ export function useHomeCarousel() {
     const track = trackRef.current;
     if (!track) return;
 
-    const reduceMotion = window
-      .matchMedia("(prefers-reduced-motion: reduce)")
-      .matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduceMotion) return;
 
     const interval = setInterval(() => {
-      const { scrollLeft, scrollWidth, clientWidth } = track;
-
-      const originalWidth = scrollWidth / 2;
-
-      /*
-       * Calculamos la siguiente posición.
-       */
-      const nextPosition = scrollLeft + clientWidth;
-
-      /*
-       * Si la siguiente posición entra en la segunda copia,
-       * hacemos primero el salto invisible a la primera copia.
-       */
-      if (nextPosition >= originalWidth) {
-        const equivalentPosition =
-          nextPosition - originalWidth;
-
-        track.scrollLeft = equivalentPosition;
-
-        /*
-         * Después continuamos normalmente.
-         */
-        track.scrollBy({
-          left: clientWidth,
-          behavior: "smooth",
-        });
-
-        return;
-      }
-
       track.scrollBy({
-        left: clientWidth,
+        left: track.clientWidth,
         behavior: "smooth",
       });
     }, 4000);
 
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
     return () => {
-      clearInterval(interval);
+      if (resetTimeoutRef.current) {
+        clearTimeout(resetTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -113,49 +105,22 @@ export function useHomeCarousel() {
     const track = trackRef.current;
     if (!track) return;
 
-    const reduceMotion = window
-      .matchMedia("(prefers-reduced-motion: reduce)")
-      .matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const { scrollLeft, scrollWidth, clientWidth } = track;
+    const behavior = reduceMotion ? "auto" : "smooth";
+    const loopWidth = getLoopWidth(track);
 
-    const originalWidth = scrollWidth / 2;
+    if (!loopWidth) return;
 
-    /*
-     * SIGUIENTE
-     */
-    if (direction > 0) {
-      const nextPosition = scrollLeft + clientWidth;
-
-      if (nextPosition >= originalWidth) {
-        track.scrollLeft = nextPosition - originalWidth;
-
-        track.scrollBy({
-          left: clientWidth,
-          behavior: reduceMotion ? "auto" : "smooth",
-        });
-
-        return;
-      }
-    }
-
-    /*
-     * ANTERIOR
-     */
-    if (direction < 0 && scrollLeft <= 2) {
-      track.scrollLeft = originalWidth;
-
-      track.scrollBy({
-        left: -clientWidth,
-        behavior: reduceMotion ? "auto" : "smooth",
-      });
-
-      return;
+    // Si estamos al principio, pasar a la copia equivalente
+    // permite desplazarse hacia atrás sin quedarse bloqueado.
+    if (direction < 0 && track.scrollLeft <= 2) {
+      track.scrollLeft = loopWidth;
     }
 
     track.scrollBy({
-      left: direction * clientWidth,
-      behavior: reduceMotion ? "auto" : "smooth",
+      left: direction * track.clientWidth,
+      behavior,
     });
   };
 

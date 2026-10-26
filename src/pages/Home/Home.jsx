@@ -19,8 +19,7 @@ const PRODUCTS = [
     image: platerosImage,
     alt: "Platero metálico para organizar vajilla",
     to: "/catalog/plateros",
-    description:
-      "Plateros diseñados para mantener la vajilla organizada y accesible. Su estructura permite una mejor optimización del espacio y facilita la exhibición.",
+    description: "Plateros diseñados para mantener la vajilla organizada y accesible. Su estructura permite una mejor optimización del espacio y facilita la exhibición.",
   },
   {
     id: "loceros",
@@ -98,20 +97,11 @@ const BENEFITS = [
 ];
 
 function Home() {
-    const {
-  trackRef,
-  carousel,
-  updateCarousel,
-  scrollCatalog,
-} = useHomeCarousel();
+  const { trackRef, carousel, updateCarousel, scrollCatalog } = useHomeCarousel();
 
-return (
+  return (
     <main className="home">
-
-
-      {/* =====================================================
-          HERO
-          ===================================================== */}
+      {/* HERO*/}
       <section className="home-hero">
         <div className="container">
           <div className="row align-items-center g-4">
@@ -143,9 +133,7 @@ return (
         </div>
       </section>
 
-      {/* =====================================================
-          CATÁLOGO DE PRODUCTOS
-          ===================================================== */}
+      {/* CATÁLOGO DE PRODUCTOS*/}
       <section className="home-catalog" aria-labelledby="home-catalog-title">
         <div className="container">
           <h2 className="home-section__title" id="home-catalog-title">
@@ -179,7 +167,7 @@ return (
                       <p className="product-card__description">{product.description}</p>
                     </div>
 
-                    <Link to={product.to} className="product-card__link">
+                    <Link to={`/catalog/${product.id}`} className="product-card__link">
                       <span>Descubre más</span>
                       <ArrowRight aria-hidden="true" />
                     </Link>
