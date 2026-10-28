@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ShieldLock, Lock, BarChart, Whatsapp, Eye, EyeSlash, Envelope } from "react-bootstrap-icons";
-
+import "./AdminLogin.css";
 
 const CREDENCIALES_DEMO = {
   correo: "admin@filumcoat.com",
