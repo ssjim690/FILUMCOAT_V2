@@ -10,13 +10,17 @@ import Contact from "@/pages/Contact/Contact";
 import HelpCenter from "@/pages/HelpCenter/HelpCenter";
 import Services from "@/pages/Services/Services.jsx";
 
+import AdminLogin from "@/pages/AdminLogin/AdminLogin";
+import AdminDashboard from "@/pages/AdminDashboard/AdminDashboard";
+
 function AppContent() {
   const location = useLocation();
   const esCentroAyuda = location.pathname === "/help-center";
+  const esRutaAdministrativa = location.pathname.startsWith("/admin");
 
   return (
     <>
-      {!esCentroAyuda && <Navbar />}
+      {!esCentroAyuda && !esRutaAdministrativa &&  <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -27,9 +31,12 @@ function AppContent() {
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="*" element={<Navigate to="/" replace />} />
         <Route path="/services" element={<Services />}/>
+
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
       </Routes>
 
-      <Footer />
+      {!esRutaAdministrativa && <Footer />}
     </>
   );
 }
