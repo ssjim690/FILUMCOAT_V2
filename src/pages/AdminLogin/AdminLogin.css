@@ -1,4 +1,3 @@
-
 /* ========================================
    LOGIN ADMINISTRATIVO - FILUMCOAT
 ======================================== */
@@ -6,7 +5,6 @@
 .admin-login {
   min-height: 100vh;
   min-height: 100dvh;
-  width: 100%;
   padding: 1.25rem;
   background: var(--bg-app);
   color: var(--text-primary);
@@ -15,7 +13,6 @@
 /* Contenedor principal */
 
 .admin-login__layout {
-  width: 100%;
   max-width: 960px;
   margin: auto;
   overflow: hidden;
@@ -80,7 +77,6 @@
 
 .admin-login__panel h1 {
   max-width: 400px;
-  margin-bottom: 1rem !important;
   color: inherit;
   font-size: clamp(1.8rem, 2.5vw, 2.3rem);
   line-height: 1.2;
@@ -88,7 +84,6 @@
 
 .admin-login__intro {
   max-width: 390px;
-  color: var(--text-inverse);
   font-size: 0.9rem;
   line-height: 1.65;
   opacity: 0.9;
@@ -98,7 +93,6 @@
   border: 1px solid rgb(255 255 255 / 16%);
   border-radius: var(--radius-md);
   background: rgb(255 255 255 / 5%);
-  color: var(--text-inverse);
   font-size: 0.82rem;
   line-height: 1.45;
 }
@@ -119,7 +113,6 @@
 }
 
 .admin-login__form-content {
-  width: 100%;
   max-width: 340px;
   margin: 0 auto;
 }
@@ -179,10 +172,6 @@
   box-shadow: 0 0 0 0.2rem var(--bg-subtle);
 }
 
-.admin-login .form-control.is-invalid {
-  border-color: var(--bs-form-invalid-border-color);
-}
-
 .admin-login .invalid-feedback {
   flex-basis: 100%;
 }
@@ -232,7 +221,6 @@
 }
 
 .admin-login__notice svg {
-  flex-shrink: 0;
   color: var(--brand-primary);
 }
 
@@ -240,16 +228,6 @@
   background: var(--bg-subtle);
   overflow-wrap: anywhere;
 }
-
-.admin-login__demo-credentials p {
-  margin-bottom: 0.25rem;
-}
-
-.admin-login__demo-credentials p:last-child {
-  margin-bottom: 0;
-}
-
-/* Mensajes de validación */
 
 .admin-login .alert {
   margin-bottom: 0.85rem;
@@ -332,9 +310,6 @@
 
   .admin-login__layout {
     max-width: 520px;
-    margin: auto;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
   }
 
   .admin-login__layout > .row {

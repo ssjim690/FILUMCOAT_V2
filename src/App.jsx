@@ -13,6 +13,8 @@ import Services from "@/pages/Services/Services.jsx";
 import AdminLogin from "@/pages/AdminLogin/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard/AdminDashboard";
 
+import AdminRouteGuard from "@/pages/AdminDashboard/AdminRouteGuard";
+
 function AppContent() {
   const location = useLocation();
   const esCentroAyuda = location.pathname === "/help-center";
@@ -33,7 +35,7 @@ function AppContent() {
         <Route path="/services" element={<Services />}/>
 
         <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard><AdminDashboard /></AdminDashboard>} />
       </Routes>
 
       {!esRutaAdministrativa && <Footer />}

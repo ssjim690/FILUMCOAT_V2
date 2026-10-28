@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ShieldLock, Lock, BarChart, Whatsapp, Eye, EyeSlash, Envelope } from "react-bootstrap-icons";
 import "./AdminLogin.css";
+import { iniciarSesionAdminDemo } from "./AdminAuth";
 
 const CREDENCIALES_DEMO = {
   correo: "admin@filumcoat.com",
@@ -61,6 +62,9 @@ export default function AdminLogin() {
       setTipoMensaje("danger");
       return;
     }
+
+    // La sesión solo se guarda en este navegador para la demostración.
+    iniciarSesionAdminDemo();
 
     // Mostrar confirmación antes de entrar
     setMensaje("¡Inicio de sesión correcto!");
