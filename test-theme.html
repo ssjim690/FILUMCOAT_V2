@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Prueba FILUMCOAT - Test Suite UI</title>
+
+  <!-- Hojas de Estilo -->
+  <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/components/buttons.css">
+  <link rel="stylesheet" href="/src/styles/components/tables.css">
+
+  <style>
+    /* Estilos auxiliares exclusivos de la vista de pruebas */
+    .color-preview {
+      width: 100%;
+      min-height: 80px;
+      padding: 1rem;
+      border-radius: var(--radius-md, 0.375rem);
+      border: 1px solid;
+    }
+
+    /* Botón flotante para alternar el tema */
+    .theme-toggle-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1050;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+
+  <!-- ==========================================
+       1. BOTÓN CONTROLADOR DE TEMA (DARK/LIGHT)
+       ========================================== -->
+  <button type="button" id="themeToggleBtn" class="btn btn-primary theme-toggle-btn rounded-pill px-3 py-2">
+    <span id="themeToggleText">🌙 Modo Oscuro</span>
+  </button>
+
+  <main class="container py-5">
+
+    <!-- Encabezado Principal -->
+    <header class="mb-5 border-bottom pb-3">
+      <h1 class="display-5 fw-bold">Prueba de Variables & Estilos — FILUMCOAT</h1>
+      <p class="text-secondary lead">Entorno de testing para probar base.css, variantes de color y estados de
+        componentes.</p>
+    </header>
+
+    <!-- ==========================================
+       2. TIPOGRAFÍA, TEXTOS Y ENLACES
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">1. Textos y Tipografía Base</h2>
+      <div class="row g-4">
+
+        <div class="col-12 col-md-6">
+          <div class="card h-100 p-3 shadow-sm">
+            <h3 class="h5">Estilos de Cuerpo y Jerarquía</h3>
+            <p>Este texto utiliza la fuente base (<strong>Plus Jakarta Sans</strong>) y el color de texto principal
+              configurado en el body.</p>
+            <p class="text-secondary mb-0">Texto secundario usando la clase <code>.text-secondary</code> de FILUMCOAT /
+              Bootstrap.</p>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="card h-100 p-3 shadow-sm">
+            <h3 class="h5">Comportamiento de Enlaces</h3>
+            <p class="mb-2">
+              <a href="#enlace">Enlace individual de prueba</a> | <a href="#otro">Otro enlace de navegación</a>
+            </p>
+            <p class="text-body mb-0">
+              En nuestra empresa puedes conocer más sobre <a href="#nosotros">nosotros</a>, consultar el <a
+                href="#catalogo">catálogo de productos</a> y revisar los <a href="#servicios">servicios de
+                plastificado</a>.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================
+       3. BOTONES PRINCIPALES Y ESTADOS
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">2. Botones de Sistema</h2>
+      <div class="card p-4 shadow-sm">
+        <div class="row g-4">
+
+          <!-- Primary -->
+          <div class="col-12 col-md-6 col-lg-3">
+            <h3 class="h6 text-uppercase fw-bold text-muted">Primary</h3>
+            <div class="d-flex flex-column gap-2">
+              <button type="button" class="btn btn-primary">Primary Normal</button>
+              <button type="button" class="btn btn-primary" disabled>Primary Disabled</button>
+            </div>
+          </div>
+
+          <!-- Secondary -->
+          <div class="col-12 col-md-6 col-lg-3">
+            <h3 class="h6 text-uppercase fw-bold text-muted">Secondary</h3>
+            <div class="d-flex flex-column gap-2">
+              <button type="button" class="btn btn-secondary">Secondary Normal</button>
+              <button type="button" class="btn btn-secondary" disabled>Secondary Disabled</button>
+            </div>
+          </div>
+
+          <!-- Tertiary -->
+          <div class="col-12 col-md-6 col-lg-3">
+            <h3 class="h6 text-uppercase fw-bold text-muted">Tertiary</h3>
+            <div class="d-flex flex-column gap-2">
+              <button type="button" class="btn btn-tertiary">Tertiary Normal</button>
+              <button type="button" class="btn btn-tertiary" disabled>Tertiary Disabled</button>
+            </div>
+          </div>
+
+          <!-- Soft -->
+          <div class="col-12 col-md-6 col-lg-3">
+            <h3 class="h6 text-uppercase fw-bold text-muted">Soft</h3>
+            <div class="d-flex flex-column gap-2">
+              <button type="button" class="btn btn-soft">Soft Normal</button>
+              <button type="button" class="btn btn-soft" disabled>Soft Disabled</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+       4. PALETA DE BOTONES POR COLOR
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">3. Botones por Paleta de Color</h2>
+      <div class="row g-3">
+
+        <!-- PURPLE -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="d-flex flex-column gap-2 p-3 border rounded bg-body shadow-sm">
+            <span class="fw-bold small text-uppercase">Purple</span>
+            <button type="button" class="btn btn-solid-purple">Purple Solid</button>
+            <button type="button" class="btn btn-soft-purple btn-sm">Purple Soft</button>
+            <button type="button" class="btn btn-soft-purple btn-sm" disabled>Disabled</button>
+          </div>
+        </div>
+
+        <!-- INDIGO -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="d-flex flex-column gap-2 p-3 border rounded bg-body shadow-sm">
+            <span class="fw-bold small text-uppercase">Indigo</span>
+            <button type="button" class="btn btn-solid-indigo">Indigo Solid</button>
+            <button type="button" class="btn btn-soft-indigo btn-sm">Indigo Soft</button>
+            <button type="button" class="btn btn-soft-indigo btn-sm" disabled>Disabled</button>
+          </div>
+        </div>
+
+        <!-- PINK -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="d-flex flex-column gap-2 p-3 border rounded bg-body shadow-sm">
+            <span class="fw-bold small text-uppercase">Pink</span>
+            <button type="button" class="btn btn-solid-pink">Pink Solid</button>
+            <button type="button" class="btn btn-soft-pink btn-sm">Pink Soft</button>
+            <button type="button" class="btn btn-soft-pink btn-sm" disabled>Disabled</button>
+          </div>
+        </div>
+
+        <!-- ORANGE -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="d-flex flex-column gap-2 p-3 border rounded bg-body shadow-sm">
+            <span class="fw-bold small text-uppercase">Orange</span>
+            <button type="button" class="btn btn-solid-orange">Orange Solid</button>
+            <button type="button" class="btn btn-soft-orange btn-sm">Orange Soft</button>
+            <button type="button" class="btn btn-soft-orange btn-sm" disabled>Disabled</button>
+          </div>
+        </div>
+
+        <!-- CYAN -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="d-flex flex-column gap-2 p-3 border rounded bg-body shadow-sm">
+            <span class="fw-bold small text-uppercase">Cyan</span>
+            <button type="button" class="btn btn-solid-cyan">Cyan Solid</button>
+            <button type="button" class="btn btn-soft-cyan btn-sm">Cyan Soft</button>
+            <button type="button" class="btn btn-soft-cyan btn-sm" disabled>Disabled</button>
+          </div>
+        </div>
+
+        <!-- YELLOW -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="d-flex flex-column gap-2 p-3 border rounded bg-body shadow-sm">
+            <span class="fw-bold small text-uppercase">Yellow</span>
+            <button type="button" class="btn btn-solid-yellow">Yellow Solid</button>
+            <button type="button" class="btn btn-soft-yellow btn-sm">Yellow Soft</button>
+            <button type="button" class="btn btn-soft-yellow btn-sm" disabled>Disabled</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================
+       5. PREVISUALIZACIÓN DE VARIABLES DE COLOR
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">4. Variables de Colores Adicionales</h2>
+
+      <div class="row g-4">
+
+        <!-- Purple Card -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm">
+            <h3 class="h5 mb-3">Purple</h3>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-purple); color: white;">Base</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-purple-bg);">Background</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-purple-bg); border: 1px solid var(--color-purple-border); color: var(--color-purple-text);">Text
+                + Border</span>
+            </div>
+            <p class="mb-0" style="color: var(--color-purple-text);">Muestra de texto con variable purple</p>
+          </div>
+        </div>
+
+        <!-- Pink Card -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm">
+            <h3 class="h5 mb-3">Pink</h3>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-pink); color: white;">Base</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-pink-bg);">Background</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-pink-bg); border: 1px solid var(--color-pink-border); color: var(--color-pink-text);">Text
+                + Border</span>
+            </div>
+            <p class="mb-0" style="color: var(--color-pink-text);">Muestra de texto con variable pink</p>
+          </div>
+        </div>
+
+        <!-- Orange Card -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm">
+            <h3 class="h5 mb-3">Orange</h3>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-orange); color: white;">Base</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-orange-bg);">Background</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-orange-bg); border: 1px solid var(--color-orange-border); color: var(--color-orange-text);">Text
+                + Border</span>
+            </div>
+            <p class="mb-0" style="color: var(--color-orange-text);">Muestra de texto con variable orange</p>
+          </div>
+        </div>
+
+        <!-- Indigo Card -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm">
+            <h3 class="h5 mb-3">Indigo</h3>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-indigo); color: white;">Base</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-indigo-bg);">Background</span>
+              <span class="d-inline-flex align-items-center px-3 py-2 rounded"
+                style="background-color: var(--color-indigo-bg); border: 1px solid var(--color-indigo-border); color: var(--color-indigo-text);">Text
+                + Border</span>
+            </div>
+            <p class="mb-0" style="color: var(--color-indigo-text);">Muestra de texto con variable indigo</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================
+       6. COLORES SEMÁNTICOS Y ALERTAS
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">5. Colores Semánticos y Alertas</h2>
+
+      <!-- Alertas Nativas de Bootstrap -->
+      <div class="card p-4 shadow-sm mb-4">
+        <h3 class="h5 mb-3">Alertas del Sistema</h3>
+        <div class="alert alert-success" role="alert">
+          Este es un mensaje de éxito.
+        </div>
+        <div class="alert alert-warning" role="alert">
+          Este es un mensaje de advertencia.
+        </div>
+        <div class="alert alert-danger" role="alert">
+          Este es un mensaje de error.
+        </div>
+        <div class="alert alert-info mb-0" role="alert">
+          Este es un mensaje informativo.
+        </div>
+      </div>
+
+      <!-- Muestra de Botones Semánticos -->
+      <div class="row g-4">
+
+        <!-- SUCCESS -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm h-100">
+            <h3 class="h5">Success</h3>
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-success">Success</button>
+              <button type="button" class="btn btn-success" disabled>Disabled</button>
+            </div>
+            <div class="color-preview"
+              style="background-color: var(--color-success-bg); color: var(--color-success-text); border-color: var(--color-success-border);">
+              Fondo, texto y borde de Success
+            </div>
+          </div>
+        </div>
+
+        <!-- WARNING -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm h-100">
+            <h3 class="h5">Warning</h3>
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-warning">Warning</button>
+              <button type="button" class="btn btn-warning" disabled>Disabled</button>
+            </div>
+            <div class="color-preview"
+              style="background-color: var(--color-warning-bg); color: var(--color-warning-text); border-color: var(--color-warning-border);">
+              Fondo, texto y borde de Warning
+            </div>
+          </div>
+        </div>
+
+        <!-- DANGER -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm h-100">
+            <h3 class="h5">Danger</h3>
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-danger">Danger</button>
+              <button type="button" class="btn btn-danger" disabled>Disabled</button>
+            </div>
+            <div class="color-preview"
+              style="background-color: var(--color-danger-bg); color: var(--color-danger-text); border-color: var(--color-danger-border);">
+              Fondo, texto y borde de Danger
+            </div>
+          </div>
+        </div>
+
+        <!-- INFO -->
+        <div class="col-12 col-md-6">
+          <div class="p-3 border rounded shadow-sm h-100">
+            <h3 class="h5">Info</h3>
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-info">Info</button>
+              <button type="button" class="btn btn-info" disabled>Disabled</button>
+            </div>
+            <div class="color-preview"
+              style="background-color: var(--color-info-bg); color: var(--color-info-text); border-color: var(--color-info-border);">
+              Fondo, texto y borde de Info
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================
+       7. FORMULARIOS Y VALIDACIONES
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">6. Formularios e Inputs</h2>
+      <div class="row g-4">
+
+        <!-- Formulario Estándar y Focus -->
+        <div class="col-12 col-lg-6">
+          <div class="card p-4 shadow-sm h-100">
+            <h3 class="h5 mb-3">Campos de Entrada Base</h3>
+            <p class="text-secondary small mb-3">Usa la tecla <strong>Tab</strong> para recorrer los elementos y
+              observar el indicador de focus.</p>
+
+            <div class="mb-3">
+              <label for="nombre_base" class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="nombre_base" placeholder="Escribe tu nombre">
+            </div>
+
+            <div class="mb-3">
+              <label for="tipo" class="form-label">Tipo de cliente</label>
+              <select class="form-select" id="tipo">
+                <option selected>Selecciona una opción</option>
+                <option value="empresa">Empresa</option>
+                <option value="distribuidora">Distribuidora</option>
+              </select>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="activo">
+              <label class="form-check-label" for="activo">
+                Cliente activo
+              </label>
+            </div>
+
+            <div class="mb-3">
+              <label for="comentario" class="form-label">Observaciones</label>
+              <textarea class="form-control" id="comentario" rows="3"
+                placeholder="Escribe tus observaciones"></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-primary">Primary Focus</button>
+              <button type="button" class="btn btn-secondary">Secondary Focus</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario con Estados de Validación -->
+        <div class="col-12 col-lg-6">
+          <div class="card p-4 shadow-sm h-100">
+            <h3 class="h5 mb-3">Estados de Validación</h3>
+            <form onsubmit="event.preventDefault();">
+              <div class="mb-3">
+                <label for="nombre_val" class="form-label">Nombre obligatorio</label>
+                <input type="text" class="form-control is-invalid" id="nombre_val" required
+                  placeholder="Campo con error">
+                <div class="invalid-feedback">
+                  El nombre es obligatorio.
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="correo" class="form-label">Correo válido</label>
+                <input type="email" class="form-control is-valid" id="correo" value="prueba@ejemplo.com">
+                <div class="valid-feedback">
+                  El correo tiene un formato válido.
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                Enviar Formulario
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================
+       8. PRUEBAS DE TABLAS
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">7. Tablas de Datos</h2>
+
+      <!-- Tabla Estándar -->
+      <div class="card p-4 shadow-sm mb-4">
+        <h3 class="h5 mb-3">Tabla Base con Zebra & Hover</h3>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Estado</th>
+                <th>Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Alambre plastificado</td>
+                <td>Activo</td>
+                <td>120</td>
+              </tr>
+              <tr>
+                <td>Locero</td>
+                <td>Inactivo</td>
+                <td>45</td>
+              </tr>
+              <tr>
+                <td>Canasta metálica</td>
+                <td>Activo</td>
+                <td>80</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabla con Variantes Semánticas -->
+      <div class="card p-4 shadow-sm">
+        <h3 class="h5 mb-3">Tabla con Variantes Semánticas</h3>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Variante</th>
+                <th>Estado</th>
+                <th>Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="table-primary">
+                <td>Primary</td>
+                <td>Destacada</td>
+                <td>10</td>
+              </tr>
+              <tr class="table-success">
+                <td>Success</td>
+                <td>Completado</td>
+                <td>20</td>
+              </tr>
+              <tr class="table-warning">
+                <td>Warning</td>
+                <td>Pendiente</td>
+                <td>30</td>
+              </tr>
+              <tr class="table-danger">
+                <td>Danger</td>
+                <td>Error</td>
+                <td>40</td>
+              </tr>
+              <tr class="table-info">
+                <td>Info</td>
+                <td>Informativo</td>
+                <td>50</td>
+              </tr>
+              <tr class="table-success">
+                <td>Fila completa</td>
+                <td>Debe verse verde</td>
+                <td>10</td>
+              </tr>
+              <tr>
+                <td>Fila normal</td>
+                <td class="table-warning">Solo esta celda amarilla</td>
+                <td>20</td>
+              </tr>
+              <tr>
+                <td>Columna normal</td>
+                <td class="table-danger">Celda roja</td>
+                <td>30</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+       9. BORDES, RADIOS Y SOMBRAS
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">8. Bordes, Radius y Sombras</h2>
+
+      <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6">
+          <h3 class="h5 mb-3">Variantes de Border Radius</h3>
+
+          <div class="border rounded-0 p-3 mb-2">
+            Sin Borde Redondeado (<code>rounded-0</code> / <code>0px</code>).
+          </div>
+
+          <!-- 1. Redondeo Pequeño (radius-sm: 6px) -->
+          <div class="border rounded-1 p-3 mb-2">
+            Contenedor Pequeño (<code>rounded-1</code> / <code>radius-sm: 6px</code>).
+          </div>
+
+          <!-- 2. Redondeo Mediano / Estándar (radius-md: 8px) -->
+          <div class="border rounded p-3 mb-2">
+            Contenedor Estándar (<code>rounded</code> / <code>radius-md: 8px</code>).
+          </div>
+
+          <!-- 3. Redondeo Grande (radius-lg: 12px) -->
+          <div class="border rounded-3 p-3 mb-2">
+            Contenedor Grande (<code>rounded-3</code> / <code>radius-lg: 12px</code>).
+          </div>
+
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <div class="border shadow-sm p-3 mb-2 rounded">
+          Sombras: <code>Shadow SM</code>
+        </div>
+        <div class="border shadow p-3 mb-2 rounded">
+          Sombras: <code>Shadow MD</code>
+        </div>
+        <div class="border shadow-lg p-3 rounded">
+          Sombras: <code>Shadow LG</code>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+       10. PRUEBA DIRECTA DE VARIABLES CSS CUSTOM
+       ========================================== -->
+    <section class="mb-5">
+      <h2 class="h3 border-start border-4 border-primary ps-2 mb-4">9. Variables Directas FILUMCOAT</h2>
+      <div class="card p-4 shadow-sm">
+        <p style="color: var(--text-primary);" class="mb-1">
+          Texto Principal (<code>var(--text-primary)</code>)
+        </p>
+        <p style="color: var(--text-secondary);" class="mb-3">
+          Texto Secundario (<code>var(--text-secondary)</code>)
+        </p>
+        <div>
+          <span
+            style="display: inline-block; padding: 0.5rem 1rem; background-color: var(--badge-bg); color: var(--badge-text); border-radius: var(--radius-sm, 0.25rem);">
+            Badge Custom (<code>var(--badge-bg)</code> & <code>var(--badge-text)</code>)
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Script para alternar entre Tema Claro y Oscuro -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeToggleText = document.getElementById('themeToggleText');
+      const body = document.body;
+
+      // Obtener tema preferido guardado o por defecto 'dark'
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      setTheme(savedTheme);
+
+      themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+      });
+
+      function setTheme(theme) {
+        body.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+
+        if (theme === 'dark') {
+          themeToggleText.textContent = '☀️ Modo Claro';
+          themeToggleBtn.classList.replace('btn-dark', 'btn-light');
+        } else {
+          themeToggleText.textContent = '🌙 Modo Oscuro';
+          themeToggleBtn.classList.replace('btn-light', 'btn-dark');
+        }
+      }
+    });
+  </script>
+
+</body>
+
+</html>

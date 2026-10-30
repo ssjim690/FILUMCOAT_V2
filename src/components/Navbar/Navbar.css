@@ -1,0 +1,133 @@
+.navbar-main {
+    background-color: var(--bg-navigation);
+}
+
+.text-accent {
+    color: var(--brand-accent);
+}
+
+.navbar-main .navbar-brand {
+    color: var(--text-navigation);
+}
+
+.navbar-main .navbar-brand:hover {
+    text-decoration: none;
+}
+
+.navbar-brand-accent {
+    color: var(--accent-highlight);
+}
+
+.navbar-main-link {
+    position: relative;
+    color: var(--text-navigation-secondary);
+    transition: color 0.25s ease;
+}
+
+.navbar-main-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--accent-highlight);
+    box-shadow: 0 0 6px var(--accent-highlight),
+        0 0 14px var(--focus-ring);
+    transform: translateX(-50%);
+    transition: width 0.3s ease;
+}
+
+.navbar-main-link:hover,
+.navbar-main-link:focus-visible {
+    text-decoration: none;
+    color: var(--accent-highlight);
+}
+
+.navbar-main-link:hover::after,
+.navbar-main-link:focus-visible::after {
+    width: 100%;
+}
+
+.navbar-nav .navbar-main-link.active {
+    color: var(--accent-highlight);
+}
+
+.navbar-main-link.active::after {
+    width: 100%;
+}
+
+.navbar-main-toggler {
+    color: var(--text-navigation);
+}
+
+.navbar-main-toggler .navbar-toggler-icon {
+    filter: brightness(0) invert(1);
+}
+
+.navbar-main-actions {
+    gap: 10px !important;
+}
+
+.navbar-action {
+    min-height: 40px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    transition:
+        color 0.25s ease,
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+.navbar-action svg {
+    font-size: 1rem;
+}
+
+.navbar-main-cart {
+    color: var(--accent-highlight);
+    border-color: var(--accent-highlight);
+}
+
+.navbar-main-cart:hover {
+    color: var(--accent-highlight);
+    background-color: rgba(0, 230, 153, 0.08);
+    border-color: var(--accent-highlight);
+    box-shadow: 0 0 10px var(--focus-ring);
+    transform: translateY(-1px);
+}
+
+.navbar-main-login {
+    color: var(--bg-navigation);
+    background-color: var(--accent-highlight);
+    border-color: var(--accent-highlight);
+}
+
+.navbar-main-login:hover {
+    color: var(--bg-navigation);
+    background-color: var(--accent-highlight);
+    border-color: var(--accent-highlight);
+    box-shadow: 0 0 12px var(--focus-ring);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.navbar-action:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+}
+
+.navbar-main a:focus-visible,
+.navbar-main button:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+}
