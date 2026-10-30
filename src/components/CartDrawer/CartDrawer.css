@@ -1,0 +1,150 @@
+.cart-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+}
+
+.cart-drawer.is-open {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.cart-drawer__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 19, 29, 0.55);
+  opacity: 0;
+  transition: opacity var(--transition-slow);
+}
+
+.cart-drawer.is-open .cart-drawer__overlay {
+  opacity: 1;
+}
+
+.cart-drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(100%);
+  transition: transform var(--transition-slow);
+}
+
+.cart-drawer.is-open .cart-drawer__panel {
+  transform: translateX(0);
+}
+
+.cart-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  background: var(--bg-navigation);
+  color: var(--text-navigation);
+}
+
+.cart-drawer__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.cart-drawer__close {
+  display: inline-flex;
+  padding: 4px;
+  font-size: 1.4rem;
+  color: var(--text-navigation-secondary);
+  background: none;
+  border: 0;
+  transition: color var(--transition-fast);
+}
+
+.cart-drawer__close:hover {
+  color: var(--accent-highlight);
+}
+
+.cart-drawer__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--bg-app);
+}
+
+.cart-drawer__empty {
+  margin: auto;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.cart-drawer__footer {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cart-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.cart-item__img {
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.cart-item__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item__name {
+  margin: 0 0 2px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cart-item__meta {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.cart-item__qty {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cart-item__remove {
+  padding: 4px;
+  color: var(--text-tertiary);
+  background: none;
+  border: 0;
+  transition: color var(--transition-fast);
+}
+
+.cart-item__remove:hover {
+  color: var(--color-danger);
+}

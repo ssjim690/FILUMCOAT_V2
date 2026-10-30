@@ -2,9 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
+import CartDrawer from "@/components/CartDrawer/CartDrawer";
+import { CartProvider } from "@/context/CartContext";
+import { ClientProvider } from "@/context/ClientContext";
 import About from "@/pages/About/About.jsx";
 import Catalog from "@/pages/Catalog/Catalog";
 import ProductDetail from "@/pages/Catalog/ProductDetail";
+import Checkout from "@/pages/Checkout/Checkout";
 import Home from "@/pages/Home/Home.jsx";
 import Contact from "@/pages/Contact/Contact";
 import HelpCenter from "@/pages/HelpCenter/HelpCenter";
@@ -13,23 +17,27 @@ import Services from "@/pages/Services/Services.jsx";
 function AppContent() {
   const location = useLocation();
   const esCentroAyuda = location.pathname === "/help-center";
+  const esCheckout = location.pathname === "/checkout";
+  const ocultarChrome = esCentroAyuda || esCheckout;
 
   return (
     <>
-      {!esCentroAyuda && <Navbar />}
+      {!ocultarChrome && <Navbar />}
+      <CartDrawer />
 
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:productId" element={<ProductDetail />} />
+        <Route path="/checkout" element={<Checkout />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/help-center" element={<HelpCenter />} />
+        <Route path="/services" element={<Services />} />
         <Route path="*" element={<Navigate to="/" replace />} />
-        <Route path="/services" element={<Services />}/>
       </Routes>
 
-      <Footer />
+      {!esCheckout && <Footer />}
     </>
   );
 }
@@ -37,8 +45,12 @@ function AppContent() {
 function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      <AppContent />
+      <ClientProvider>
+        <CartProvider>
+          <ScrollToTop />
+          <AppContent />
+        </CartProvider>
+      </ClientProvider>
     </BrowserRouter>
   );
 }
