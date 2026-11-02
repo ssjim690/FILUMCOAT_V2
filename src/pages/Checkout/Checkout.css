@@ -8,8 +8,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 18px 24px;
-  background: var(--bg-navigation);
-  color: var(--text-navigation);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .checkout-header h1 {
@@ -22,11 +23,11 @@
   padding: 0;
   font-size: 1.5rem;
   line-height: 1;
-  color: var(--text-navigation-secondary);
+  color: var(--text-tertiary);
 }
 
 .checkout-header__close:hover {
-  color: var(--accent-highlight);
+  color: var(--color-danger);
   text-decoration: none;
 }
 

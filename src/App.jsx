@@ -18,11 +18,10 @@ function AppContent() {
   const location = useLocation();
   const esCentroAyuda = location.pathname === "/help-center";
   const esCheckout = location.pathname === "/checkout";
-  const ocultarChrome = esCentroAyuda || esCheckout;
 
-  return (
-    <>
-      {!ocultarChrome && <Navbar />}
+return (
+  <>
+    {!esCentroAyuda && <Navbar />}
       <CartDrawer />
 
       <Routes>
