@@ -45,7 +45,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link navbar-main-link fw-semibold" to="/Services">
+              <NavLink className="nav-link navbar-main-link fw-semibold" to="/services">
                 Servicios
               </NavLink>
             </li>

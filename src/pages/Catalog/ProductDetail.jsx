@@ -203,7 +203,7 @@ export default function ProductDetail() {
                 </button>
                 <a
                   className="detail-actions__whatsapp"
-                  href={`https://wa.me/5215500000000?text=${whatsappMessage}`}
+                  href={`https://wa.me/573000000000?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noreferrer"
                 >

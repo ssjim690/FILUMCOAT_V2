@@ -209,7 +209,7 @@ export default function AdminLogin() {
                 </div>
 
                 <div className="text-end mb-4">
-                  <a className="admin-login__recovery" href="recuperar_login.php">
+                  <a className="admin-login__recovery">
                     ¿Olvidó su contraseña?
                   </a>
                 </div>

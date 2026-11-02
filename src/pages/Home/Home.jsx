@@ -1,7 +1,7 @@
 import "./Home.css";
 import { Link } from "react-router-dom"; 
 import { useHomeCarousel } from "./Home.js";
-import { ArrowRight, ChevronLeft, ChevronRight, FileEarmarkCheckFill, GearFill, Truck, BoxSeamFill } from "react-bootstrap-icons";
+import { ArrowRight, ChevronLeft, ChevronRight, FileEarmarkCheckFill, GearFill, BoxSeamFill } from "react-bootstrap-icons";
 
 import heroImage from "@/assets/img/product/hero-home.jpeg";
 import platerosImage from "@/assets/img/product/plateros.png";

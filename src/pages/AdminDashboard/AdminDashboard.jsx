@@ -19,7 +19,7 @@ import {
   ExclamationTriangle,
   X,
 } from "react-bootstrap-icons";
-import { cerrarSesionAdmin } from "@/pages/AdminLogin/adminAuth";
+import { cerrarSesionAdmin } from "@/pages/AdminLogin/AdminAuth";
 import "./AdminDashboard.css";
 
 const secciones = [

@@ -1,6 +1,6 @@
 
 import { Navigate, useLocation } from "react-router-dom";
-import { haySesionAdminDemo } from "@/pages/AdminLogin/adminAuth";
+import { haySesionAdminDemo } from "@/pages/AdminLogin/AdminAuth";
 
 export default function AdminRouteGuard({ children }) {
   const location = useLocation();
