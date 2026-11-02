@@ -10,6 +10,17 @@ import "@/styles/components/buttons.css";
 import "@/styles/components/tables.css";
 
 import App from "@/App.jsx";
+import { inicializarUsuarios } from "@/admin/data/usuariosStore";
+import { inicializarClientes } from "@/admin/data/clientesStore";
+
+// Datos de demostración del módulo administrativo (idempotente: no duplica
+// ni sobrescribe lo que ya exista en localStorage).
+try {
+  inicializarUsuarios();
+  inicializarClientes();
+} catch (error) {
+  console.warn("No se pudieron inicializar los datos locales:", error);
+}
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

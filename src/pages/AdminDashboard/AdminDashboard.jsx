@@ -1,33 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Bell,
-  BoxSeam,
-  Cart3,
-  People,
-  HouseDoor,
-  Gear,
-  Search,
-  BoxArrowRight,
-  List,
-  ArrowUpRight,
-  ThreeDots,
-  PlusLg,
-  Calendar3,
-  CheckCircle,
-  ClockHistory,
-  ExclamationTriangle,
-  X,
-} from "react-bootstrap-icons";
-import { cerrarSesionAdmin } from "@/pages/AdminLogin/AdminAuth";
+
+// prettier-ignore
+import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, List, ArrowUpRight, ThreeDots, PlusLg, Calendar3, CheckCircle, ClockHistory, ExclamationTriangle, X, Tools, Box} from "react-bootstrap-icons";
+
+import { cerrarSesion as cerrarSesionAdmin, obtenerSesion, obtenerIniciales } from "@/admin/auth/session";
+import { ROLES_LABELS } from "@/admin/auth/roles";
+import { tienePermisoVer } from "@/admin/auth/permissions";
 import "./AdminDashboard.css";
 
 const secciones = [
-  { id: "inicio", label: "Inicio", icon: HouseDoor },
-  { id: "inventario", label: "Inventario", icon: BoxSeam },
-  { id: "pedidos", label: "Pedidos", icon: Cart3 },
-  { id: "clientes", label: "Clientes", icon: People },
-  { id: "configuracion", label: "Configuración", icon: Gear },
+  { id: "inicio", modulo: "dashboard", label: "Inicio", icon: HouseDoor },
+  { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
+  { id: "servicios", modulo: "servicios", label: "Servicios", icon: Tools },
+  { id: "pedidos", modulo: "pedidos", label: "Pedidos", icon: Cart3 },
+  { id: "productos", modulo: "productos", label: "Productos", icon: Box },
+  { id: "inventario", modulo: "inventario", label: "Inventario", icon: BoxSeam },
+  { id: "configuracion", modulo: "configuracion", label: "Configuración", icon: Gear },
 ];
 
 const pedidosDemo = [
@@ -63,25 +52,16 @@ const pedidosDemo = [
 
 const titulos = {
   inicio: ["Resumen general", "Esto es lo que está pasando hoy en Filumcoat."],
-  inventario: [
-    "Inventario",
-    "Consulta y organiza tus productos y existencias.",
-  ],
+  inventario: ["Inventario", "Consulta y organiza tus productos y existencias."],
   pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
   clientes: ["Clientes", "Vista general de los clientes registrados."],
-  configuracion: [
-    "Configuración",
-    "Preferencias generales del panel administrativo.",
-  ],
+  servicios: ["Servicios", "Consulta y organiza los servicios de Filumcoat."],
+  productos: ["Productos", "Consulta y administra el catálogo de productos."],
+  configuracion: ["Configuración", "Preferencias generales del panel administrativo."],
 };
 
 function EstadoPedido({ estado }) {
-  const clase =
-    estado === "Completado"
-      ? "is-completed"
-      : estado === "Pendiente"
-        ? "is-pending"
-        : "is-processing";
+  const clase = estado === "Completado" ? "is-completed" : estado === "Pendiente" ? "is-pending" : "is-processing";
   return (
     <span className={`admin-status ${clase}`}>
       <span />
@@ -97,12 +77,16 @@ export default function AdminDashboard() {
   const [busqueda, setBusqueda] = useState("");
   const [aviso, setAviso] = useState("");
 
+  const sesion = obtenerSesion();
+
+  const nombreUsuario = sesion?.nombre ?? "Usuario";
+  const inicialesUsuario = obtenerIniciales(sesion?.nombre);
+  const rolUsuario = ROLES_LABELS[sesion?.rol] ?? "Sin rol";
+
+  const seccionesPermitidas = secciones.filter(({ modulo }) => tienePermisoVer(sesion?.permisos, modulo));
+
   const [titulo, subtitulo] = titulos[seccionActiva];
-  const pedidosFiltrados = pedidosDemo.filter((pedido) =>
-    `${pedido.id} ${pedido.cliente} ${pedido.estado}`
-      .toLowerCase()
-      .includes(busqueda.toLowerCase()),
-  );
+  const pedidosFiltrados = pedidosDemo.filter((pedido) => `${pedido.id} ${pedido.cliente} ${pedido.estado}`.toLowerCase().includes(busqueda.toLowerCase()));
 
   function cerrarSesion() {
     cerrarSesionAdmin();
@@ -121,36 +105,23 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-dashboard">
-      {menuMovilAbierto && (
-        <button
-          className="admin-sidebar-backdrop"
-          aria-label="Cerrar menú"
-          onClick={() => setMenuMovilAbierto(false)}
-        />
-      )}
+      {menuMovilAbierto && <button className="admin-sidebar-backdrop" aria-label="Cerrar menú" onClick={() => setMenuMovilAbierto(false)} />}
 
-      <aside
-        className={`admin-sidebar ${menuMovilAbierto ? "is-open" : ""}`}
-        aria-label="Navegación administrativa"
-      >
+      <aside className={`admin-sidebar ${menuMovilAbierto ? "is-open" : ""}`} aria-label="Navegación administrativa">
         <div className="admin-brand">
           <div className="admin-brand__mark">F</div>
           <div>
             <strong>FILUMCOAT</strong>
             <span>Administración</span>
           </div>
-          <button
-            className="admin-icon-button admin-sidebar__close d-lg-none"
-            onClick={() => setMenuMovilAbierto(false)}
-            aria-label="Cerrar menú"
-          >
+          <button className="admin-icon-button admin-sidebar__close d-lg-none" onClick={() => setMenuMovilAbierto(false)} aria-label="Cerrar menú">
             <X />
           </button>
         </div>
 
         <div className="admin-sidebar__label">MENÚ PRINCIPAL</div>
         <nav className="admin-nav">
-          {secciones.map(({ id, label, icon: Icon }) => (
+          {seccionesPermitidas.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -166,25 +137,15 @@ export default function AdminDashboard() {
         </nav>
 
         <div className="admin-sidebar__bottom">
-          <div className="admin-help-card">
-            <div className="admin-help-card__icon">
-              <Bell />
-            </div>
-            <strong>Panel en desarrollo</strong>
-            <p>Los datos son de demostración mientras conectamos el backend.</p>
-          </div>
           <div className="admin-profile">
-            <div className="admin-profile__avatar">AD</div>
+            <div className="admin-profile__avatar">{inicialesUsuario}</div>
+
             <div className="admin-profile__details">
-              <strong>Administrador</strong>
-              <span>Cuenta de demostración</span>
+              <strong>{nombreUsuario}</strong>
+              <span>{rolUsuario}</span>
             </div>
-            <button
-              className="admin-icon-button"
-              type="button"
-              onClick={cerrarSesion}
-              aria-label="Cerrar sesión"
-            >
+
+            <button className="admin-icon-button" type="button" onClick={cerrarSesion} aria-label="Cerrar sesión">
               <BoxArrowRight />
             </button>
           </div>
@@ -193,11 +154,7 @@ export default function AdminDashboard() {
 
       <main className="admin-main">
         <header className="admin-topbar">
-          <button
-            className="admin-icon-button d-lg-none"
-            onClick={() => setMenuMovilAbierto(true)}
-            aria-label="Abrir menú"
-          >
+          <button className="admin-icon-button d-lg-none" onClick={() => setMenuMovilAbierto(true)} aria-label="Abrir menú">
             <List />
           </button>
           <div className="admin-breadcrumb">
@@ -212,34 +169,23 @@ export default function AdminDashboard() {
             <button
               className="admin-icon-button admin-notification"
               type="button"
-              onClick={() =>
-                mostrarAviso(
-                  "No tienes notificaciones nuevas en esta demostración.",
-                )
-              }
+              onClick={() => mostrarAviso("No tienes notificaciones nuevas en esta demostración.")}
               aria-label="Notificaciones"
             >
               <Bell />
               <i />
             </button>
-            <div className="admin-topbar__avatar" aria-label="Administrador">
-              AD
+            <div className="admin-topbar__avatar" aria-label={nombreUsuario}>
+              {inicialesUsuario}
             </div>
           </div>
         </header>
 
         <div className="admin-content">
           {aviso && (
-            <div
-              className="alert alert-info d-flex justify-content-between align-items-center"
-              role="status"
-            >
+            <div className="alert alert-info d-flex justify-content-between align-items-center" role="status">
               {aviso}
-              <button
-                className="btn-close ms-3"
-                aria-label="Cerrar aviso"
-                onClick={() => setAviso("")}
-              />
+              <button className="btn-close ms-3" aria-label="Cerrar aviso" onClick={() => setAviso("")} />
             </div>
           )}
           <div className="admin-page-heading">
@@ -248,15 +194,7 @@ export default function AdminDashboard() {
               <h1>{titulo}</h1>
               <p>{subtitulo}</p>
             </div>
-            <button
-              type="button"
-              className="btn btn-primary admin-primary-action"
-              onClick={() =>
-                mostrarAviso(
-                  "Esta acción estará disponible cuando conectemos el backend.",
-                )
-              }
-            >
+            <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("Esta acción estará disponible cuando conectemos el backend.")}>
               <PlusLg className="me-2" />
               Nueva acción
             </button>
@@ -268,22 +206,14 @@ export default function AdminDashboard() {
                 <div>
                   <span>MIÉRCOLES, 28 DE OCTUBRE DE 2026</span>
                   <h2>¡Hola! Bienvenido a tu panel 👋</h2>
-                  <p>
-                    Administra la operación de Filumcoat desde un solo lugar.
-                  </p>
+                  <p>Administra la operación de Filumcoat desde un solo lugar.</p>
                 </div>
-                <div
-                  className="admin-welcome-banner__graphic"
-                  aria-hidden="true"
-                >
+                <div className="admin-welcome-banner__graphic" aria-hidden="true">
                   <BoxSeam />
                 </div>
               </div>
 
-              <section
-                className="admin-stats-grid"
-                aria-label="Indicadores principales"
-              >
+              <section className="admin-stats-grid" aria-label="Indicadores principales">
                 <article className="admin-stat-card">
                   <div className="admin-stat-card__top">
                     <span>Ventas del mes</span>
@@ -352,10 +282,7 @@ export default function AdminDashboard() {
                       <h2>Pedidos recientes</h2>
                       <p>Actividad de pedidos de ejemplo</p>
                     </div>
-                    <button
-                      className="admin-text-button"
-                      onClick={() => seleccionarSeccion("pedidos")}
-                    >
+                    <button className="admin-text-button" onClick={() => seleccionarSeccion("pedidos")}>
                       Ver todos <ArrowUpRight />
                     </button>
                   </div>
@@ -387,11 +314,7 @@ export default function AdminDashboard() {
                               <button
                                 className="admin-icon-button admin-row-action"
                                 aria-label={`Más opciones para ${pedido.id}`}
-                                onClick={() =>
-                                  mostrarAviso(
-                                    `Las acciones para ${pedido.id} estarán disponibles al conectar el backend.`,
-                                  )
-                                }
+                                onClick={() => mostrarAviso(`Las acciones para ${pedido.id} estarán disponibles al conectar el backend.`)}
                               >
                                 <ThreeDots />
                               </button>
@@ -444,8 +367,7 @@ export default function AdminDashboard() {
                   <div className="admin-inventory-note">
                     <Calendar3 />
                     <span>
-                      <strong>Recuerda</strong>Los indicadores son ilustrativos
-                      y aún no reflejan datos reales.
+                      <strong>Recuerda</strong>Los indicadores son ilustrativos y aún no reflejan datos reales.
                     </span>
                   </div>
                 </div>
@@ -458,18 +380,11 @@ export default function AdminDashboard() {
               <div className="admin-panel__heading admin-panel__heading--wrap">
                 <div>
                   <h2>Todos los pedidos</h2>
-                  <p>
-                    Listado ilustrativo para preparar la futura integración.
-                  </p>
+                  <p>Listado ilustrativo para preparar la futura integración.</p>
                 </div>
                 <div className="admin-search">
                   <Search />
-                  <input
-                    value={busqueda}
-                    onChange={(event) => setBusqueda(event.target.value)}
-                    placeholder="Buscar pedido o cliente"
-                    aria-label="Buscar pedido o cliente"
-                  />
+                  <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar pedido o cliente" aria-label="Buscar pedido o cliente" />
                 </div>
               </div>
               <div className="admin-table-wrap">
@@ -499,11 +414,7 @@ export default function AdminDashboard() {
                     ))}
                   </tbody>
                 </table>
-                {pedidosFiltrados.length === 0 && (
-                  <p className="admin-empty-state">
-                    No encontramos pedidos con esa búsqueda.
-                  </p>
-                )}
+                {pedidosFiltrados.length === 0 && <p className="admin-empty-state">No encontramos pedidos con esa búsqueda.</p>}
               </div>
             </section>
           )}
@@ -515,18 +426,8 @@ export default function AdminDashboard() {
                   <BoxSeam />
                 </span>
                 <h2>Catálogo de productos</h2>
-                <p>
-                  El siguiente paso será conectar los productos existentes para
-                  consultar y editar sus datos.
-                </p>
-                <button
-                  className="btn btn-outline-primary"
-                  onClick={() =>
-                    mostrarAviso(
-                      "La edición de productos requiere una API y almacenamiento persistente.",
-                    )
-                  }
-                >
+                <p>El siguiente paso será conectar los productos existentes para consultar y editar sus datos.</p>
+                <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La edición de productos requiere una API y almacenamiento persistente.")}>
                   Preparar gestión
                 </button>
               </article>
@@ -535,18 +436,8 @@ export default function AdminDashboard() {
                   <ExclamationTriangle />
                 </span>
                 <h2>Control de existencias</h2>
-                <p>
-                  Podremos definir niveles de inventario, alertas de stock bajo
-                  y movimientos.
-                </p>
-                <button
-                  className="btn btn-outline-primary"
-                  onClick={() =>
-                    mostrarAviso(
-                      "Las existencias reales se habilitarán al conectar el backend.",
-                    )
-                  }
-                >
+                <p>Podremos definir niveles de inventario, alertas de stock bajo y movimientos.</p>
+                <button className="btn btn-outline-primary" onClick={() => mostrarAviso("Las existencias reales se habilitarán al conectar el backend.")}>
                   Ver requisitos
                 </button>
               </article>
@@ -559,18 +450,34 @@ export default function AdminDashboard() {
                 <People />
               </span>
               <h2>Gestión de clientes</h2>
-              <p>
-                Esta sección está preparada visualmente. Los perfiles reales
-                deberán llegar desde el backend cuando exista.
-              </p>
-              <button
-                className="btn btn-outline-primary"
-                onClick={() =>
-                  mostrarAviso(
-                    "No hay una base de datos de clientes conectada todavía.",
-                  )
-                }
-              >
+              <p>Esta sección está preparada visualmente. Los perfiles reales deberán llegar desde el backend cuando exista.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("No hay una base de datos de clientes conectada todavía.")}>
+                Ver estado de integración
+              </button>
+            </section>
+          )}
+
+          {seccionActiva === "servicios" && (
+            <section className="admin-panel admin-empty-panel">
+              <span className="admin-placeholder-card__icon is-teal">
+                <BoxSeam />
+              </span>
+              <h2>Gestión de servicios</h2>
+              <p>Aquí podrás consultar y administrar los servicios que ofrece Filumcoat. La gestión de servicios se implementará en la siguiente etapa.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de servicios estará disponible próximamente.")}>
+                Ver estado de integración
+              </button>
+            </section>
+          )}
+
+          {seccionActiva === "productos" && (
+            <section className="admin-panel admin-empty-panel">
+              <span className="admin-placeholder-card__icon is-blue">
+                <BoxSeam />
+              </span>
+              <h2>Catálogo de productos</h2>
+              <p>Aquí podrás consultar y administrar los productos del catálogo de Filumcoat. La gestión de productos se implementará próximamente.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de productos estará disponible próximamente.")}>
                 Ver estado de integración
               </button>
             </section>
@@ -582,18 +489,8 @@ export default function AdminDashboard() {
                 <Gear />
               </span>
               <h2>Configuración del panel</h2>
-              <p>
-                Las preferencias de la cuenta y los permisos administrativos se
-                implementarán junto con la autenticación del servidor.
-              </p>
-              <button
-                className="btn btn-outline-primary"
-                onClick={() =>
-                  mostrarAviso(
-                    "La configuración persistente estará disponible después de integrar el backend.",
-                  )
-                }
-              >
+              <p>Las preferencias de la cuenta y los permisos administrativos se implementarán junto con la autenticación del servidor.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La configuración persistente estará disponible después de integrar el backend.")}>
                 Ver estado
               </button>
             </section>

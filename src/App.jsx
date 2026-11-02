@@ -22,7 +22,7 @@ function AppContent() {
 
   return (
     <>
-      {!esCentroAyuda && !esRutaAdministrativa &&  <Navbar />}
+      {!esCentroAyuda && !esRutaAdministrativa && <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -32,10 +32,17 @@ function AppContent() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="*" element={<Navigate to="/" replace />} />
-        <Route path="/services" element={<Services />}/>
+        <Route path="/services" element={<Services />} />
 
         <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard><AdminDashboard /></AdminDashboard>} />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <AdminRouteGuard>
+              <AdminDashboard />
+            </AdminRouteGuard>
+          }
+        />
       </Routes>
 
       {!esRutaAdministrativa && <Footer />}

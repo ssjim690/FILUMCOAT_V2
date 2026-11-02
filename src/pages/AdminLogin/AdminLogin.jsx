@@ -1,16 +1,29 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ShieldLock, Lock, BarChart, Whatsapp, Eye, EyeSlash, Envelope } from "react-bootstrap-icons";
 import "./AdminLogin.css";
-import { iniciarSesionAdminDemo } from "./AdminAuth";
+import { iniciarSesion, haySesionActiva } from "@/admin/auth/session";
 
-const CREDENCIALES_DEMO = {
-  correo: "admin@filumcoat.com",
-  password: "Admin123!",
-};
+// Ruta a la que se vuelve tras iniciar sesión: la que el usuario intentó abrir
+// (la envía AdminRouteGuard en location.state) o el dashboard por defecto.
+function obtenerDestino(state) {
+  const ruta = state?.from?.pathname;
+  if (typeof ruta === "string" && ruta.startsWith("/admin") && ruta !== "/admin/login") {
+    return ruta;
+  }
+  return "/admin/dashboard";
+}
 
 export default function AdminLogin() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const destino = obtenerDestino(location.state);
+
+  // Se evalúa solo al montar: si ya había sesión al entrar, se redirige.
+  // (Si se evaluara en cada render, tras un login exitoso saltaría el
+  // mensaje de confirmación.)
+  const [yaAutenticado] = useState(() => haySesionActiva());
+  const [ingresando, setIngresando] = useState(false);
 
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
@@ -54,25 +67,33 @@ export default function AdminLogin() {
       return;
     }
 
-    // Comprobar las credenciales de prueba
-    const credencialesCorrectas = correo.trim().toLowerCase() === CREDENCIALES_DEMO.correo && password === CREDENCIALES_DEMO.password;
+    // Autenticar contra el sistema de usuarios
+    const resultado = iniciarSesion(correo.trim(), password);
 
-    if (!credencialesCorrectas) {
-      setMensaje("Correo o contraseña incorrectos.");
+    if (!resultado.ok) {
+      setMensaje(resultado.mensaje);
       setTipoMensaje("danger");
       return;
     }
 
-    // La sesión solo se guarda en este navegador para la demostración.
-    iniciarSesionAdminDemo();
-
     // Mostrar confirmación antes de entrar
-    setMensaje("¡Inicio de sesión correcto!");
+    setMensaje(resultado.mensaje);
     setTipoMensaje("success");
 
-    setTimeout(() => {
-      navigate("/admin/dashboard");
+    setIngresando(true);
+  }
+
+  // Tras un login exitoso, navegar luego de mostrar la confirmación.
+  useEffect(() => {
+    if (!ingresando) return;
+    const temporizador = setTimeout(() => {
+      navigate(destino, { replace: true });
     }, 800);
+    return () => clearTimeout(temporizador);
+  }, [ingresando, destino, navigate]);
+
+  if (yaAutenticado) {
+    return <Navigate to={destino} replace />;
   }
 
   return (
@@ -81,7 +102,7 @@ export default function AdminLogin() {
         <div className="row g-0">
           {/* Panel informativo */}
           <section className="admin-login__panel col-12 col-md-6 d-flex align-items-center p-4 p-lg-5">
-            <div className="w-100">
+            <div className="w-100 px-4">
               <span className="admin-login__eyebrow d-inline-block mb-3">FILUMCOAT · ADMINISTRACIÓN</span>
 
               <h1 className="display-5 fw-bold mb-3">Panel de Administración</h1>
@@ -91,7 +112,7 @@ export default function AdminLogin() {
               <div className="d-flex flex-column gap-3">
                 <div className="admin-login__feature d-flex align-items-center gap-3 p-3">
                   <ShieldLock size={22} aria-hidden="true" />
-                  <span>Acceso exclusivo para administradores</span>
+                  <span>Acceso exclusivo para administradores y empleados</span>
                 </div>
 
                 <div className="admin-login__feature d-flex align-items-center gap-3 p-3">
@@ -160,7 +181,7 @@ export default function AdminLogin() {
                 </div>
 
                 {/* Campo de contraseña */}
-                <div className="mb-2">
+                <div className="mb-4">
                   <label htmlFor="password" className="form-label fw-semibold">
                     Contraseña
                   </label>
@@ -208,12 +229,6 @@ export default function AdminLogin() {
                   </div>
                 </div>
 
-                <div className="text-end mb-4">
-                  <a className="admin-login__recovery">
-                    ¿Olvidó su contraseña?
-                  </a>
-                </div>
-
                 {/* Mensaje de éxito o error */}
                 {mensaje && (
                   <div className={`alert alert-${tipoMensaje} py-2`} role="alert" aria-live="polite">
@@ -235,15 +250,21 @@ export default function AdminLogin() {
 
               {/* Credenciales para las pruebas */}
               <div className="admin-login__demo-credentials mt-3 p-3">
-                <p className="fw-semibold mb-1">Credenciales de prueba</p>
+                <p className="fw-semibold mb-2">Credenciales de prueba</p>
 
-                <p className="mb-1">
-                  <strong>Correo:</strong> admin@filumcoat.com
-                </p>
+                <div className="mb-2">
+                  <p className="mb-0">
+                    <strong>Administrador:</strong>
+                  </p>
+                  <p className="mb-0">admin@filumcoat.com / Admin123!</p>
+                </div>
 
-                <p className="mb-0">
-                  <strong>Contraseña:</strong> Admin123!
-                </p>
+                <div>
+                  <p className="mb-0">
+                    <strong>Empleado:</strong>
+                  </p>
+                  <p className="mb-0">empleado@filumcoat.com / Empleado123!</p>
+                </div>
               </div>
 
               <div className="text-center mt-3">

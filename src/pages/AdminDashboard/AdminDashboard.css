@@ -104,33 +104,7 @@
 .admin-sidebar__bottom {
   margin-top: auto;
 }
-.admin-help-card {
-  margin: 1.5rem 0.25rem 1rem;
-  padding: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.055);
-}
-.admin-help-card__icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-bottom: 0.75rem;
-  border-radius: 9px;
-  color: var(--brand-accent);
-  background: rgba(0, 230, 153, 0.13);
-}
-.admin-help-card strong {
-  display: block;
-  font-size: 0.78rem;
-}
-.admin-help-card p {
-  margin: 0.4rem 0 0;
-  color: var(--text-navigation-secondary);
-  font-size: 0.7rem;
-  line-height: 1.55;
-}
+
 .admin-profile {
   display: flex;
   align-items: center;
