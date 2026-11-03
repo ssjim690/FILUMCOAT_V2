@@ -10,8 +10,8 @@ import "@/styles/components/buttons.css";
 import "@/styles/components/tables.css";
 
 import App from "@/App.jsx";
-import { inicializarUsuarios } from "@/admin/data/usuariosStore";
-import { inicializarClientes } from "@/admin/data/clientesStore";
+import { inicializarUsuarios } from "@/admin/data/usersStore";
+import { inicializarClientes } from "@/admin/data/clientsStore";
 
 // Datos de demostración del módulo administrativo (idempotente: no duplica
 // ni sobrescribe lo que ya exista en localStorage).

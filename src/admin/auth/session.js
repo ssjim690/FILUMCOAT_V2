@@ -5,7 +5,7 @@
 // IMPORTANTE: Esta autenticación es solo una simulación frontend.
 // No reemplaza la autenticación de un backend real.
 
-import { obtenerUsuarioPorCorreo, obtenerUsuarioPorId } from "../data/usuariosStore.js";
+import { obtenerUsuarioPorCorreo, obtenerUsuarioPorId } from "../data/usersStore.js";
 import { esAdministrador } from "./roles.js";
 import { crearPermisosCompletos } from "./permissions.js";
 

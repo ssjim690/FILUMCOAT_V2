@@ -1,19 +1,18 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import Navbar from "@/components/Navbar/Navbar";
-import Footer from "@/components/Footer/Footer";
-import About from "@/pages/About/About.jsx";
-import Catalog from "@/pages/Catalog/Catalog";
-import ProductDetail from "@/pages/Catalog/ProductDetail";
 import Home from "@/pages/Home/Home.jsx";
-import Contact from "@/pages/Contact/Contact";
-import HelpCenter from "@/pages/HelpCenter/HelpCenter";
+import About from "@/pages/About/About.jsx";
+import Catalog from "@/pages/Catalog/Catalog.jsx";
+import ProductDetail from "@/pages/Catalog/ProductDetail.jsx";
 import Services from "@/pages/Services/Services.jsx";
+import Contact from "@/pages/Contact/Contact.jsx";
+import HelpCenter from "@/pages/HelpCenter/HelpCenter.jsx";
+import Footer from "@/components/Footer/Footer.jsx";
 
-import AdminLogin from "@/pages/AdminLogin/AdminLogin";
-import AdminDashboard from "@/pages/AdminDashboard/AdminDashboard";
-
-import AdminRouteGuard from "@/pages/AdminDashboard/AdminRouteGuard";
+import AdminLogin from "@/admin/modules/Login/AdminLogin.jsx";
+import AdminRouteGuard from "@/admin/auth/AdminRouteGuard.jsx";
+import AdminDashboard from "@/admin/modules/Dashboard/AdminDashboard.jsx";
 
 function AppContent() {
   const location = useLocation();
