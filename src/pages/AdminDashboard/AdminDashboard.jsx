@@ -10,7 +10,7 @@ import { tienePermisoVer } from "@/admin/auth/permissions";
 import "./AdminDashboard.css";
 
 const secciones = [
-  { id: "inicio", modulo: "dashboard", label: "Inicio", icon: HouseDoor },
+  { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
   { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
   { id: "servicios", modulo: "servicios", label: "Servicios", icon: Tools },
   { id: "pedidos", modulo: "pedidos", label: "Pedidos", icon: Cart3 },
@@ -19,39 +19,8 @@ const secciones = [
   { id: "configuracion", modulo: "configuracion", label: "Configuración", icon: Gear },
 ];
 
-const pedidosDemo = [
-  {
-    id: "FC-1048",
-    cliente: "María Fernanda López",
-    fecha: "28 oct. 2026",
-    total: "$248.000",
-    estado: "Pendiente",
-  },
-  {
-    id: "FC-1047",
-    cliente: "Distribuciones El Roble",
-    fecha: "27 oct. 2026",
-    total: "$1.280.000",
-    estado: "En preparación",
-  },
-  {
-    id: "FC-1046",
-    cliente: "Andrés Felipe Ruiz",
-    fecha: "27 oct. 2026",
-    total: "$96.500",
-    estado: "Completado",
-  },
-  {
-    id: "FC-1045",
-    cliente: "Hogar & Estilo",
-    fecha: "26 oct. 2026",
-    total: "$532.000",
-    estado: "Completado",
-  },
-];
-
 const titulos = {
-  inicio: ["Resumen general", "Esto es lo que está pasando hoy en Filumcoat."],
+  dashboard: ["Resumen general", "Esto es lo que está pasando hoy en Filumcoat."],
   inventario: ["Inventario", "Consulta y organiza tus productos y existencias."],
   pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
   clientes: ["Clientes", "Vista general de los clientes registrados."],
@@ -60,33 +29,21 @@ const titulos = {
   configuracion: ["Configuración", "Preferencias generales del panel administrativo."],
 };
 
-function EstadoPedido({ estado }) {
-  const clase = estado === "Completado" ? "is-completed" : estado === "Pendiente" ? "is-pending" : "is-processing";
-  return (
-    <span className={`admin-status ${clase}`}>
-      <span />
-      {estado}
-    </span>
-  );
-}
-
 export default function AdminDashboard() {
-  const navigate = useNavigate();
-  const [seccionActiva, setSeccionActiva] = useState("inicio");
-  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
-  const [aviso, setAviso] = useState("");
-
   const sesion = obtenerSesion();
+
+  const seccionesPermitidas = secciones.filter(({ modulo }) => tienePermisoVer(sesion?.permisos, modulo));
+
+  const navigate = useNavigate();
+  const [seccionActiva, setSeccionActiva] = useState(() => seccionesPermitidas[0]?.id ?? "dashboard");
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const [aviso, setAviso] = useState("");
 
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
   const rolUsuario = ROLES_LABELS[sesion?.rol] ?? "Sin rol";
 
-  const seccionesPermitidas = secciones.filter(({ modulo }) => tienePermisoVer(sesion?.permisos, modulo));
-
   const [titulo, subtitulo] = titulos[seccionActiva];
-  const pedidosFiltrados = pedidosDemo.filter((pedido) => `${pedido.id} ${pedido.cliente} ${pedido.estado}`.toLowerCase().includes(busqueda.toLowerCase()));
 
   function cerrarSesion() {
     cerrarSesionAdmin();
@@ -94,6 +51,13 @@ export default function AdminDashboard() {
   }
 
   function seleccionarSeccion(id) {
+    const seccionSolicitada = secciones.find((seccion) => seccion.id === id);
+
+    if (!seccionSolicitada || !tienePermisoVer(sesion?.permisos, seccionSolicitada.modulo)) {
+      setAviso("No tienes permiso para acceder a esta sección.");
+      return;
+    }
+
     setSeccionActiva(id);
     setMenuMovilAbierto(false);
     setAviso("");
@@ -131,7 +95,6 @@ export default function AdminDashboard() {
             >
               <Icon aria-hidden="true" />
               <span>{label}</span>
-              {id === "pedidos" && <span className="admin-nav__count">4</span>}
             </button>
           ))}
         </nav>
@@ -200,224 +163,23 @@ export default function AdminDashboard() {
             </button>
           </div>
 
-          {seccionActiva === "inicio" && (
+          {seccionActiva === "dashboard" && (
             <>
               <div className="admin-welcome-banner">
                 <div>
-                  <span>MIÉRCOLES, 28 DE OCTUBRE DE 2026</span>
-                  <h2>¡Hola! Bienvenido a tu panel 👋</h2>
+                  <h2>
+                    ¡Hola, {nombreUsuario}! Bienvenido a tu panel de {rolUsuario.toLowerCase()}.
+                  </h2>
                   <p>Administra la operación de Filumcoat desde un solo lugar.</p>
                 </div>
                 <div className="admin-welcome-banner__graphic" aria-hidden="true">
                   <BoxSeam />
                 </div>
               </div>
-
-              <section className="admin-stats-grid" aria-label="Indicadores principales">
-                <article className="admin-stat-card">
-                  <div className="admin-stat-card__top">
-                    <span>Ventas del mes</span>
-                    <span className="admin-stat-icon is-teal">
-                      <Cart3 />
-                    </span>
-                  </div>
-                  <strong>$8.420.000</strong>
-                  <div className="admin-stat-card__foot">
-                    <span className="admin-trend is-up">
-                      <ArrowUpRight /> 12,8%
-                    </span>
-                    <span>vs. mes anterior</span>
-                  </div>
-                </article>
-                <article className="admin-stat-card">
-                  <div className="admin-stat-card__top">
-                    <span>Pedidos recibidos</span>
-                    <span className="admin-stat-icon is-blue">
-                      <BoxSeam />
-                    </span>
-                  </div>
-                  <strong>48</strong>
-                  <div className="admin-stat-card__foot">
-                    <span className="admin-trend is-up">
-                      <ArrowUpRight /> 8,2%
-                    </span>
-                    <span>vs. mes anterior</span>
-                  </div>
-                </article>
-                <article className="admin-stat-card">
-                  <div className="admin-stat-card__top">
-                    <span>Clientes registrados</span>
-                    <span className="admin-stat-icon is-purple">
-                      <People />
-                    </span>
-                  </div>
-                  <strong>126</strong>
-                  <div className="admin-stat-card__foot">
-                    <span className="admin-trend is-up">
-                      <ArrowUpRight /> 5,4%
-                    </span>
-                    <span>vs. mes anterior</span>
-                  </div>
-                </article>
-                <article className="admin-stat-card">
-                  <div className="admin-stat-card__top">
-                    <span>Por preparar</span>
-                    <span className="admin-stat-icon is-amber">
-                      <ClockHistory />
-                    </span>
-                  </div>
-                  <strong>7</strong>
-                  <div className="admin-stat-card__foot">
-                    <span className="admin-trend is-neutral">
-                      <ExclamationTriangle /> Requiere atención
-                    </span>
-                  </div>
-                </article>
-              </section>
-
-              <section className="admin-lower-grid">
-                <div className="admin-panel admin-orders-panel">
-                  <div className="admin-panel__heading">
-                    <div>
-                      <h2>Pedidos recientes</h2>
-                      <p>Actividad de pedidos de ejemplo</p>
-                    </div>
-                    <button className="admin-text-button" onClick={() => seleccionarSeccion("pedidos")}>
-                      Ver todos <ArrowUpRight />
-                    </button>
-                  </div>
-                  <div className="admin-table-wrap">
-                    <table className="table admin-orders-table align-middle mb-0">
-                      <thead>
-                        <tr>
-                          <th>Pedido</th>
-                          <th>Cliente</th>
-                          <th>Fecha</th>
-                          <th>Total</th>
-                          <th>Estado</th>
-                          <th aria-label="Acciones" />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {pedidosDemo.slice(0, 4).map((pedido) => (
-                          <tr key={pedido.id}>
-                            <td>
-                              <strong>{pedido.id}</strong>
-                            </td>
-                            <td>{pedido.cliente}</td>
-                            <td>{pedido.fecha}</td>
-                            <td className="text-nowrap">{pedido.total}</td>
-                            <td>
-                              <EstadoPedido estado={pedido.estado} />
-                            </td>
-                            <td>
-                              <button
-                                className="admin-icon-button admin-row-action"
-                                aria-label={`Más opciones para ${pedido.id}`}
-                                onClick={() => mostrarAviso(`Las acciones para ${pedido.id} estarán disponibles al conectar el backend.`)}
-                              >
-                                <ThreeDots />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-                <div className="admin-panel admin-quick-panel">
-                  <div className="admin-panel__heading">
-                    <div>
-                      <h2>Accesos rápidos</h2>
-                      <p>Ve directamente a una sección</p>
-                    </div>
-                  </div>
-                  <div className="admin-quick-links">
-                    <button onClick={() => seleccionarSeccion("inventario")}>
-                      <span className="admin-quick-links__icon is-teal">
-                        <BoxSeam />
-                      </span>
-                      <span>
-                        <strong>Inventario</strong>
-                        <small>Productos y existencias</small>
-                      </span>
-                      <ArrowUpRight />
-                    </button>
-                    <button onClick={() => seleccionarSeccion("pedidos")}>
-                      <span className="admin-quick-links__icon is-blue">
-                        <Cart3 />
-                      </span>
-                      <span>
-                        <strong>Pedidos</strong>
-                        <small>Seguimiento de compras</small>
-                      </span>
-                      <ArrowUpRight />
-                    </button>
-                    <button onClick={() => seleccionarSeccion("clientes")}>
-                      <span className="admin-quick-links__icon is-purple">
-                        <People />
-                      </span>
-                      <span>
-                        <strong>Clientes</strong>
-                        <small>Información de clientes</small>
-                      </span>
-                      <ArrowUpRight />
-                    </button>
-                  </div>
-                  <div className="admin-inventory-note">
-                    <Calendar3 />
-                    <span>
-                      <strong>Recuerda</strong>Los indicadores son ilustrativos y aún no reflejan datos reales.
-                    </span>
-                  </div>
-                </div>
-              </section>
             </>
           )}
 
-          {seccionActiva === "pedidos" && (
-            <section className="admin-panel admin-full-panel">
-              <div className="admin-panel__heading admin-panel__heading--wrap">
-                <div>
-                  <h2>Todos los pedidos</h2>
-                  <p>Listado ilustrativo para preparar la futura integración.</p>
-                </div>
-                <div className="admin-search">
-                  <Search />
-                  <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar pedido o cliente" aria-label="Buscar pedido o cliente" />
-                </div>
-              </div>
-              <div className="admin-table-wrap">
-                <table className="table admin-orders-table align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th>Pedido</th>
-                      <th>Cliente</th>
-                      <th>Fecha</th>
-                      <th>Total</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pedidosFiltrados.map((pedido) => (
-                      <tr key={pedido.id}>
-                        <td>
-                          <strong>{pedido.id}</strong>
-                        </td>
-                        <td>{pedido.cliente}</td>
-                        <td>{pedido.fecha}</td>
-                        <td>{pedido.total}</td>
-                        <td>
-                          <EstadoPedido estado={pedido.estado} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {pedidosFiltrados.length === 0 && <p className="admin-empty-state">No encontramos pedidos con esa búsqueda.</p>}
-              </div>
-            </section>
-          )}
+          {seccionActiva === "pedidos" && <section className="admin-panel admin-full-panel"></section>}
 
           {seccionActiva === "inventario" && (
             <section className="admin-placeholder-grid">

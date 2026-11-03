@@ -31,9 +31,7 @@ function AppContent() {
         <Route path="/catalog/:productId" element={<ProductDetail />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/help-center" element={<HelpCenter />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
         <Route path="/services" element={<Services />} />
-
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route
           path="/admin/dashboard"
@@ -43,6 +41,7 @@ function AppContent() {
             </AdminRouteGuard>
           }
         />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
       {!esRutaAdministrativa && <Footer />}
