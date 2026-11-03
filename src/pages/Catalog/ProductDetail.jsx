@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Cart3, Whatsapp } from 'react-bootstrap-icons'
 import { products } from '@/data/products'
+import { useCart } from '@/context/CartContext'
 import './ProductDetail.css'
 
 export default function ProductDetail() {
@@ -14,7 +15,8 @@ export default function ProductDetail() {
   )
   const [activePack, setActivePack] = useState(product?.wholesalePacks[0])
   const [customQty, setCustomQty] = useState('')
-  const [showCartToast, setShowCartToast] = useState(false)
+  const { addItem } = useCart()
+  const [toast, setToast] = useState(null)
 
   if (!product) {
     return <Navigate to="/catalog" replace />
@@ -44,15 +46,40 @@ export default function ProductDetail() {
     setCustomQty('')
   }
 
-  const handleAddToCart = () => {
-    // TODO: conectar con el contexto / estado global del carrito
-    setShowCartToast(true)
-    setTimeout(() => setShowCartToast(false), 2500)
-  }
-
   const selectedQty = customQty !== '' ? Number(customQty) : effectivePack?.units
   const exceedsStock = selectedQty != null && selectedQty > currentStock
 
+  const canAdd =
+    selectedQty != null &&
+    Number.isInteger(selectedQty) &&
+    selectedQty >= product.minUnits &&
+    !exceedsStock
+
+  const showToast = (text) => {
+    setToast(text)
+    setTimeout(() => setToast(null), 2500)
+  }
+
+  const handleAddToCart = () => {
+    if (!canAdd) return
+
+    const result = addItem({
+      productId: product.id,
+      presentation: activePresentation,
+      quantity: selectedQty,
+    })
+
+    if (result.ok) {
+      showToast(`✓ ${product.name} (${activePresentation}) añadido al carrito`)
+      setCustomQty('')
+    } else if (result.reason === 'stock') {
+      showToast(
+        result.remaining > 0
+          ? `⚠ Solo puedes agregar ${result.remaining} unidades más de esta presentación`
+          : '⚠ Ya tienes en el carrito todo el stock de esta presentación'
+      )
+    }
+  }
   const whatsappMessage = encodeURIComponent(
     `Hola, me interesa el producto ${product.name} (${product.sku})` +
       ` en presentación ${activePresentation}. ¿Me pueden dar más información?`
@@ -197,6 +224,7 @@ export default function ProductDetail() {
                 <button
                   className="detail-actions__cart"
                   onClick={handleAddToCart}
+                  disabled={!canAdd}
                 >
                   <Cart3 className="me-2" />
                   Añadir al Carrito
@@ -216,12 +244,8 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      {/* Toast del carrito (funcionalidad pendiente) */}
-      {showCartToast && (
-        <div className="cart-toast">
-          🛒 El carrito estará disponible próximamente
-        </div>
-      )}
+        {toast && <div className="cart-toast">{toast}</div>}
+  
     </main>
   )
 }

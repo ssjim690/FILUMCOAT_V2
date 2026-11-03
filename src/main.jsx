@@ -8,6 +8,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "@/styles/base.css";
 import "@/styles/components/buttons.css";
 import "@/styles/components/tables.css";
+import "@/styles/components/cart-buttons.css";
 
 import App from "@/App.jsx";
 

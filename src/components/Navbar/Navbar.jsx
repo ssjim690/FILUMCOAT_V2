@@ -1,9 +1,12 @@
 import { NavLink, Link } from "react-router-dom";
 import { PersonFill, CartFill } from "react-bootstrap-icons";
+import { useCart } from "@/context/CartContext";
 import ThemeToggle from "./ThemeToggle";
 import "./Navbar.css";
 
 function Navbar() {
+  const { itemCount, openCart } = useCart();
+
   return (
     <nav className="navbar navbar-expand-lg navbar-main py-3">
       <div className="container">
@@ -45,7 +48,7 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link navbar-main-link fw-semibold" to="/Services">
+              <NavLink className="nav-link navbar-main-link fw-semibold" to="/services">
                 Servicios
               </NavLink>
             </li>
@@ -62,10 +65,16 @@ function Navbar() {
               <ThemeToggle />
             </div>
 
-            <Link className="navbar-action navbar-main-cart" to="" aria-label="Carrito de pedidos">
+            <button
+              type="button"
+              className="navbar-action navbar-main-cart"
+              onClick={openCart}
+              aria-label={`Carrito de pedidos, ${itemCount} productos`}
+            >
               <CartFill />
               <span className="d-none d-sm-inline">Carrito</span>
-            </Link>
+              {itemCount > 0 && <span className="cart-badge">{itemCount}</span>}
+            </button>
 
             <Link className="navbar-action navbar-main-login" to="">
               <PersonFill />
