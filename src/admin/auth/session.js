@@ -7,7 +7,7 @@
 
 import { obtenerUsuarioPorCorreo, obtenerUsuarioPorId } from "../data/usersStore.js";
 import { esAdministrador } from "./roles.js";
-import { crearPermisosCompletos } from "./permissions.js";
+import { crearPermisosCompletos, crearPermisosVacios } from "./permissions.js";
 
 const SESSION_KEY = "filumcoat_admin_session";
 
@@ -22,7 +22,7 @@ function construirSesion(usuario) {
     rol: usuario.rol,
     permisos: esAdministrador(usuario.rol)
       ? crearPermisosCompletos()
-      : usuario.permisos,
+      : usuario.permisos ?? crearPermisosVacios(),
   };
 }
 
@@ -48,14 +48,28 @@ export function iniciarSesion(correo, password) {
   }
 
   const sesion = construirSesion(usuario);
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(sesion));
+
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sesion));
+  } catch {
+    return {
+      ok: false,
+      mensaje: "No fue posible iniciar la sesión. Verifica la configuración del navegador.",
+    };
+  }
 
   return { ok: true, mensaje: "¡Inicio de sesión correcto!", usuario: sesion };
 }
 
 // ─── Cerrar sesión ──────────────────────────────────────────────────
 export function cerrarSesion() {
-  sessionStorage.removeItem(SESSION_KEY);
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    return false;
+  }
+
+  return true;
 }
 
 // ─── Obtener sesión activa ──────────────────────────────────────────
@@ -66,18 +80,33 @@ export function cerrarSesion() {
 // permisos hecho por el Administrador se refleja sin volver a ingresar).
 export function obtenerSesion() {
   let guardada;
+
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
+
     if (!raw) return null;
+
     guardada = JSON.parse(raw);
   } catch {
     cerrarSesion();
     return null;
   }
 
-  const usuario = guardada && guardada.id ? obtenerUsuarioPorId(guardada.id) : null;
+  const idValido =
+    guardada &&
+    typeof guardada === "object" &&
+    !Array.isArray(guardada) &&
+    typeof guardada.id === "string" &&
+    guardada.id.trim() !== "";
 
-  if (!usuario || !usuario.activo) {
+  if (!idValido) {
+    cerrarSesion();
+    return null;
+  }
+
+  const usuario = obtenerUsuarioPorId(guardada.id);
+
+  if (!usuario || usuario.activo !== true) {
     cerrarSesion();
     return null;
   }

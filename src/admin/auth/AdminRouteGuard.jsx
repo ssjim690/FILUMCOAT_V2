@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { haySesionActiva, obtenerPermisosSesion, obtenerRolSesion } from "@/admin/auth/session";
+import { obtenerSesion } from "@/admin/auth/session";
 import { esAdministrador } from "@/admin/auth/roles";
 import { tienePermisoVer } from "@/admin/auth/permissions";
 
@@ -16,21 +16,21 @@ import { tienePermisoVer } from "@/admin/auth/permissions";
 export default function AdminRouteGuard({ children, modulo, soloAdmin = false }) {
   const location = useLocation();
 
-  // 1. ¿Hay sesión activa?
-  if (!haySesionActiva()) {
+  const sesion = obtenerSesion();
+
+  // 1. Verificar que exista una sesión válida.
+  if (!sesion) {
     return <Navigate to="/admin/login" replace state={{ from: location }} />;
   }
 
-  const rol = obtenerRolSesion();
-  const permisos = obtenerPermisosSesion();
+  const { rol, permisos } = sesion;
 
-  // 2. ¿Requiere ser Administrador?
+  // 2. Verificar si el módulo requiere administrador.
   if (soloAdmin && !esAdministrador(rol)) {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
-  // 3. ¿Tiene permiso de ver el módulo requerido?
-  // Los Administradores siempre tienen acceso total.
+  // 3. Verificar permiso de visualización.
   if (modulo && !esAdministrador(rol) && !tienePermisoVer(permisos, modulo)) {
     return <Navigate to="/admin/dashboard" replace />;
   }

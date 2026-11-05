@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ShieldLock, Lock, BarChart, Whatsapp, Eye, EyeSlash, Envelope } from "react-bootstrap-icons";
 import "./AdminLogin.css";
@@ -8,7 +8,7 @@ import { iniciarSesion, haySesionActiva } from "@/admin/auth/session";
 // (la envía AdminRouteGuard en location.state) o el dashboard por defecto.
 function obtenerDestino(state) {
   const ruta = state?.from?.pathname;
-  if (typeof ruta === "string" && ruta.startsWith("/admin") && ruta !== "/admin/login") {
+  if (typeof ruta === "string" && ruta === "/admin/dashboard") {
     return ruta;
   }
   return "/admin/dashboard";
@@ -23,7 +23,7 @@ export default function AdminLogin() {
   // (Si se evaluara en cada render, tras un login exitoso saltaría el
   // mensaje de confirmación.)
   const [yaAutenticado] = useState(() => haySesionActiva());
-  const [ingresando, setIngresando] = useState(false);
+  const [cargando, setCargando] = useState(false);
 
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
@@ -39,6 +39,9 @@ export default function AdminLogin() {
 
   function manejarInicioSesion(event) {
     event.preventDefault();
+
+    if (cargando) return;
+    setCargando(true);
 
     setMensaje("");
     setTipoMensaje("");
@@ -56,7 +59,7 @@ export default function AdminLogin() {
     }
 
     // Validar la contraseña vacía
-    if (!password.trim()) {
+    if (password.length === 0) {
       nuevosErrores.password = "Debes ingresar tu contraseña";
     }
 
@@ -64,6 +67,7 @@ export default function AdminLogin() {
 
     // Detener el proceso si faltan datos o son inválidos
     if (nuevosErrores.correo || nuevosErrores.password) {
+      setCargando(false);
       return;
     }
 
@@ -73,24 +77,13 @@ export default function AdminLogin() {
     if (!resultado.ok) {
       setMensaje(resultado.mensaje);
       setTipoMensaje("danger");
+      setCargando(false);
       return;
     }
 
     // Mostrar confirmación antes de entrar
-    setMensaje(resultado.mensaje);
-    setTipoMensaje("success");
-
-    setIngresando(true);
+    navigate(destino, { replace: true });
   }
-
-  // Tras un login exitoso, navegar luego de mostrar la confirmación.
-  useEffect(() => {
-    if (!ingresando) return;
-    const temporizador = setTimeout(() => {
-      navigate(destino, { replace: true });
-    }, 800);
-    return () => clearTimeout(temporizador);
-  }, [ingresando, destino, navigate]);
 
   if (yaAutenticado) {
     return <Navigate to={destino} replace />;
@@ -140,7 +133,6 @@ export default function AdminLogin() {
               <p className="admin-login__description text-center mb-4">Ingresa tus credenciales para acceder al panel de FILUMCOAT.</p>
 
               <form onSubmit={manejarInicioSesion} noValidate>
-                {/* Campo de correo */}
                 <div className="mb-3">
                   <label htmlFor="correo" className="form-label fw-semibold">
                     Correo electrónico
@@ -166,6 +158,7 @@ export default function AdminLogin() {
                           correo: "",
                         }));
                         setMensaje("");
+                        setTipoMensaje("");
                       }}
                       aria-invalid={Boolean(errores.correo)}
                       aria-describedby={errores.correo ? "errorCorreo" : undefined}
@@ -206,6 +199,7 @@ export default function AdminLogin() {
                           password: "",
                         }));
                         setMensaje("");
+                        setTipoMensaje("");
                       }}
                       aria-invalid={Boolean(errores.password)}
                       aria-describedby={errores.password ? "errorPassword" : undefined}
@@ -236,16 +230,25 @@ export default function AdminLogin() {
                   </div>
                 )}
 
-                <button type="submit" className="btn btn-primary w-100 py-3 fw-semibold">
-                  <Lock className="me-2" aria-hidden="true" />
-                  Iniciar Sesión
+                <button type="submit" className="btn btn-primary w-100 py-3 fw-semibold" disabled={cargando}>
+                  {cargando ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                      Ingresando...
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="me-2" aria-hidden="true" />
+                      Iniciar Sesión
+                    </>
+                  )}
                 </button>
               </form>
 
               {/* Aviso de demostración */}
               <div className="admin-login__notice d-flex gap-2 align-items-start mt-4 p-3">
                 <ShieldLock className="flex-shrink-0 mt-1" aria-hidden="true" />
-                <small>Acceso de demostración. La autenticación real aún no está conectada al backend.</small>
+                <small>La autenticación real aún no está conectada al backend.</small>
               </div>
 
               {/* Credenciales para las pruebas */}
