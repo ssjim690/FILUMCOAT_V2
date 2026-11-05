@@ -1,27 +1,32 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import Navbar from "@/components/Navbar/Navbar";
-import Footer from "@/components/Footer/Footer";
+import Home from "@/pages/Home/Home.jsx";
+import About from "@/pages/About/About.jsx";
+import Catalog from "@/pages/Catalog/Catalog.jsx";
+import ProductDetail from "@/pages/Catalog/ProductDetail.jsx";
 import CartDrawer from "@/components/CartDrawer/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { ClientProvider } from "@/context/ClientContext";
-import About from "@/pages/About/About.jsx";
-import Catalog from "@/pages/Catalog/Catalog";
-import ProductDetail from "@/pages/Catalog/ProductDetail";
 import Checkout from "@/pages/Checkout/Checkout";
-import Home from "@/pages/Home/Home.jsx";
-import Contact from "@/pages/Contact/Contact";
-import HelpCenter from "@/pages/HelpCenter/HelpCenter";
 import Services from "@/pages/Services/Services.jsx";
+import Contact from "@/pages/Contact/Contact.jsx";
+import HelpCenter from "@/pages/HelpCenter/HelpCenter.jsx";
+import Footer from "@/components/Footer/Footer.jsx";
+
+import AdminLogin from "@/admin/modules/Login/AdminLogin.jsx";
+import AdminRouteGuard from "@/admin/auth/AdminRouteGuard.jsx";
+import AdminDashboard from "@/admin/modules/Dashboard/AdminDashboard.jsx";
 
 function AppContent() {
   const location = useLocation();
   const esCentroAyuda = location.pathname === "/help-center";
+  const esRutaAdministrativa = location.pathname.startsWith("/admin");
   const esCheckout = location.pathname === "/checkout";
 
-return (
-  <>
-    {!esCentroAyuda && <Navbar />}
+  return (
+    <>
+      {!esCentroAyuda && !esRutaAdministrativa && <Navbar />}
       <CartDrawer />
 
       <Routes>
@@ -33,10 +38,19 @@ return (
         <Route path="/contact" element={<Contact />} />
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="/services" element={<Services />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <AdminRouteGuard>
+              <AdminDashboard />
+            </AdminRouteGuard>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {!esCheckout && <Footer />}
+      {!esCheckout && !esRutaAdministrativa && <Footer />}
     </>
   );
 }
