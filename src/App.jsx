@@ -6,6 +6,7 @@ import CartDrawer from "@/components/CartDrawer/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { ClientProvider } from "@/context/ClientContext";
 import About from "@/pages/About/About.jsx";
+import Access from "@/pages/Access/Access";
 import Catalog from "@/pages/Catalog/Catalog";
 import ProductDetail from "@/pages/Catalog/ProductDetail";
 import Checkout from "@/pages/Checkout/Checkout";
@@ -27,6 +28,7 @@ return (
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        <Route path="/acceso" element={<Access />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:productId" element={<ProductDetail />} />
         <Route path="/checkout" element={<Checkout />} />

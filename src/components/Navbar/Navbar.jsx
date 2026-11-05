@@ -1,11 +1,13 @@
 import { NavLink, Link } from "react-router-dom";
 import { PersonFill, CartFill } from "react-bootstrap-icons";
 import { useCart } from "@/context/CartContext";
+import { useClient } from "@/context/ClientContext";
 import ThemeToggle from "./ThemeToggle";
 import "./Navbar.css";
 
 function Navbar() {
   const { itemCount, openCart } = useCart();
+  const { isClient, clientCode, logout } = useClient();
 
   return (
     <nav className="navbar navbar-expand-lg navbar-main py-3">
@@ -76,10 +78,30 @@ function Navbar() {
               {itemCount > 0 && <span className="cart-badge">{itemCount}</span>}
             </button>
 
-            <Link className="navbar-action navbar-main-login" to="">
-              <PersonFill />
-              <span>Ingresar</span>
-            </Link>
+            {isClient ? (
+              <div className="d-flex align-items-center gap-2">
+                <span
+                  className="navbar-action navbar-main-login navbar-client-code"
+                  title={`Código de cliente: ${clientCode}`}
+                >
+                  <PersonFill />
+                  <span>{clientCode}</span>
+                </span>
+                <button
+                  type="button"
+                  className="navbar-action navbar-client-logout"
+                  onClick={logout}
+                  aria-label="Cerrar sesión de cliente"
+                >
+                  Salir
+                </button>
+              </div>
+            ) : (
+              <Link className="navbar-action navbar-main-login" to="/acceso">
+                <PersonFill />
+                <span>Ingresar</span>
+              </Link>
+            )}
           </div>
         </div>
       </div>

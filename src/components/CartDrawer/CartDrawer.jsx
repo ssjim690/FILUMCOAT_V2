@@ -2,11 +2,13 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trash3, X } from 'react-bootstrap-icons'
 import { useCart } from '@/context/CartContext'
+import { useClient } from '@/context/ClientContext'
 import { formatQty } from '@/utils/formatQty'
 import './CartDrawer.css'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, clearCart } = useCart()
+  const { isClient } = useClient()
   const navigate = useNavigate()
 
   // Escape cierra el panel y se bloquea el scroll de la página mientras está abierto
@@ -23,7 +25,9 @@ export default function CartDrawer() {
 
   const goToCheckout = () => {
     closeCart()
-    navigate('/checkout')
+    // Sin código de cliente no se puede enviar solicitud:
+    // se envía a la página de acceso y luego regresa al checkout
+    navigate(isClient ? '/checkout' : '/acceso', { state: { from: '/checkout' } })
   }
 
   const goToCatalog = () => {
@@ -92,7 +96,7 @@ export default function CartDrawer() {
             onClick={goToCheckout}
             disabled={items.length === 0}
           >
-            Realizar pedido
+            {isClient ? 'Realizar pedido' : 'Ingresa con tu código para pedir'}
           </button>
           <button
             type="button"

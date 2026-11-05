@@ -169,8 +169,11 @@ export default function Checkout() {
                 </button>
                 {!isClient && (
                   <p className="checkout-hint checkout-hint--warning">
-                    Para enviar la solicitud debes ingresar con tu código de cliente. Si eres cliente
-                    nuevo, solicita la cotización por WhatsApp y te asignamos uno.
+                    Para enviar la solicitud debes{' '}
+                    <Link to="/acceso" state={{ from: '/checkout' }}>
+                      ingresar con tu código de cliente
+                    </Link>
+                    . Si eres cliente nuevo, solicita la cotización por WhatsApp y te asignamos uno.
                   </p>
                 )}
                 <button type="button" className="cart-btn cart-btn--outline" onClick={handleWhatsapp}>
