@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 // prettier-ignore
-import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, List, ArrowUpRight, ThreeDots, PlusLg, Calendar3, CheckCircle, ClockHistory, ExclamationTriangle, X, Tools, Box} from "react-bootstrap-icons";
+import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, List, PlusLg, CheckCircle, ExclamationTriangle, X, Tools, Box} from "react-bootstrap-icons";
 
 import { cerrarSesion as cerrarSesionAdmin, obtenerSesion, obtenerIniciales } from "@/admin/auth/session";
 import { ROLES_LABELS } from "@/admin/auth/roles";
@@ -179,33 +179,6 @@ export default function AdminDashboard() {
             </>
           )}
 
-          {seccionActiva === "pedidos" && <section className="admin-panel admin-full-panel"></section>}
-
-          {seccionActiva === "inventario" && (
-            <section className="admin-placeholder-grid">
-              <article className="admin-panel admin-placeholder-card">
-                <span className="admin-placeholder-card__icon is-teal">
-                  <BoxSeam />
-                </span>
-                <h2>Catálogo de productos</h2>
-                <p>El siguiente paso será conectar los productos existentes para consultar y editar sus datos.</p>
-                <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La edición de productos requiere una API y almacenamiento persistente.")}>
-                  Preparar gestión
-                </button>
-              </article>
-              <article className="admin-panel admin-placeholder-card">
-                <span className="admin-placeholder-card__icon is-amber">
-                  <ExclamationTriangle />
-                </span>
-                <h2>Control de existencias</h2>
-                <p>Podremos definir niveles de inventario, alertas de stock bajo y movimientos.</p>
-                <button className="btn btn-outline-primary" onClick={() => mostrarAviso("Las existencias reales se habilitarán al conectar el backend.")}>
-                  Ver requisitos
-                </button>
-              </article>
-            </section>
-          )}
-
           {seccionActiva === "clientes" && (
             <section className="admin-panel admin-empty-panel">
               <span className="admin-placeholder-card__icon is-purple">
@@ -232,9 +205,22 @@ export default function AdminDashboard() {
             </section>
           )}
 
-          {seccionActiva === "productos" && (
+          {seccionActiva === "pedidos" && (
             <section className="admin-panel admin-empty-panel">
               <span className="admin-placeholder-card__icon is-blue">
+                <Cart3 />
+              </span>
+              <h2>Gestión de pedidos</h2>
+              <p>Aquí podrás consultar y administrar los pedidos que ofrece Filumcoat. La gestión de pedidos se implementará en la siguiente etapa.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de pedidos estará disponible próximamente.")}>
+                Ver estado de integración
+              </button>
+            </section>
+          )}
+
+          {seccionActiva === "productos" && (
+            <section className="admin-panel admin-empty-panel">
+              <span className="admin-placeholder-card__icon is-purple">
                 <BoxSeam />
               </span>
               <h2>Catálogo de productos</h2>
@@ -242,6 +228,31 @@ export default function AdminDashboard() {
               <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de productos estará disponible próximamente.")}>
                 Ver estado de integración
               </button>
+            </section>
+          )}
+
+          {seccionActiva === "inventario" && (
+            <section className="admin-placeholder-grid">
+              <article className="admin-panel admin-placeholder-card">
+                <span className="admin-placeholder-card__icon is-teal">
+                  <BoxSeam />
+                </span>
+                <h2>Catálogo de productos</h2>
+                <p>El siguiente paso será conectar los productos existentes para consultar y editar sus datos.</p>
+                <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La edición de productos requiere una API y almacenamiento persistente.")}>
+                  Preparar gestión
+                </button>
+              </article>
+              <article className="admin-panel admin-placeholder-card">
+                <span className="admin-placeholder-card__icon is-amber">
+                  <ExclamationTriangle />
+                </span>
+                <h2>Control de existencias</h2>
+                <p>Podremos definir niveles de inventario, alertas de stock bajo y movimientos.</p>
+                <button className="btn btn-outline-primary" onClick={() => mostrarAviso("Las existencias reales se habilitarán al conectar el backend.")}>
+                  Ver requisitos
+                </button>
+              </article>
             </section>
           )}
 
