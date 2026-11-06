@@ -8,7 +8,7 @@ import { downloadOrderPdf } from '@/utils/orderPdf'
 import './Checkout.css'
 
 // TODO: poner el número real (en ProductDetail también es un placeholder)
-const WHATSAPP_NUMBER = '5215500000000'
+const WHATSAPP_NUMBER = '+573000000000'
 const REQUESTS_KEY = 'filumcoat_solicitudes'
 
 export default function Checkout() {

@@ -144,7 +144,7 @@ Quedo pendiente de su respuesta.`;
               Política de pedidos
             </Link>
 
-            <Link to="#">
+            <Link to="/admin/login">
               <i className="bi bi-shield-lock me-2"></i>
               Acceso administrativo
             </Link>
