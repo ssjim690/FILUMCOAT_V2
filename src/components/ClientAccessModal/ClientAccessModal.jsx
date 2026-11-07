@@ -1,20 +1,33 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { PersonCheck, ShieldLock } from 'react-bootstrap-icons'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ShieldLock, X } from 'react-bootstrap-icons'
 import { useClient } from '@/context/ClientContext'
 import { isValidClientCode } from '@/data/clientCodes'
-import './Access.css'
+import './ClientAccessModal.css'
 
-export default function Access() {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const { isClient, clientCode, login, logout } = useClient()
+export default function ClientAccessModal() {
+  const { isAccessOpen, closeAccess, login } = useClient()
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [touched, setTouched] = useState(false)
+  const inputRef = useRef(null)
 
-  // Si venía del checkout, regresamos ahí después de ingresar
-  const from = location.state?.from ?? '/catalog'
+  // Al abrir: limpiar, enfocar el input, Escape/cierra y bloquear scroll de la página
+  useEffect(() => {
+    if (!isAccessOpen) return
+    setCode('')
+    setError('')
+    setTouched(false)
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 250)
+    const onKeyDown = (e) => e.key === 'Escape' && closeAccess()
+    document.addEventListener('keydown', onKeyDown)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      clearTimeout(focusTimer)
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = ''
+    }
+  }, [isAccessOpen, closeAccess])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -31,41 +44,34 @@ export default function Access() {
     }
 
     login(clean)
-    navigate(from, { replace: true })
-  }
-
-  if (isClient) {
-    return (
-      <main className="access-page">
-        <div className="container access-container">
-          <section className="access-card">
-            <PersonCheck className="access-card__icon access-card__icon--ok" />
-            <h1>Sesión de cliente activa</h1>
-            <p>
-              Ingresaste con el código <strong>{clientCode}</strong>. Ya puedes enviar solicitudes
-              de pedido directamente desde el carrito.
-            </p>
-            <div className="access-actions">
-              <Link className="cart-btn cart-btn--primary" to="/catalog">
-                Ir al catálogo
-              </Link>
-              <button type="button" className="cart-btn cart-btn--outline" onClick={logout}>
-                Cerrar sesión
-              </button>
-            </div>
-          </section>
-        </div>
-      </main>
-    )
+    closeAccess() // quedas en la misma pantalla; si estás en el checkout, el botón se habilita solo
   }
 
   return (
-    <main className="access-page">
-      <div className="container access-container">
-        <section className="access-card">
-          <ShieldLock className="access-card__icon" />
-          <h1>Acceso de cliente</h1>
-          <p>
+    <div className={`access-modal ${isAccessOpen ? 'is-open' : ''}`} inert={!isAccessOpen}>
+      <div className="access-modal__overlay" onClick={closeAccess} />
+
+      <div
+        className="access-modal__dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Acceso de cliente"
+      >
+        <header className="access-modal__header">
+          <h2 className="access-modal__title">Acceso de cliente</h2>
+          <button
+            type="button"
+            className="access-modal__close"
+            onClick={closeAccess}
+            aria-label="Cerrar acceso de cliente"
+          >
+            <X />
+          </button>
+        </header>
+
+        <div className="access-modal__body">
+          <ShieldLock className="access-modal__icon" />
+          <p className="access-modal__text">
             Ingresa el código que te asignó <strong>FILUMCOAT</strong>. No necesitas registrarte:
             con tu código puedes enviar solicitudes de pedido directamente.
           </p>
@@ -76,6 +82,7 @@ export default function Access() {
             </label>
             <input
               id="client-code"
+              ref={inputRef}
               className={`access-input ${error && touched ? 'access-input--error' : ''}`}
               value={code}
               onChange={(e) => {
@@ -87,7 +94,6 @@ export default function Access() {
               maxLength={6}
               placeholder="Ej: A1B2C3"
               autoComplete="off"
-              autoFocus
             />
             <p className="access-hint">Entre 4 y 6 caracteres: letras y números.</p>
 
@@ -104,10 +110,13 @@ export default function Access() {
 
           <p className="access-footer">
             ¿Eres cliente nuevo?{' '}
-            <Link to="/contact">Contáctanos</Link> y te asignamos tu código.
+            <Link to="/contact" onClick={closeAccess}>
+              Contáctanos
+            </Link>{' '}
+            y te asignamos tu código.
           </p>
-        </section>
+        </div>
       </div>
-    </main>
+    </div>
   )
 }

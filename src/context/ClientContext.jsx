@@ -12,7 +12,12 @@ export function ClientProvider({ children }) {
     }
   })
 
-  // Lo llama la página de Acceso (Access.jsx) después de validar el código.
+  // Estado del modal de acceso (se abre desde Navbar, Checkout, etc.)
+  const [isAccessOpen, setIsAccessOpen] = useState(false)
+  const openAccess = useCallback(() => setIsAccessOpen(true), [])
+  const closeAccess = useCallback(() => setIsAccessOpen(false), [])
+
+  // Lo llama el modal (ClientAccessModal) después de validar el código.
   // NOTA: la validación contra los códigos del dueño vive en @/data/clientCodes.
   // Cuando exista el backend, la validación deberá hacerse ahí (POST /api/access)
   // y este método solo guardaría el código/token que responda el servidor.
@@ -37,7 +42,15 @@ export function ClientProvider({ children }) {
 
   return (
     <ClientContext.Provider
-      value={{ clientCode, isClient: Boolean(clientCode), login, logout }}
+      value={{
+        clientCode,
+        isClient: Boolean(clientCode),
+        login,
+        logout,
+        isAccessOpen,
+        openAccess,
+        closeAccess,
+      }}
     >
       {children}
     </ClientContext.Provider>

@@ -5,10 +5,10 @@ import Home from "@/pages/Home/Home.jsx";
 import About from "@/pages/About/About.jsx";
 import Catalog from "@/pages/Catalog/Catalog.jsx";
 import ProductDetail from "@/pages/Catalog/ProductDetail.jsx";
+import ClientAccessModal from "@/components/ClientAccessModal/ClientAccessModal";
 import CartDrawer from "@/components/CartDrawer/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { ClientProvider } from "@/context/ClientContext";
-import Access from "@/pages/Access/Access";
 import Checkout from "@/pages/Checkout/Checkout";
 import Services from "@/pages/Services/Services.jsx";
 import Contact from "@/pages/Contact/Contact.jsx";
@@ -29,11 +29,11 @@ function AppContent() {
     <>
       {!esCentroAyuda && !esRutaAdministrativa && <Navbar />}
       <CartDrawer />
+      <ClientAccessModal />
 
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
-        <Route path="/acceso" element={<Access />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:productId" element={<ProductDetail />} />
         <Route path="/checkout" element={<Checkout />} />

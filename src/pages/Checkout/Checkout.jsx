@@ -8,13 +8,13 @@ import { downloadOrderPdf } from '@/utils/orderPdf'
 import './Checkout.css'
 
 // TODO: poner el número real (en ProductDetail también es un placeholder)
-const WHATSAPP_NUMBER = '+573000000000'
+const WHATSAPP_NUMBER = '5215500000000'
 const REQUESTS_KEY = 'filumcoat_solicitudes'
 
 export default function Checkout() {
   const navigate = useNavigate()
   const { items, itemCount, totalUnits, removeItem, clearCart, openCart } = useCart()
-  const { clientCode, isClient } = useClient()
+  const { clientCode, isClient, openAccess } = useClient()
 
   const [notes, setNotes] = useState('')
   const [sent, setSent] = useState(false)
@@ -170,9 +170,9 @@ export default function Checkout() {
                 {!isClient && (
                   <p className="checkout-hint checkout-hint--warning">
                     Para enviar la solicitud debes{' '}
-                    <Link to="/acceso" state={{ from: '/checkout' }}>
+                    <a className="checkout-link" onClick={openAccess}>
                       ingresar con tu código de cliente
-                    </Link>
+                    </a>
                     . Si eres cliente nuevo, solicita la cotización por WhatsApp y te asignamos uno.
                   </p>
                 )}
