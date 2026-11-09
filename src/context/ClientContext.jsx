@@ -12,10 +12,17 @@ export function ClientProvider({ children }) {
     }
   })
 
-  // La página de Acceso llamará a esto cuando el código sea válido
-  // TODO: validar el código contra el backend/API cuando exista
-  const saveClientCode = useCallback((code) => {
-    const clean = code.trim()
+  // Estado del modal de acceso (se abre desde Navbar, Checkout, etc.)
+  const [isAccessOpen, setIsAccessOpen] = useState(false)
+  const openAccess = useCallback(() => setIsAccessOpen(true), [])
+  const closeAccess = useCallback(() => setIsAccessOpen(false), [])
+
+  // Lo llama el modal (ClientAccessModal) después de validar el código.
+  // NOTA: la validación contra los códigos del dueño vive en @/data/clientCodes.
+  // Cuando exista el backend, la validación deberá hacerse ahí (POST /api/access)
+  // y este método solo guardaría el código/token que responda el servidor.
+  const login = useCallback((code) => {
+    const clean = code.trim().toUpperCase()
     try {
       localStorage.setItem(STORAGE_KEY, clean)
     } catch {
@@ -24,7 +31,7 @@ export function ClientProvider({ children }) {
     setClientCode(clean)
   }, [])
 
-  const clearClientCode = useCallback(() => {
+  const logout = useCallback(() => {
     try {
       localStorage.removeItem(STORAGE_KEY)
     } catch {
@@ -35,7 +42,15 @@ export function ClientProvider({ children }) {
 
   return (
     <ClientContext.Provider
-      value={{ clientCode, isClient: Boolean(clientCode), saveClientCode, clearClientCode }}
+      value={{
+        clientCode,
+        isClient: Boolean(clientCode),
+        login,
+        logout,
+        isAccessOpen,
+        openAccess,
+        closeAccess,
+      }}
     >
       {children}
     </ClientContext.Provider>

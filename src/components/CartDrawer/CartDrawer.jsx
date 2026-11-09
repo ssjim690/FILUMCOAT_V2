@@ -23,6 +23,8 @@ export default function CartDrawer() {
 
   const goToCheckout = () => {
     closeCart()
+    // Todos pueden entrar al checkout. Si el cliente no tiene código,
+    // el propio checkout bloquea "Enviar solicitud" y ofrece WhatsApp.
     navigate('/checkout')
   }
 
