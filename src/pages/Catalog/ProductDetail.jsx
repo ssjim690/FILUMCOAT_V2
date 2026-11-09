@@ -40,6 +40,8 @@ export default function ProductDetail() {
 
   const selectedQty = customQty !== "" ? Number(customQty) : effectivePack?.units;
   const exceedsStock = selectedQty != null && selectedQty > currentStock;
+  const isNegative = selectedQty != null && selectedQty < 0;
+  const hasQtyError = exceedsStock || isNegative;
 
   const canAdd = selectedQty != null && Number.isInteger(selectedQty) && selectedQty >= product.minUnits && !exceedsStock;
 
@@ -76,12 +78,17 @@ export default function ProductDetail() {
         {/* Breadcrumb */}
         <nav className="detail-breadcrumb">
           <Link to="/catalog" className="detail-breadcrumb__link">
-            Catálogo
+          Catálogo
           </Link>
           <span className="detail-breadcrumb__sep">›</span>
-          <span>{product.category}</span>
-          <span className="detail-breadcrumb__sep">›</span>
-          <span className="detail-breadcrumb__current">{product.type}</span>
+          <Link
+          to={`/catalog?category=${encodeURIComponent(product.category)}`}
+          className="detail-breadcrumb__link"
+          >
+            {product.category}
+            </Link>
+            <span className="detail-breadcrumb__sep">›</span>
+            <span className="detail-breadcrumb__current">{product.type}</span>
         </nav>
 
         <div className="row g-5">
@@ -151,22 +158,24 @@ export default function ProductDetail() {
               {/* Cantidad personalizada */}
               <div className="detail-block">
                 <h2 className="detail-block__title">CANTIDAD PERSONALIZADA (OPCIONAL):</h2>
-                <input
-                  type="number"
-                  min={product.minUnits}
-                  className={`detail-qty-input ${exceedsStock ? "is-invalid" : ""}`}
-                  placeholder="Ej: 30"
-                  value={customQty}
-                  onChange={(e) => {
-                    setCustomQty(e.target.value);
-                    if (e.target.value !== "") setActivePack(null);
-                  }}
-                />
-                <p className={`detail-hint ${exceedsStock ? "detail-hint--warning" : ""}`}>
-                  {exceedsStock
-                    ? `Supera el stock de la presentación ${activePresentation}: solo hay ${currentStock} unidades.`
-                    : `Mínimo ${product.minUnits} unidades (1 docena). Disponible: ${currentStock} unidades.`}
-                </p>
+<input
+  type="number"
+  min={product.minUnits}
+  className={`detail-qty-input ${hasQtyError ? "is-invalid" : ""}`}
+  placeholder="Ej: 30"
+  value={customQty}
+  onChange={(e) => {
+    setCustomQty(e.target.value);
+    if (e.target.value !== "") setActivePack(null);
+  }}
+/>
+<p className={`detail-hint ${hasQtyError ? "detail-hint--warning" : ""}`}>
+  {isNegative
+    ? "La cantidad no puede ser negativa."
+    : exceedsStock
+      ? `Supera el stock de la presentación ${activePresentation}: solo hay ${currentStock} unidades.`
+      : `Mínimo ${product.minUnits} unidades (1 docena). Disponible: ${currentStock} unidades.`}
+</p>
               </div>
 
               {/* Disponibilidad: cambia según la presentación activa */}

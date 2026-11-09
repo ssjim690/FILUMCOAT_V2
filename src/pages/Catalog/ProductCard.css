@@ -28,6 +28,8 @@
   position: relative;
   overflow: hidden;
   background-color: var(--bg-subtle);
+  padding: 0; 
+  line-height: 0; 
 }
 
 .product-card__media::after {
