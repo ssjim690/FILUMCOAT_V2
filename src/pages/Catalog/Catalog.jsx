@@ -3,12 +3,17 @@ import { Search } from 'react-bootstrap-icons'
 import { categories, FILTER_ALL, productTypes, products } from '@/data/products'
 import ProductCard from './ProductCard'
 import './Catalog.css'
+import { useSearchParams } from 'react-router-dom'
 
 export default function Catalog() {
   const [search, setSearch] = useState('')
-  const [activeCategory, setActiveCategory] = useState(FILTER_ALL)
   const [activeType, setActiveType] = useState(FILTER_ALL)
+  const [searchParams] = useSearchParams()
+  const categoryFromUrl = searchParams.get('category')
 
+  const [activeCategory, setActiveCategory] = useState(
+    categories.includes(categoryFromUrl) ? categoryFromUrl : FILTER_ALL
+  )
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase()
 
