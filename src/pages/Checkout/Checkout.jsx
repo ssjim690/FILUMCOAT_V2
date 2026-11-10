@@ -64,7 +64,7 @@ export default function Checkout() {
       `Total: ${totalUnits} unidades (${formatDozens(totalUnits)} docenas)`,
       ...(notes.trim() ? ['', `Notas: ${notes.trim()}`] : []),
     ]
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`
+    const url = `https://wa.me/${573000000000}?text=${encodeURIComponent(lines.join('\n'))}`
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
