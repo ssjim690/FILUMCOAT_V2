@@ -99,6 +99,57 @@
   border-color: #059669;
   color: #fff;
 }
+
+
+/* Contenedor de búsqueda y filtros */
+/* Contenedor de búsqueda y filtros */
+.clients__filters {
+  display: grid !important;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+/* Búsqueda */
+.clients__search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.clients__search i {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+}
+
+.clients__search .form-control {
+  width: 100%;
+  height: 43px;
+  padding-left: 38px;
+}
+
+/* Selectores */
+.clients__filter {
+  width: 100%;
+  min-width: 0;
+}
+
+.clients__filter .form-select {
+  width: 100%;
+  height: 43px;
+}
+
+@media (max-width: 768px) {
+  .clients__filters {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 576px) {
   .clients__header {
     align-items: flex-start;
