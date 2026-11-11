@@ -9,6 +9,8 @@ import { ROLES_LABELS } from "@/admin/auth/roles";
 import { tienePermisoVer } from "@/admin/auth/permissions";
 import "./AdminDashboard.css";
 
+import Clients from "@/admin/modules/Clients/Clients";
+
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
   { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
@@ -23,7 +25,7 @@ const titulos = {
   dashboard: ["Resumen general", "Esto es lo que está pasando hoy en Filumcoat."],
   inventario: ["Inventario", "Consulta y organiza tus productos y existencias."],
   pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
-  clientes: ["Clientes", "Vista general de los clientes registrados."],
+  clientes: ["Clientes", "Consulta y administra los clientes registrados en FILUMCOAT."],
   servicios: ["Servicios", "Consulta y organiza los servicios de Filumcoat."],
   productos: ["Productos", "Consulta y administra el catálogo de productos."],
   configuracion: ["Configuración", "Preferencias generales del panel administrativo."],
@@ -38,6 +40,11 @@ export default function AdminDashboard() {
   const [seccionActiva, setSeccionActiva] = useState(() => seccionesPermitidas[0]?.id ?? "dashboard");
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [aviso, setAviso] = useState("");
+
+
+  const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] =
+  useState(false);
+
 
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
@@ -151,17 +158,52 @@ export default function AdminDashboard() {
               <button className="btn-close ms-3" aria-label="Cerrar aviso" onClick={() => setAviso("")} />
             </div>
           )}
+
+
           <div className="admin-page-heading">
-            <div>
-              <p className="admin-eyebrow">ESPACIO DE TRABAJO</p>
-              <h1>{titulo}</h1>
-              <p>{subtitulo}</p>
-            </div>
-            <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("Esta acción estará disponible cuando conectemos el backend.")}>
-              <PlusLg className="me-2" />
-              Nueva acción
-            </button>
-          </div>
+  <div>
+    <p className="admin-eyebrow">ESPACIO DE TRABAJO</p>
+    <h1>{titulo}</h1>
+    <p>{subtitulo}</p>
+  </div>
+
+  {seccionActiva === "clientes" ? (
+    <div className="d-flex gap-2">
+      <button
+        type="button"
+        className="btn btn-secondary"
+        onClick={() =>
+          mostrarAviso("La exportación estará disponible próximamente.")
+        }
+      >
+        <i className="bi bi-download me-2"></i>
+        Exportar
+      </button>
+
+      <button
+        type="button"
+        className="btn btn-primary admin-primary-action"
+        onClick={() => setModalNuevoClienteAbierto(true)}
+      >
+        <PlusLg className="me-2" />
+        Nuevo cliente
+      </button>
+    </div>
+  ) : (
+    <button
+      type="button"
+      className="btn btn-primary admin-primary-action"
+      onClick={() =>
+        mostrarAviso("Esta acción estará disponible próximamente.")
+      }
+    >
+      <PlusLg className="me-2" />
+      Nueva acción
+    </button>
+  )}
+</div>
+
+
 
           {seccionActiva === "dashboard" && (
             <>
@@ -206,18 +248,18 @@ export default function AdminDashboard() {
             </section>
           )}
 
+
+
+
           {seccionActiva === "clientes" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-purple">
-                <People />
-              </span>
-              <h2>Gestión de clientes</h2>
-              <p>Esta sección está preparada visualmente. Los perfiles reales deberán llegar desde el backend cuando exista.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("No hay una base de datos de clientes conectada todavía.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+  <Clients
+    modalNuevoAbierto={modalNuevoClienteAbierto}
+    cerrarModalNuevo={() => setModalNuevoClienteAbierto(false)}
+  />
+)}
+
+
+
 
           {seccionActiva === "servicios" && (
             <section className="admin-panel admin-empty-panel">

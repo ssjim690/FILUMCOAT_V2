@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -12,9 +11,7 @@ const tiposDocumento = ["CC", "NIT"];
 // GET: consultar todos los clientes.
 router.get("/", async (req, res) => {
   try {
-    const [clientes] = await conexion.execute(
-      "SELECT * FROM cliente ORDER BY cli_id_cliente DESC"
-    );
+    const [clientes] = await conexion.execute("SELECT * FROM cliente ORDER BY cli_id_cliente DESC");
 
     res.json(clientes);
   } catch (error) {
@@ -26,10 +23,7 @@ router.get("/", async (req, res) => {
 // GET: consultar un cliente por su ID.
 router.get("/:id", async (req, res) => {
   try {
-    const [clientes] = await conexion.execute(
-      "SELECT * FROM cliente WHERE cli_id_cliente = ?",
-      [req.params.id]
-    );
+    const [clientes] = await conexion.execute("SELECT * FROM cliente WHERE cli_id_cliente = ?", [req.params.id]);
 
     if (clientes.length === 0) {
       return res.status(404).json({ mensaje: "Cliente no encontrado." });
@@ -57,22 +51,13 @@ router.post("/", async (req, res) => {
       cli_ciudad = "Bogotá",
     } = req.body;
 
-    if (
-      !cli_nombre ||
-      !cli_numero_documento ||
-      !cli_telefono ||
-      !cli_correo
-    ) {
+    if (!cli_nombre || !cli_numero_documento || !cli_telefono || !cli_correo) {
       return res.status(400).json({
         mensaje: "Completa los campos obligatorios.",
       });
     }
 
-    if (
-      !tiposCliente.includes(cli_tipo) ||
-      !estadosCliente.includes(cli_estado) ||
-      !tiposDocumento.includes(cli_tipo_documento)
-    ) {
+    if (!tiposCliente.includes(cli_tipo) || !estadosCliente.includes(cli_estado) || !tiposDocumento.includes(cli_tipo_documento)) {
       return res.status(400).json({
         mensaje: "Los valores de tipo, estado o documento no son válidos.",
       });
@@ -84,17 +69,7 @@ router.post("/", async (req, res) => {
        cli_numero_documento, cli_telefono, cli_correo,
        cli_domicilio, cli_ciudad)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        cli_tipo,
-        cli_estado,
-        cli_nombre,
-        cli_tipo_documento,
-        cli_numero_documento,
-        cli_telefono,
-        cli_correo,
-        cli_domicilio,
-        cli_ciudad,
-      ]
+      [cli_tipo, cli_estado, cli_nombre, cli_tipo_documento, cli_numero_documento, cli_telefono, cli_correo, cli_domicilio, cli_ciudad],
     );
 
     res.status(201).json({
@@ -110,39 +85,19 @@ router.post("/", async (req, res) => {
 // PUT: actualizar un cliente.
 router.put("/:id", async (req, res) => {
   try {
-    const {
-      cli_tipo,
-      cli_estado,
-      cli_nombre,
-      cli_tipo_documento,
-      cli_numero_documento,
-      cli_telefono,
-      cli_correo,
-      cli_domicilio,
-      cli_ciudad,
-    } = req.body;
+    const { cli_tipo, cli_estado, cli_nombre, cli_tipo_documento, cli_numero_documento, cli_telefono, cli_correo, cli_domicilio, cli_ciudad } = req.body;
 
-    if (
-      !cli_nombre ||
-      !cli_numero_documento ||
-      !cli_telefono ||
-      !cli_correo
-    ) {
+    if (!cli_nombre || !cli_numero_documento || !cli_telefono || !cli_correo) {
       return res.status(400).json({
         mensaje: "Completa los campos obligatorios.",
       });
     }
 
-    if (
-      !tiposCliente.includes(cli_tipo) ||
-      !estadosCliente.includes(cli_estado) ||
-      !tiposDocumento.includes(cli_tipo_documento)
-    ) {
+    if (!tiposCliente.includes(cli_tipo) || !estadosCliente.includes(cli_estado) || !tiposDocumento.includes(cli_tipo_documento)) {
       return res.status(400).json({
         mensaje: "Los valores de tipo, estado o documento no son válidos.",
       });
     }
-
     const [resultado] = await conexion.execute(
       `UPDATE cliente SET
         cli_tipo = ?,
@@ -155,22 +110,14 @@ router.put("/:id", async (req, res) => {
         cli_domicilio = ?,
         cli_ciudad = ?
       WHERE cli_id_cliente = ?`,
-      [
-        cli_tipo,
-        cli_estado,
-        cli_nombre,
-        cli_tipo_documento,
-        cli_numero_documento,
-        cli_telefono,
-        cli_correo,
-        cli_domicilio || null,
-        cli_ciudad || "Bogotá",
-        req.params.id,
-      ]
+      [cli_tipo, cli_estado, cli_nombre, cli_tipo_documento, cli_numero_documento, cli_telefono, cli_correo, cli_domicilio || null, cli_ciudad || "Bogotá", req.params.id],
     );
 
-    if (resultado.affectedRows === 0) {
-      return res.status(404).json({ mensaje: "Cliente no encontrado." });
+    const [clienteExiste] = await conexion.execute("SELECT cli_id_cliente FROM cliente WHERE cli_id_cliente = ?", [req.params.id]);
+    if (clienteExiste.length === 0) {
+      return res.status(404).json({
+        mensaje: "Cliente no encontrado",
+      });
     }
 
     res.json({ mensaje: "Cliente actualizado correctamente." });
@@ -183,10 +130,7 @@ router.put("/:id", async (req, res) => {
 // DELETE: eliminar un cliente.
 router.delete("/:id", async (req, res) => {
   try {
-    const [resultado] = await conexion.execute(
-      "DELETE FROM cliente WHERE cli_id_cliente = ?",
-      [req.params.id]
-    );
+    const [resultado] = await conexion.execute("DELETE FROM cliente WHERE cli_id_cliente = ?", [req.params.id]);
 
     if (resultado.affectedRows === 0) {
       return res.status(404).json({ mensaje: "Cliente no encontrado." });
