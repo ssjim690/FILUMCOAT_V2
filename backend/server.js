@@ -3,6 +3,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const conexion = require("./database");
+const clientsRoutes = require("./routes/clients");
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use("/api/clients", clientsRoutes);
 
 app.get("/api/estado", (req, res) => {
   res.json({
