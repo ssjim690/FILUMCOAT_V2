@@ -74,6 +74,9 @@ export default function AdminDashboard() {
     setAviso(mensaje);
   }
 
+// exportar excel
+  const [exportarExcel, setExportarExcel] = useState(null);
+
   return (
     <div className="admin-dashboard">
       {menuMovilAbierto && <button className="admin-sidebar-backdrop" aria-label="Cerrar menú" onClick={() => setMenuMovilAbierto(false)} />}
@@ -169,16 +172,41 @@ export default function AdminDashboard() {
 
   {seccionActiva === "clientes" ? (
     <div className="d-flex gap-2">
+      <div className="dropdown">
+  <button
+    type="button"
+    className="btn btn-secondary dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-expanded="false"
+  >
+    <i className="bi bi-download me-2"></i>
+    Exportar
+  </button>
+
+  <ul className="dropdown-menu dropdown-menu-end">
+    <li>
       <button
-        type="button"
-        className="btn btn-secondary"
+        className="dropdown-item"
+        onClick={() => exportarExcel?.()}
+      >
+        <i className="bi bi-file-earmark-excel me-2"></i>
+        Exportar a Excel
+      </button>
+    </li>
+
+    <li>
+      <button
+        className="dropdown-item"
         onClick={() =>
-          mostrarAviso("La exportación estará disponible próximamente.")
+          mostrarAviso("La exportación a PDF estará disponible próximamente.")
         }
       >
-        <i className="bi bi-download me-2"></i>
-        Exportar
+        <i className="bi bi-file-earmark-pdf me-2"></i>
+        Exportar a PDF
       </button>
+    </li>
+  </ul>
+</div>
 
       <button
         type="button"
@@ -253,9 +281,10 @@ export default function AdminDashboard() {
 
           {seccionActiva === "clientes" && (
   <Clients
-    modalNuevoAbierto={modalNuevoClienteAbierto}
-    cerrarModalNuevo={() => setModalNuevoClienteAbierto(false)}
-  />
+  modalNuevoAbierto={modalNuevoClienteAbierto}
+  cerrarModalNuevo={() => setModalNuevoClienteAbierto(false)}
+  onExportarExcel={setExportarExcel}
+/>
 )}
 
 

@@ -3,8 +3,9 @@ import { obtenerClientes, crearCliente, actualizarCliente, actualizarEstadoClien
 import ClientsTable from "./ClientsTable";
 import ClientsForm from "./ClientsForm";
 import "./Clients.css";
+import * as XLSX from "xlsx";
 
-export default function Clients({ modalNuevoAbierto, cerrarModalNuevo }) {
+export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExportarExcel }) {
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -117,21 +118,45 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo }) {
     return coincideBusqueda && coincideEstado && coincideTipo;
   });
 
+  //   divide los resultados en grupos de 10 - paginancion
+  const totalPaginas = Math.ceil(clientesFiltrados.length / clientesPorPagina);
 
-//   divide los resultados en grupos de 10 - paginancion
-const totalPaginas = Math.ceil(
-  clientesFiltrados.length / clientesPorPagina
-);
+  const indiceInicial = (paginaActual - 1) * clientesPorPagina;
 
-const indiceInicial = (paginaActual - 1) * clientesPorPagina;
+  const clientesPaginados = clientesFiltrados.slice(indiceInicial, indiceInicial + clientesPorPagina);
+  useEffect(() => {
+    setPaginaActual(1);
+  }, [busqueda, filtroEstado, filtroTipo]);
 
-const clientesPaginados = clientesFiltrados.slice(
-  indiceInicial,
-  indiceInicial + clientesPorPagina
-);
+
+//   Exportacion en pdf y excel
+// Exportación a Excel
+const exportarExcel = () => {
+  const datos = clientesFiltrados.map((cliente) => ({
+    ID: cliente.cli_id_cliente,
+    Nombre: cliente.cli_nombre,
+    Tipo: cliente.cli_tipo,
+    "Tipo de documento": cliente.cli_tipo_documento,
+    Documento: cliente.cli_numero_documento,
+    Teléfono: cliente.cli_telefono,
+    Correo: cliente.cli_correo,
+    Domicilio: cliente.cli_domicilio || "No especificado",
+    Ciudad: cliente.cli_ciudad || "No especificada",
+    Estado: cliente.cli_estado,
+  }));
+
+  const hoja = XLSX.utils.json_to_sheet(datos);
+  const libro = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(libro, hoja, "Clientes");
+
+  XLSX.writeFile(libro, "Clientes_FILUMCOAT.xlsx");
+};
+
 useEffect(() => {
-  setPaginaActual(1);
-}, [busqueda, filtroEstado, filtroTipo]);
+  onExportarExcel?.(() => exportarExcel);
+}, [onExportarExcel, clientesFiltrados]);
+
 
   return (
     <section className="clients">
@@ -196,74 +221,65 @@ useEffect(() => {
         <ClientsTable clientes={clientesPaginados} onEditar={setClienteEditar} onCambiarEstado={cambiarEstadoCliente} />
       ) : null}
 
+      {totalPaginas > 0 && (
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+          <span className="text-secondary small">
+            Mostrando {indiceInicial + 1}–{Math.min(indiceInicial + clientesPaginados.length, clientesFiltrados.length)} de {clientesFiltrados.length} clientes
+          </span>
 
-      
-{totalPaginas > 0 && (
-  <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+          {totalPaginas > 1 && (
+            <nav aria-label="Paginación de clientes">
+              <ul className="pagination pagination-sm mb-0 align-items-center gap-1">
+                <li className={`page-item ${paginaActual === 1 ? "disabled" : ""}`}>
+                  <button
+                    type="button"
+                    className="page-link rounded-circle border-0"
+                    onClick={() => setPaginaActual(paginaActual - 1)}
+                    disabled={paginaActual === 1}
+                    aria-label="Página anterior"
+                  >
+                    <i className="bi bi-chevron-left"></i>
+                  </button>
+                </li>
 
-    <span className="text-secondary small">
-      Mostrando {indiceInicial + 1}–
-      {Math.min(indiceInicial + clientesPaginados.length, clientesFiltrados.length)}
-      {" "}de {clientesFiltrados.length} clientes
-    </span>
+                {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((pagina) => (
+                  <li key={pagina} className="page-item">
+                    <button
+                      type="button"
+                      className="page-link rounded-circle border-0"
+                      onClick={() => setPaginaActual(pagina)}
+                      style={{
+                        backgroundColor: paginaActual === pagina ? "#0E7490" : "transparent",
+                        color: paginaActual === pagina ? "#FFFFFF" : "inherit",
+                        width: "32px",
+                        height: "32px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                      aria-current={paginaActual === pagina ? "page" : undefined}
+                    >
+                      {pagina}
+                    </button>
+                  </li>
+                ))}
 
-    {totalPaginas > 1 && (
-      <nav aria-label="Paginación de clientes">
-        <ul className="pagination pagination-sm mb-0 align-items-center gap-1">
-
-          <li className={`page-item ${paginaActual === 1 ? "disabled" : ""}`}>
-            <button
-              type="button"
-              className="page-link rounded-circle border-0"
-              onClick={() => setPaginaActual(paginaActual - 1)}
-              disabled={paginaActual === 1}
-              aria-label="Página anterior"
-            >
-              <i className="bi bi-chevron-left"></i>
-            </button>
-          </li>
-
-          {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((pagina) => (
-            <li key={pagina} className="page-item">
-              <button
-                type="button"
-                className="page-link rounded-circle border-0"
-                onClick={() => setPaginaActual(pagina)}
-                style={{
-                  backgroundColor: paginaActual === pagina ? "#0E7490" : "transparent",
-                  color: paginaActual === pagina ? "#FFFFFF" : "inherit",
-                  width: "32px",
-                  height: "32px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                aria-current={paginaActual === pagina ? "page" : undefined}
-              >
-                {pagina}
-              </button>
-            </li>
-          ))}
-
-          <li className={`page-item ${paginaActual === totalPaginas ? "disabled" : ""}`}>
-            <button
-              type="button"
-              className="page-link rounded-circle border-0"
-              onClick={() => setPaginaActual(paginaActual + 1)}
-              disabled={paginaActual === totalPaginas}
-              aria-label="Página siguiente"
-            >
-              <i className="bi bi-chevron-right"></i>
-            </button>
-          </li>
-
-        </ul>
-      </nav>
-    )}
-  </div>
-)}
-
-
+                <li className={`page-item ${paginaActual === totalPaginas ? "disabled" : ""}`}>
+                  <button
+                    type="button"
+                    className="page-link rounded-circle border-0"
+                    onClick={() => setPaginaActual(paginaActual + 1)}
+                    disabled={paginaActual === totalPaginas}
+                    aria-label="Página siguiente"
+                  >
+                    <i className="bi bi-chevron-right"></i>
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          )}
+        </div>
+      )}
 
       {(modalNuevoAbierto || clienteEditar) && (
         <ClientsForm onGuardar={guardarCliente} onCancelar={cerrarFormulario} guardando={guardando} clienteInicial={clienteEditar} modoEdicion={Boolean(clienteEditar)} />
