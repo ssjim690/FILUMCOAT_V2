@@ -1,4 +1,3 @@
-
 /* ========================================
    MODAL DE CLIENTES
 ======================================== */
@@ -48,7 +47,7 @@
 .clients-form__eyebrow {
   display: inline-block;
   margin-bottom: 0.5rem;
-  color: var(--brand-primary, #0E7490);
+  color: var(--brand-primary, #0e7490);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -75,7 +74,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--brand-primary, #0E7490) var(--bg-subtle);
+  scrollbar-color: var(--brand-primary, #0e7490) var(--bg-subtle);
 }
 
 /* Barra de desplazamiento Chrome, Edge y Safari */
@@ -89,7 +88,7 @@
 }
 
 .clients-form__body::-webkit-scrollbar-thumb {
-  background: var(--brand-primary, #0E7490);
+  background: var(--brand-primary, #0e7490);
   border-radius: 10px;
 }
 
@@ -120,7 +119,7 @@
 
 .clients-form__field .form-control:focus,
 .clients-form__field .form-select:focus {
-  border-color: var(--brand-primary, #0E7490);
+  border-color: var(--brand-primary, #0e7490);
   box-shadow: 0 0 0 0.2rem rgba(14, 116, 144, 0.15);
 }
 

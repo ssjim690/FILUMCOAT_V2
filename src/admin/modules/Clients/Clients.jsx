@@ -128,35 +128,33 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
     setPaginaActual(1);
   }, [busqueda, filtroEstado, filtroTipo]);
 
+  //   Exportacion en pdf y excel
+  // Exportación a Excel
+  const exportarExcel = () => {
+    const datos = clientesFiltrados.map((cliente) => ({
+      ID: cliente.cli_id_cliente,
+      Nombre: cliente.cli_nombre,
+      Tipo: cliente.cli_tipo,
+      "Tipo de documento": cliente.cli_tipo_documento,
+      Documento: cliente.cli_numero_documento,
+      Teléfono: cliente.cli_telefono,
+      Correo: cliente.cli_correo,
+      Domicilio: cliente.cli_domicilio || "No especificado",
+      Ciudad: cliente.cli_ciudad || "No especificada",
+      Estado: cliente.cli_estado,
+    }));
 
-//   Exportacion en pdf y excel
-// Exportación a Excel
-const exportarExcel = () => {
-  const datos = clientesFiltrados.map((cliente) => ({
-    ID: cliente.cli_id_cliente,
-    Nombre: cliente.cli_nombre,
-    Tipo: cliente.cli_tipo,
-    "Tipo de documento": cliente.cli_tipo_documento,
-    Documento: cliente.cli_numero_documento,
-    Teléfono: cliente.cli_telefono,
-    Correo: cliente.cli_correo,
-    Domicilio: cliente.cli_domicilio || "No especificado",
-    Ciudad: cliente.cli_ciudad || "No especificada",
-    Estado: cliente.cli_estado,
-  }));
+    const hoja = XLSX.utils.json_to_sheet(datos);
+    const libro = XLSX.utils.book_new();
 
-  const hoja = XLSX.utils.json_to_sheet(datos);
-  const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, hoja, "Clientes");
 
-  XLSX.utils.book_append_sheet(libro, hoja, "Clientes");
+    XLSX.writeFile(libro, "Clientes_FILUMCOAT.xlsx");
+  };
 
-  XLSX.writeFile(libro, "Clientes_FILUMCOAT.xlsx");
-};
-
-useEffect(() => {
-  onExportarExcel?.(() => exportarExcel);
-}, [onExportarExcel, clientesFiltrados]);
-
+  useEffect(() => {
+    onExportarExcel?.(() => exportarExcel);
+  }, [onExportarExcel, clientesFiltrados]);
 
   return (
     <section className="clients">
