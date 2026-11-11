@@ -47,3 +47,10 @@ export function eliminarCliente(id) {
     method: "DELETE",
   });
 }
+
+export function actualizarEstadoCliente(id, estado) {
+  return solicitarAPI(`${API_URL}/${id}/estado`, {
+    method: "PATCH",
+    body: JSON.stringify({ estado }),
+  });
+}

@@ -1,12 +1,10 @@
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  obtenerClientes,
-  crearCliente,
-} from "./clientsService";
+import { obtenerClientes, crearCliente, actualizarCliente, actualizarEstadoCliente } from "./clientsService";
 import ClientsTable from "./ClientsTable";
 import ClientsForm from "./ClientsForm";
 import "./Clients.css";
+
 
 export default function Clients({ modalNuevoAbierto, cerrarModalNuevo }) {
   const [clientes, setClientes] = useState([]);
@@ -15,6 +13,9 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo }) {
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
   
+
+  const [clienteEditar, setClienteEditar] = useState(null);
+
 
   const cargarClientes = useCallback(async () => {
     try {
@@ -40,15 +41,72 @@ async function guardarCliente(cliente) {
     setError("");
     setMensaje("");
 
-    await crearCliente(cliente);
+    if (clienteEditar) {
+      await actualizarCliente(
+        clienteEditar.cli_id_cliente,
+        cliente
+      );
+    } else {
+      await crearCliente(cliente);
+    }
+
     await cargarClientes();
 
-    cerrarModalNuevo();
-    setMensaje("El cliente se registró correctamente.");
+    if (clienteEditar) {
+      setClienteEditar(null);
+      setMensaje("Los datos del cliente se actualizaron correctamente.");
+    } else {
+      cerrarModalNuevo();
+      setMensaje("El cliente se registró correctamente.");
+    }
   } catch (error) {
     setError(error.message);
   } finally {
     setGuardando(false);
+  }
+}
+
+async function cambiarEstadoCliente(cliente) {
+  const estaDeshabilitado = cliente.cli_estado === "Deshabilitado";
+
+  const nuevoEstado = estaDeshabilitado
+    ? "Activo"
+    : "Deshabilitado";
+
+  const accion = estaDeshabilitado ? "habilitar" : "deshabilitar";
+
+  const confirmar = window.confirm(
+    `¿Estás segura de que deseas ${accion} a ${cliente.cli_nombre}?`
+  );
+
+  if (!confirmar) return;
+
+  try {
+    setError("");
+    setMensaje("");
+
+    await actualizarEstadoCliente(
+      cliente.cli_id_cliente,
+      nuevoEstado
+    );
+
+    await cargarClientes();
+
+    setMensaje(
+      estaDeshabilitado
+        ? "El cliente se habilitó correctamente."
+        : "El cliente se deshabilitó correctamente."
+    );
+  } catch (error) {
+    setError(error.message);
+  }
+}
+
+function cerrarFormulario() {
+  if (clienteEditar) {
+    setClienteEditar(null);
+  } else {
+    cerrarModalNuevo();
   }
 }
 
@@ -88,16 +146,21 @@ return (
         <p>Cargando clientes...</p>
       </div>
     ) : !error ? (
-      <ClientsTable clientes={clientes} />
+      <ClientsTable
+      clientes={clientes}
+      onEditar={setClienteEditar}
+      onCambiarEstado={cambiarEstadoCliente} />
     ) : null}
 
-    {modalNuevoAbierto && (
-      <ClientsForm
-        onGuardar={guardarCliente}
-        onCancelar={cerrarModalNuevo}
-        guardando={guardando}
-      />
-    )}
+    {(modalNuevoAbierto || clienteEditar) && (
+  <ClientsForm
+    onGuardar={guardarCliente}
+    onCancelar={cerrarFormulario}
+    guardando={guardando}
+    clienteInicial={clienteEditar}
+    modoEdicion={Boolean(clienteEditar)}
+  />
+)}
   </section>
 );
 }

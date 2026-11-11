@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./ClientsForm.css";
 
@@ -14,12 +13,11 @@ const formularioInicial = {
   cli_ciudad: "Bogotá",
 };
 
-export default function ClientsForm({
-  onGuardar,
-  onCancelar,
-  guardando,
-}) {
-  const [formulario, setFormulario] = useState(formularioInicial);
+export default function ClientsForm({ onGuardar, onCancelar, guardando, clienteInicial = null, modoEdicion = false }) {
+  const [formulario, setFormulario] = useState(() => ({
+    ...formularioInicial,
+    ...(clienteInicial || {}),
+  }));
 
   function manejarCambio(event) {
     const { name, value } = event.target;
@@ -41,12 +39,7 @@ export default function ClientsForm({
 
   return (
     <>
-      <div
-        className="modal show d-block clients-form-modal"
-        tabIndex="-1"
-        role="dialog"
-        aria-modal="true"
-      >
+      <div className="modal show d-block clients-form-modal" tabIndex="-1" role="dialog" aria-modal="true">
         <div className="modal-dialog modal-lg modal-dialog-centered clients-form__dialog">
           <div className="modal-content clients-form__content">
             <form onSubmit={manejarEnvio}>
@@ -58,41 +51,23 @@ export default function ClientsForm({
                     GESTIÓN DE CLIENTES
                   </span>
 
-                  <h2 className="modal-title fs-5">
-                    Nuevo cliente
-                  </h2>
+                  <h2 className="modal-title fs-5">{modoEdicion ? "Editar cliente" : "Nuevo cliente"}</h2>
 
-                  <p className="text-secondary small mb-0">
-                    Completa la información para registrar un cliente.
-                  </p>
+                  <p className="text-secondary small mb-0">Completa la información para registrar un cliente.</p>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={onCancelar}
-                  aria-label="Cerrar"
-                  disabled={guardando}
-                />
+                <button type="button" className="btn-close" onClick={onCancelar} aria-label="Cerrar" disabled={guardando} />
               </div>
 
               {/* Formulario */}
               <div className="modal-body clients-form__body">
                 <div className="row g-3">
-
                   <div className="col-md-6 clients-form__field">
                     <label htmlFor="cli_tipo" className="form-label">
                       Tipo de cliente
                     </label>
 
-                    <select
-                      id="cli_tipo"
-                      name="cli_tipo"
-                      className="form-select"
-                      value={formulario.cli_tipo}
-                      onChange={manejarCambio}
-                      required
-                    >
+                    <select id="cli_tipo" name="cli_tipo" className="form-select" value={formulario.cli_tipo} onChange={manejarCambio} required>
                       <option value="Persona">Persona</option>
                       <option value="Empresa">Empresa</option>
                       <option value="Distribuidora">Distribuidora</option>
@@ -104,14 +79,7 @@ export default function ClientsForm({
                       Estado
                     </label>
 
-                    <select
-                      id="cli_estado"
-                      name="cli_estado"
-                      className="form-select"
-                      value={formulario.cli_estado}
-                      onChange={manejarCambio}
-                      required
-                    >
+                    <select id="cli_estado" name="cli_estado" className="form-select" value={formulario.cli_estado} onChange={manejarCambio} required>
                       <option value="Activo">Activo</option>
                       <option value="Inactivo">Inactivo</option>
                       <option value="Deshabilitado">Deshabilitado</option>
@@ -137,33 +105,18 @@ export default function ClientsForm({
                   </div>
 
                   <div className="col-md-6 clients-form__field">
-                    <label
-                      htmlFor="cli_tipo_documento"
-                      className="form-label"
-                    >
+                    <label htmlFor="cli_tipo_documento" className="form-label">
                       Tipo de documento
                     </label>
 
-                    <select
-                      id="cli_tipo_documento"
-                      name="cli_tipo_documento"
-                      className="form-select"
-                      value={formulario.cli_tipo_documento}
-                      onChange={manejarCambio}
-                      required
-                    >
-                      <option value="CC">
-                        Cédula de ciudadanía (CC)
-                      </option>
+                    <select id="cli_tipo_documento" name="cli_tipo_documento" className="form-select" value={formulario.cli_tipo_documento} onChange={manejarCambio} required>
+                      <option value="CC">Cédula de ciudadanía (CC)</option>
                       <option value="NIT">NIT</option>
                     </select>
                   </div>
 
                   <div className="col-md-6 clients-form__field">
-                    <label
-                      htmlFor="cli_numero_documento"
-                      className="form-label"
-                    >
+                    <label htmlFor="cli_numero_documento" className="form-label">
                       Número de documento
                     </label>
 
@@ -219,9 +172,7 @@ export default function ClientsForm({
                   <div className="col-12 clients-form__field">
                     <label htmlFor="cli_domicilio" className="form-label">
                       Domicilio
-                      <span className="text-secondary fw-normal ms-1">
-                        (Opcional)
-                      </span>
+                      <span className="text-secondary fw-normal ms-1">(Opcional)</span>
                     </label>
 
                     <input
@@ -252,38 +203,25 @@ export default function ClientsForm({
                       maxLength={50}
                     />
                   </div>
-
                 </div>
               </div>
 
               {/* Botones */}
               <div className="modal-footer clients-form__footer">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={onCancelar}
-                  disabled={guardando}
-                >
+                <button type="button" className="btn btn-secondary" onClick={onCancelar} disabled={guardando}>
                   Cancelar
                 </button>
 
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={guardando}
-                >
+                <button type="submit" className="btn btn-primary" disabled={guardando}>
                   {guardando ? (
                     <>
-                      <span
-                        className="spinner-border spinner-border-sm me-2"
-                        aria-hidden="true"
-                      ></span>
+                      <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                       Guardando...
                     </>
                   ) : (
                     <>
                       <i className="bi bi-check-lg me-2"></i>
-                      Guardar cliente
+                      {modoEdicion ? "Guardar cambios" : "Guardar cliente"}
                     </>
                   )}
                 </button>

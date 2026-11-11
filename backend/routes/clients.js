@@ -145,4 +145,50 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
+
+// PATCH: cambiar el estado de un cliente
+router.patch("/:id/estado", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { estado } = req.body;
+
+    const estadosPermitidos = ["Activo", "Inactivo", "Deshabilitado"];
+
+    // Validar el estado recibido
+    if (!estadosPermitidos.includes(estado)) {
+      return res.status(400).json({
+        mensaje: "El estado del cliente no es válido.",
+      });
+    }
+
+    // Verificar que el cliente exista
+    const [clientes] = await conexion.query(
+      "SELECT cli_id_cliente FROM cliente WHERE cli_id_cliente = ?",
+      [id]
+    );
+
+    if (clientes.length === 0) {
+      return res.status(404).json({
+        mensaje: "No se encontró el cliente.",
+      });
+    }
+
+    // Actualizar únicamente el estado
+    await conexion.query(
+      "UPDATE cliente SET cli_estado = ? WHERE cli_id_cliente = ?",
+      [estado, id]
+    );
+
+    res.json({
+      mensaje: "El estado del cliente se actualizó correctamente.",
+    });
+  } catch (error) {
+    console.error("Error al cambiar el estado del cliente:", error);
+
+    res.status(500).json({
+      mensaje: "No fue posible actualizar el estado del cliente.",
+    });
+  }
+});
+
 module.exports = router;
