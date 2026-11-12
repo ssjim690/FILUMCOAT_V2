@@ -24,6 +24,7 @@
     "react-bootstrap-icons": "^1.11.6",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",
+    "sweetalert2": "^11.26.25",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

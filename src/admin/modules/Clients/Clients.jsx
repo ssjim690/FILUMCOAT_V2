@@ -3,14 +3,30 @@ import { obtenerClientes, crearCliente, actualizarCliente, actualizarEstadoClien
 import ClientsTable from "./ClientsTable";
 import ClientsForm from "./ClientsForm";
 import "./Clients.css";
+import Swal from "sweetalert2";
+import "sweetalert2/dist/sweetalert2.min.css";
 import * as XLSX from "xlsx";
+import { downloadClientsPdf } from "@/utils/ClientsPdf";
 
-export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExportarExcel }) {
+
+function mostrarToast(mensaje) {
+  Swal.fire({
+    toast: true,
+    position: "top-end",
+    icon: "success",
+    title: mensaje,
+    showConfirmButton: false,
+    timer: 3000,
+    timerProgressBar: true,
+  });
+}
+
+
+export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExportarExcel, onExportarPDF }) {
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
-  const [mensaje, setMensaje] = useState("");
 
   const [clienteEditar, setClienteEditar] = useState(null);
 
@@ -44,7 +60,6 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
     try {
       setGuardando(true);
       setError("");
-      setMensaje("");
 
       if (clienteEditar) {
         await actualizarCliente(clienteEditar.cli_id_cliente, cliente);
@@ -56,10 +71,10 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
 
       if (clienteEditar) {
         setClienteEditar(null);
-        setMensaje("Los datos del cliente se actualizaron correctamente.");
+        mostrarToast("Los datos del cliente se actualizaron correctamente.");
       } else {
         cerrarModalNuevo();
-        setMensaje("El cliente se registró correctamente.");
+        mostrarToast("El cliente se registró correctamente.");
       }
     } catch (error) {
       setError(error.message);
@@ -69,29 +84,49 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
   }
 
   async function cambiarEstadoCliente(cliente) {
-    const estaDeshabilitado = cliente.cli_estado === "Deshabilitado";
+  const estaDeshabilitado = cliente.cli_estado === "Deshabilitado";
 
-    const nuevoEstado = estaDeshabilitado ? "Activo" : "Deshabilitado";
+  const nuevoEstado = estaDeshabilitado ? "Activo" : "Deshabilitado";
 
-    const accion = estaDeshabilitado ? "habilitar" : "deshabilitar";
+  const accion = estaDeshabilitado ? "habilitar" : "deshabilitar";
 
-    const confirmar = window.confirm(`¿Estás segura de que deseas ${accion} a ${cliente.cli_nombre}?`);
+  const resultado = await Swal.fire({
+    title: `¿${estaDeshabilitado ? "Habilitar" : "Deshabilitar"} cliente?`,
+    text: `¿Estás segura de que deseas ${accion} a ${cliente.cli_nombre}?`,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: `Sí, ${accion}`,
+    cancelButtonText: "Cancelar",
+    reverseButtons: true,
+    buttonsStyling: false,
+    customClass: {
+      confirmButton: `btn ${estaDeshabilitado ? "btn-success" : "btn-danger"} px-3`,
+      cancelButton: "btn btn-secondary px-3 me-2",
+    },
+  });
 
-    if (!confirmar) return;
+  if (!resultado.isConfirmed) return;
 
-    try {
-      setError("");
-      setMensaje("");
+  try {
+    setError("");
 
-      await actualizarEstadoCliente(cliente.cli_id_cliente, nuevoEstado);
+    await actualizarEstadoCliente(
+      cliente.cli_id_cliente,
+      nuevoEstado
+    );
 
-      await cargarClientes();
+    await cargarClientes();
 
-      setMensaje(estaDeshabilitado ? "El cliente se habilitó correctamente." : "El cliente se deshabilitó correctamente.");
-    } catch (error) {
-      setError(error.message);
-    }
+    mostrarToast(
+  estaDeshabilitado
+    ? "El cliente se habilitó correctamente."
+    : "El cliente se deshabilitó correctamente."
+);
+
+  } catch (error) {
+    setError(error.message);
   }
+}
 
   function cerrarFormulario() {
     if (clienteEditar) {
@@ -155,16 +190,25 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
   useEffect(() => {
     onExportarExcel?.(() => exportarExcel);
   }, [onExportarExcel, clientesFiltrados]);
+  useEffect(() => {
+  onExportarPDF?.(() => exportarPDF);
+}, [onExportarPDF, clientesFiltrados]);
+
+  // Exportacion a pdf
+  const exportarPDF = async () => {
+  try {
+    await downloadClientsPdf({
+      clientes: clientesFiltrados,
+    });
+  } catch (error) {
+    console.error("Error al exportar clientes a PDF:", error);
+    setError("No fue posible generar el archivo PDF.");
+  }
+};
 
   return (
     <section className="clients">
-      {mensaje && (
-        <div className="alert alert-success alert-dismissible" role="status">
-          {mensaje}
-          <button type="button" className="btn-close" aria-label="Cerrar aviso" onClick={() => setMensaje("")} />
-        </div>
-      )}
-
+      
       {error && (
         <div className="alert alert-danger" role="alert">
           {error}

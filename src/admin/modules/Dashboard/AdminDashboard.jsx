@@ -41,10 +41,7 @@ export default function AdminDashboard() {
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [aviso, setAviso] = useState("");
 
-
-  const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] =
-  useState(false);
-
+  const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
 
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
@@ -74,8 +71,9 @@ export default function AdminDashboard() {
     setAviso(mensaje);
   }
 
-// exportar excel
+  // exportar excel
   const [exportarExcel, setExportarExcel] = useState(null);
+  const [exportarPDF, setExportarPDF] = useState(null);
 
   return (
     <div className="admin-dashboard">
@@ -162,76 +160,50 @@ export default function AdminDashboard() {
             </div>
           )}
 
-
           <div className="admin-page-heading">
-  <div>
-    <p className="admin-eyebrow">ESPACIO DE TRABAJO</p>
-    <h1>{titulo}</h1>
-    <p>{subtitulo}</p>
-  </div>
+            <div>
+              <p className="admin-eyebrow">ESPACIO DE TRABAJO</p>
+              <h1>{titulo}</h1>
+              <p>{subtitulo}</p>
+            </div>
 
-  {seccionActiva === "clientes" ? (
-    <div className="d-flex gap-2">
-      <div className="dropdown">
-  <button
-    type="button"
-    className="btn btn-secondary dropdown-toggle"
-    data-bs-toggle="dropdown"
-    aria-expanded="false"
-  >
-    <i className="bi bi-download me-2"></i>
-    Exportar
-  </button>
+            {seccionActiva === "clientes" ? (
+              <div className="d-flex gap-2">
+                <div className="dropdown">
+                  <button type="button" className="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i className="bi bi-download me-2"></i>
+                    Exportar
+                  </button>
 
-  <ul className="dropdown-menu dropdown-menu-end">
-    <li>
-      <button
-        className="dropdown-item"
-        onClick={() => exportarExcel?.()}
-      >
-        <i className="bi bi-file-earmark-excel me-2"></i>
-        Exportar a Excel
-      </button>
-    </li>
+                  <ul className="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <button className="dropdown-item" onClick={() => exportarExcel?.()}>
+                        <i className="bi bi-file-earmark-excel me-2"></i>
+                        Exportar a Excel
+                      </button>
+                    </li>
 
-    <li>
-      <button
-        className="dropdown-item"
-        onClick={() =>
-          mostrarAviso("La exportación a PDF estará disponible próximamente.")
-        }
-      >
-        <i className="bi bi-file-earmark-pdf me-2"></i>
-        Exportar a PDF
-      </button>
-    </li>
-  </ul>
-</div>
+                    <li>
+                      <button className="dropdown-item" onClick={() => exportarPDF?.()}>
+                        <i className="bi bi-file-earmark-pdf me-2"></i>
+                        Exportar a PDF
+                      </button>
+                    </li>
+                  </ul>
+                </div>
 
-      <button
-        type="button"
-        className="btn btn-primary admin-primary-action"
-        onClick={() => setModalNuevoClienteAbierto(true)}
-      >
-        <PlusLg className="me-2" />
-        Nuevo cliente
-      </button>
-    </div>
-  ) : (
-    <button
-      type="button"
-      className="btn btn-primary admin-primary-action"
-      onClick={() =>
-        mostrarAviso("Esta acción estará disponible próximamente.")
-      }
-    >
-      <PlusLg className="me-2" />
-      Nueva acción
-    </button>
-  )}
-</div>
-
-
+                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoClienteAbierto(true)}>
+                  <PlusLg className="me-2" />
+                  Nuevo cliente
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("Esta acción estará disponible próximamente.")}>
+                <PlusLg className="me-2" />
+                Nueva acción
+              </button>
+            )}
+          </div>
 
           {seccionActiva === "dashboard" && (
             <>
@@ -276,19 +248,14 @@ export default function AdminDashboard() {
             </section>
           )}
 
-
-
-
           {seccionActiva === "clientes" && (
-  <Clients
-  modalNuevoAbierto={modalNuevoClienteAbierto}
-  cerrarModalNuevo={() => setModalNuevoClienteAbierto(false)}
-  onExportarExcel={setExportarExcel}
-/>
-)}
-
-
-
+            <Clients
+              modalNuevoAbierto={modalNuevoClienteAbierto}
+              cerrarModalNuevo={() => setModalNuevoClienteAbierto(false)}
+              onExportarExcel={setExportarExcel}
+              onExportarPDF={setExportarPDF}
+            />
+          )}
 
           {seccionActiva === "servicios" && (
             <section className="admin-panel admin-empty-panel">

@@ -32,8 +32,8 @@ export default function ClientsTable({ clientes, onEditar, onCambiarEstado }) {
               <td>{cliente.cli_id_cliente}</td>
               <td className="fw-semibold">{cliente.cli_nombre}</td>
               <td>{cliente.cli_tipo}</td>
-              <td>
-                {cliente.cli_tipo_documento} {cliente.cli_numero_documento}
+              <td className="text-nowrap" title={`Tipo de documento: ${cliente.cli_tipo_documento}`}>
+                {cliente.cli_numero_documento}
               </td>
               <td>{cliente.cli_telefono}</td>
               <td>{cliente.cli_correo}</td>
