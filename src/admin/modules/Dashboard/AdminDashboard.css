@@ -84,7 +84,7 @@
     color 0.18s ease;
 }
 
-.admin-nav__item>svg {
+.admin-nav__item > svg {
   font-size: 1.08rem;
 }
 
@@ -99,7 +99,7 @@
   box-shadow: inset 3px 0 var(--brand-accent);
 }
 
-.admin-nav__item.is-active>svg {
+.admin-nav__item.is-active > svg {
   color: var(--brand-accent);
 }
 
@@ -202,7 +202,7 @@
   font-weight: 600;
 }
 
-.admin-demo-pill>span {
+.admin-demo-pill > span {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -296,7 +296,7 @@
   background: linear-gradient(112deg, var(--brand-primary), #07546a);
 }
 
-.admin-welcome-banner>div:first-child {
+.admin-welcome-banner > div:first-child {
   position: relative;
   z-index: 1;
 }
