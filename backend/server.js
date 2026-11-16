@@ -1,11 +1,20 @@
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+const dotenv = require("dotenv");
+
+dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 const conexion = require("./database");
 const clientsRoutes = require("./routes/clients");
 
 const app = express();
+
+const REQUIRED_PORT = Number(process.env.PORT) || 3000;
+
+if (!Number.isInteger(REQUIRED_PORT) || REQUIRED_PORT <= 0) {
+  throw new Error("La variable PORT debe ser un número entero válido.");
+}
 
 app.use(
   cors({
@@ -22,7 +31,6 @@ app.get("/api/estado", (req, res) => {
   });
 });
 
-const PORT = process.env.PORT || 3000;
 async function iniciarServidor() {
   try {
     const connection = await conexion.getConnection();
@@ -30,8 +38,8 @@ async function iniciarServidor() {
     console.log("Conexion con MariaDB exitosa");
     connection.release();
 
-    app.listen(PORT, () => {
-      console.log(`Servidor activo en http://localhost:${PORT}`);
+    app.listen(REQUIRED_PORT, () => {
+      console.log(`Servidor activo en http://localhost:${REQUIRED_PORT}`);
     });
   } catch (error) {
     console.error("Error al conectar con MariaDB", error.message);
