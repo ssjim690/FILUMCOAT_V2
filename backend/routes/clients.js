@@ -145,7 +145,6 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
-
 // PATCH: cambiar el estado de un cliente
 router.patch("/:id/estado", async (req, res) => {
   try {
@@ -162,10 +161,7 @@ router.patch("/:id/estado", async (req, res) => {
     }
 
     // Verificar que el cliente exista
-    const [clientes] = await conexion.query(
-      "SELECT cli_id_cliente FROM cliente WHERE cli_id_cliente = ?",
-      [id]
-    );
+    const [clientes] = await conexion.query("SELECT cli_id_cliente FROM cliente WHERE cli_id_cliente = ?", [id]);
 
     if (clientes.length === 0) {
       return res.status(404).json({
@@ -174,10 +170,7 @@ router.patch("/:id/estado", async (req, res) => {
     }
 
     // Actualizar únicamente el estado
-    await conexion.query(
-      "UPDATE cliente SET cli_estado = ? WHERE cli_id_cliente = ?",
-      [estado, id]
-    );
+    await conexion.query("UPDATE cliente SET cli_estado = ? WHERE cli_id_cliente = ?", [estado, id]);
 
     res.json({
       mensaje: "El estado del cliente se actualizó correctamente.",

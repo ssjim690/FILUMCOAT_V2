@@ -10,10 +10,12 @@ import { tienePermisoVer } from "@/admin/auth/permissions";
 import "./AdminDashboard.css";
 
 import Clients from "@/admin/modules/Clients/Clients";
+import Users from "@/admin/modules/Users/Users";
 
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
   { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
+  { id: "usuarios", modulo: "usuarios", label: "Usuarios", icon: People },
   { id: "servicios", modulo: "servicios", label: "Servicios", icon: Tools },
   { id: "pedidos", modulo: "pedidos", label: "Pedidos", icon: Cart3 },
   { id: "productos", modulo: "productos", label: "Productos", icon: Box },
@@ -26,6 +28,7 @@ const titulos = {
   inventario: ["Inventario", "Consulta y organiza tus productos y existencias."],
   pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
   clientes: ["Clientes", "Consulta y administra los clientes registrados en FILUMCOAT."],
+  usuarios: ["Usuarios", "Consulta y administra los administradores y empleados de FILUMCOAT."],
   servicios: ["Servicios", "Consulta y organiza los servicios de Filumcoat."],
   productos: ["Productos", "Consulta y administra el catálogo de productos."],
   configuracion: ["Configuración", "Preferencias generales del panel administrativo."],
@@ -74,6 +77,8 @@ export default function AdminDashboard() {
   // exportar excel
   const [exportarExcel, setExportarExcel] = useState(null);
   const [exportarPDF, setExportarPDF] = useState(null);
+
+  const [modalNuevoUsuarioAbierto, setModalNuevoUsuarioAbierto] = useState(false);
 
   return (
     <div className="admin-dashboard">
@@ -168,41 +173,63 @@ export default function AdminDashboard() {
             </div>
 
             {seccionActiva === "clientes" ? (
-              <div className="d-flex gap-2">
-                <div className="dropdown">
-                  <button type="button" className="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i className="bi bi-download me-2"></i>
-                    Exportar
-                  </button>
+  <div className="d-flex gap-2">
+    <div className="dropdown">
+      <button
+        type="button"
+        className="btn btn-secondary dropdown-toggle"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+      >
+        <i className="bi bi-download me-2"></i>
+        Exportar
+      </button>
 
-                  <ul className="dropdown-menu dropdown-menu-end">
-                    <li>
-                      <button className="dropdown-item" onClick={() => exportarExcel?.()}>
-                        <i className="bi bi-file-earmark-excel me-2"></i>
-                        Exportar a Excel
-                      </button>
-                    </li>
+      <ul className="dropdown-menu dropdown-menu-end">
+        <li>
+          <button className="dropdown-item" onClick={() => exportarExcel?.()}>
+            <i className="bi bi-file-earmark-excel me-2"></i>
+            Exportar a Excel
+          </button>
+        </li>
 
-                    <li>
-                      <button className="dropdown-item" onClick={() => exportarPDF?.()}>
-                        <i className="bi bi-file-earmark-pdf me-2"></i>
-                        Exportar a PDF
-                      </button>
-                    </li>
-                  </ul>
-                </div>
+        <li>
+          <button className="dropdown-item" onClick={() => exportarPDF?.()}>
+            <i className="bi bi-file-earmark-pdf me-2"></i>
+            Exportar a PDF
+          </button>
+        </li>
+      </ul>
+    </div>
 
-                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoClienteAbierto(true)}>
-                  <PlusLg className="me-2" />
-                  Nuevo cliente
-                </button>
-              </div>
-            ) : (
-              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("Esta acción estará disponible próximamente.")}>
-                <PlusLg className="me-2" />
-                Nueva acción
-              </button>
-            )}
+    <button
+      type="button"
+      className="btn btn-primary admin-primary-action"
+      onClick={() => setModalNuevoClienteAbierto(true)}
+    >
+      <PlusLg className="me-2" />
+      Nuevo cliente
+    </button>
+  </div>
+) : seccionActiva === "usuarios" ? (
+  <button
+  type="button"
+  className="btn btn-primary admin-primary-action"
+  onClick={() => setModalNuevoUsuarioAbierto(true)}
+>
+  <PlusLg className="me-2" />
+  Nuevo usuario
+</button>
+) : (
+  <button
+    type="button"
+    className="btn btn-primary admin-primary-action"
+    onClick={() => mostrarAviso("Esta acción estará disponible próximamente.")}
+  >
+    <PlusLg className="me-2" />
+    Nueva acción
+  </button>
+)}
           </div>
 
           {seccionActiva === "dashboard" && (
@@ -249,6 +276,7 @@ export default function AdminDashboard() {
           )}
 
           {seccionActiva === "clientes" && (
+            
             <Clients
               modalNuevoAbierto={modalNuevoClienteAbierto}
               cerrarModalNuevo={() => setModalNuevoClienteAbierto(false)}
@@ -256,6 +284,12 @@ export default function AdminDashboard() {
               onExportarPDF={setExportarPDF}
             />
           )}
+          {seccionActiva === "usuarios" && (
+  <Users
+    modalNuevoAbierto={modalNuevoUsuarioAbierto}
+    cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)}
+  />
+)}
 
           {seccionActiva === "servicios" && (
             <section className="admin-panel admin-empty-panel">

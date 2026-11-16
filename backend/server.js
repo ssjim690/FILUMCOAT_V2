@@ -5,6 +5,9 @@ require("dotenv").config();
 const conexion = require("./database");
 const clientsRoutes = require("./routes/clients");
 
+const usersRoutes = require("./routes/users");
+
+
 const app = express();
 
 app.use(
@@ -15,6 +18,10 @@ app.use(
 
 app.use(express.json());
 app.use("/api/clients", clientsRoutes);
+
+app.use("/api/users", usersRoutes);
+
+
 
 app.get("/api/estado", (req, res) => {
   res.json({

@@ -10,6 +10,7 @@ export const MODULOS = [
   "productos",
   "inventario",
   "configuracion",
+  "usuarios",
 ];
 
 // Acciones posibles por módulo.
