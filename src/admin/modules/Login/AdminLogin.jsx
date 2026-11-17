@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ShieldLock, Lock, BarChart, Whatsapp, Eye, EyeSlash, Envelope } from "react-bootstrap-icons";
 import "./AdminLogin.css";
-import { iniciarSesion, haySesionActiva } from "@/admin/auth/session";
+import { iniciarSesion, haySesionActiva, validarSesionActual } from "@/admin/auth/session";
 
 // Ruta a la que se vuelve tras iniciar sesión: la que el usuario intentó abrir
 // (la envía AdminRouteGuard en location.state) o el dashboard por defecto.
@@ -19,10 +19,7 @@ export default function AdminLogin() {
   const location = useLocation();
   const destino = obtenerDestino(location.state);
 
-  // Se evalúa solo al montar: si ya había sesión al entrar, se redirige.
-  // (Si se evaluara en cada render, tras un login exitoso saltaría el
-  // mensaje de confirmación.)
-  const [yaAutenticado] = useState(() => haySesionActiva());
+  const [validandoSesion, setValidandoSesion] = useState(() => haySesionActiva());
   const [cargando, setCargando] = useState(false);
 
   const [correo, setCorreo] = useState("");
@@ -36,6 +33,29 @@ export default function AdminLogin() {
 
   const [mensaje, setMensaje] = useState("");
   const [tipoMensaje, setTipoMensaje] = useState("");
+
+  useEffect(() => {
+    if (!haySesionActiva()) {
+      setValidandoSesion(false);
+      return;
+    }
+
+    let activo = true;
+
+    validarSesionActual().then((resultado) => {
+      if (!activo) return;
+
+      if (resultado.estado === "validada") {
+        navigate(destino, { replace: true });
+      } else {
+        setValidandoSesion(false);
+      }
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, [destino, navigate]);
 
   async function manejarInicioSesion(event) {
     event.preventDefault();
@@ -85,8 +105,8 @@ export default function AdminLogin() {
     navigate(destino, { replace: true });
   }
 
-  if (yaAutenticado) {
-    return <Navigate to={destino} replace />;
+  if (validandoSesion) {
+    return null;
   }
 
   return (

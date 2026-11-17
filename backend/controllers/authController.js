@@ -39,6 +39,8 @@ async function me(req, res) {
     try {
         const usuario = req.user;
 
+        res.set("Cache-Control", "no-store");
+
         if (!usuario) {
             return res.status(401).json({
                 ok: false,

@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { obtenerSesion } from "@/admin/auth/session";
+import { haySesionActiva, obtenerSesion, validarSesionActual } from "@/admin/auth/session";
 import { esAdministrador } from "@/admin/auth/roles";
 import { tienePermisoVer } from "@/admin/auth/permissions";
 
@@ -15,22 +16,58 @@ import { tienePermisoVer } from "@/admin/auth/permissions";
 
 export default function AdminRouteGuard({ children, modulo, soloAdmin = false }) {
   const location = useLocation();
+  const tieneSesionGuardada = haySesionActiva();
+  const [estadoValidacion, setEstadoValidacion] = useState(tieneSesionGuardada ? "validando" : "sin-sesion");
+
+  useEffect(() => {
+    if (!tieneSesionGuardada) {
+      setEstadoValidacion("sin-sesion");
+      return;
+    }
+
+    let activo = true;
+
+    validarSesionActual().then((resultado) => {
+      if (!activo) return;
+
+      if (resultado.estado === "validada") {
+        setEstadoValidacion("validada");
+      } else if (resultado.estado === "no-autorizada" || resultado.estado === "sin-sesion") {
+        setEstadoValidacion("sin-sesion");
+      } else {
+        setEstadoValidacion("error-validacion");
+      }
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, [tieneSesionGuardada]);
+
+  if (estadoValidacion === "validando") {
+    return null;
+  }
+
+  if (estadoValidacion === "sin-sesion") {
+    return <Navigate to="/admin/login" replace state={{ from: location }} />;
+  }
+
+  if (estadoValidacion === "error-validacion") {
+    return null;
+  }
 
   const sesion = obtenerSesion();
 
-  // 1. Verificar que exista una sesión válida.
   if (!sesion) {
     return <Navigate to="/admin/login" replace state={{ from: location }} />;
   }
 
   const { rol, permisos } = sesion;
 
-  // 2. Verificar si el módulo requiere administrador.
   if (soloAdmin && !esAdministrador(rol)) {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
-  // 3. Verificar permiso de visualización.
   if (modulo && !esAdministrador(rol) && !tienePermisoVer(permisos, modulo)) {
     return <Navigate to="/admin/dashboard" replace />;
   }
