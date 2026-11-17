@@ -37,7 +37,7 @@ export default function AdminLogin() {
   const [mensaje, setMensaje] = useState("");
   const [tipoMensaje, setTipoMensaje] = useState("");
 
-  function manejarInicioSesion(event) {
+  async function manejarInicioSesion(event) {
     event.preventDefault();
 
     if (cargando) return;
@@ -72,7 +72,7 @@ export default function AdminLogin() {
     }
 
     // Autenticar contra el sistema de usuarios
-    const resultado = iniciarSesion(correo.trim(), password);
+    const resultado = await iniciarSesion(correo.trim(), password);
 
     if (!resultado.ok) {
       setMensaje(resultado.mensaje);
@@ -245,29 +245,9 @@ export default function AdminLogin() {
                 </button>
               </form>
 
-              {/* Aviso de demostración */}
               <div className="admin-login__notice d-flex gap-2 align-items-start mt-4 p-3">
                 <ShieldLock className="flex-shrink-0 mt-1" aria-hidden="true" />
-                <small>La autenticación real aún no está conectada al backend.</small>
-              </div>
-
-              {/* Credenciales para las pruebas */}
-              <div className="admin-login__demo-credentials mt-3 p-3">
-                <p className="fw-semibold mb-2">Credenciales de prueba</p>
-
-                <div className="mb-2">
-                  <p className="mb-0">
-                    <strong>Administrador:</strong>
-                  </p>
-                  <p className="mb-0">admin@filumcoat.com / Admin123!</p>
-                </div>
-
-                <div>
-                  <p className="mb-0">
-                    <strong>Empleado:</strong>
-                  </p>
-                  <p className="mb-0">empleado@filumcoat.com / Empleado123!</p>
-                </div>
+                <small>Inicio de sesión verificado por el backend de FILUMCOAT.</small>
               </div>
 
               <div className="text-center mt-3">

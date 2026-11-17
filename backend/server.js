@@ -5,8 +5,15 @@ const dotenv = require("dotenv");
 
 dotenv.config({ path: path.resolve(__dirname, ".env") });
 
+if (!process.env.JWT_SECRET || !String(process.env.JWT_SECRET).trim()) {
+  throw new Error(
+    "JWT_SECRET no está configurado. Define la variable de entorno en backend/.env antes de iniciar el servidor.",
+  );
+}
+
 const conexion = require("./database");
 const clientsRoutes = require("./routes/clients");
+const authRoutes = require("./routes/auth");
 
 const app = express();
 
@@ -23,6 +30,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use("/api/auth", authRoutes);
 app.use("/api/clients", clientsRoutes);
 
 app.get("/api/estado", (req, res) => {
