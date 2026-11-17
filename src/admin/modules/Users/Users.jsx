@@ -7,6 +7,8 @@ import "./UsersForm.css";
 
 import { obtenerUsuarios, obtenerUsuario, obtenerCatalogosUsuarios, crearUsuario, actualizarUsuario, actualizarEstadoUsuario } from "./usersService";
 
+const USUARIOS_POR_PAGINA = 10;
+
 function Users({ modalNuevoAbierto, cerrarModalNuevo }) {
   const [usuarios, setUsuarios] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -16,18 +18,15 @@ function Users({ modalNuevoAbierto, cerrarModalNuevo }) {
   const [guardando, setGuardando] = useState(false);
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  useEffect(() => {
-  console.log("Estado del formulario:", mostrarFormulario);
-}, [mostrarFormulario]);
-
-
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState(null);
 
   const [busqueda, setBusqueda] = useState("");
   const [filtroRol, setFiltroRol] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("");
 
-  // Consultar usuarios y catálogos
+  const [paginaActual, setPaginaActual] = useState(1);
+
+  // Consultar usuarios y catálogos.
   const cargarDatos = useCallback(async () => {
     try {
       setCargando(true);
@@ -49,20 +48,25 @@ function Users({ modalNuevoAbierto, cerrarModalNuevo }) {
     cargarDatos();
   }, [cargarDatos]);
 
-  // Abrir formulario para crear
+  // Volver a la primera página cuando cambien los filtros.
+  useEffect(() => {
+    setPaginaActual(1);
+  }, [busqueda, filtroRol, filtroEstado]);
+
+  // Abrir formulario para crear.
   const abrirFormulario = useCallback(() => {
-  setUsuarioSeleccionado(null);
-  setMostrarFormulario(true);
-}, []);
-useEffect(() => {
-  if (modalNuevoAbierto) {
-    abrirFormulario();
-    cerrarModalNuevo();
-  }
-}, [modalNuevoAbierto, cerrarModalNuevo, abrirFormulario]);
+    setUsuarioSeleccionado(null);
+    setMostrarFormulario(true);
+  }, []);
 
+  useEffect(() => {
+    if (modalNuevoAbierto) {
+      abrirFormulario();
+      cerrarModalNuevo();
+    }
+  }, [modalNuevoAbierto, cerrarModalNuevo, abrirFormulario]);
 
-  // Abrir formulario para editar
+  // Abrir formulario para editar.
   async function editarUsuario(usuario) {
     try {
       const respuesta = await obtenerUsuario(usuario.usu_id_usuario);
@@ -74,7 +78,7 @@ useEffect(() => {
     }
   }
 
-  // Cerrar formulario
+  // Cerrar formulario.
   function cerrarFormulario() {
     if (guardando) return;
 
@@ -82,7 +86,7 @@ useEffect(() => {
     setUsuarioSeleccionado(null);
   }
 
-  // Registrar o actualizar
+  // Registrar o actualizar.
   async function guardarUsuario(datos) {
     try {
       setGuardando(true);
@@ -99,6 +103,7 @@ useEffect(() => {
 
       setMostrarFormulario(false);
       setUsuarioSeleccionado(null);
+      setPaginaActual(1);
 
       await cargarDatos();
     } catch (error) {
@@ -108,7 +113,7 @@ useEffect(() => {
     }
   }
 
-  // Activar o deshabilitar usuario
+  // Activar o deshabilitar usuario.
   async function cambiarEstado(usuario) {
     const estaActivo = usuario.usu_estado === "Activo";
     const nuevoEstado = estaActivo ? "Inactivo" : "Activo";
@@ -136,7 +141,7 @@ useEffect(() => {
     }
   }
 
-  // Filtrar usuarios
+  // Filtrar usuarios.
   const usuariosFiltrados = useMemo(() => {
     return usuarios.filter((usuario) => {
       const termino = busqueda.toLowerCase();
@@ -151,6 +156,22 @@ useEffect(() => {
       return coincideBusqueda && coincideRol && coincideEstado;
     });
   }, [usuarios, busqueda, filtroRol, filtroEstado]);
+
+  // Calcular las páginas y los usuarios que se mostrarán.
+  const totalPaginas = Math.max(1, Math.ceil(usuariosFiltrados.length / USUARIOS_POR_PAGINA));
+
+  // Si los resultados disminuyen, evitar quedar en una página inexistente.
+  useEffect(() => {
+    if (paginaActual > totalPaginas) {
+      setPaginaActual(totalPaginas);
+    }
+  }, [paginaActual, totalPaginas]);
+
+  const usuariosPaginados = useMemo(() => {
+    const indiceInicial = (paginaActual - 1) * USUARIOS_POR_PAGINA;
+
+    return usuariosFiltrados.slice(indiceInicial, indiceInicial + USUARIOS_POR_PAGINA);
+  }, [usuariosFiltrados, paginaActual]);
 
   return (
     <div className="container-fluid px-0">
@@ -195,17 +216,21 @@ useEffect(() => {
             <span className="badge bg-secondary-subtle text-secondary-emphasis">{usuariosFiltrados.length} usuarios</span>
           </div>
 
-          <UsersTable usuarios={usuariosFiltrados} cargando={cargando} onEditar={editarUsuario} onCambiarEstado={cambiarEstado} />
+          <UsersTable
+            usuarios={usuariosPaginados}
+            cargando={cargando}
+            onEditar={editarUsuario}
+            onCambiarEstado={cambiarEstado}
+            paginaActual={paginaActual}
+            totalPaginas={totalPaginas}
+            totalUsuarios={usuariosFiltrados.length}
+            onCambiarPagina={setPaginaActual}
+          />
         </div>
       </div>
 
       {mostrarFormulario && (
-        <UsersForm usuarioInicial={usuarioSeleccionado}
-        roles={roles}
-        permisos={permisos}
-        onGuardar={guardarUsuario}
-        onCancelar={cerrarFormulario}
-        guardando={guardando} />
+        <UsersForm usuarioInicial={usuarioSeleccionado} roles={roles} permisos={permisos} onGuardar={guardarUsuario} onCancelar={cerrarFormulario} guardando={guardando} />
       )}
     </div>
   );
