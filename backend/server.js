@@ -14,6 +14,7 @@ if (!process.env.JWT_SECRET || !String(process.env.JWT_SECRET).trim()) {
 const conexion = require("./database");
 const clientsRoutes = require("./routes/clients");
 const authRoutes = require("./routes/auth");
+const servicesRoutes = require("./routes/services");
 
 const app = express();
 
@@ -31,7 +32,9 @@ app.use(
 
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/uploads", express.static("uploads"));
 app.use("/api/clients", clientsRoutes);
+app.use("/api/services", servicesRoutes);
 
 app.get("/api/estado", (req, res) => {
   res.json({

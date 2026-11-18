@@ -1,0 +1,642 @@
+/* Tipografía: la de las capturas parece Plus Jakarta Sans.
+   Si la tienes instalada o la importas en index.html, se usará; si no, cae a la del sistema. */
+.fc,
+.fc-overlay,
+#acciones-exportar {
+  --fc-bg: #e6f1f6;
+  --fc-ink: #04293a;
+  --fc-muted: #4d6e80;
+  --fc-line: #c3dbe6;
+  --fc-head: #d9e8f1;
+  --fc-row-alt: #edf5f9;
+  --fc-white: #ffffff;
+  --fc-ok: #22c55e;
+  --fc-warn: #fbbf0e;
+  --fc-red: #dc2626;
+}
+.fc {
+  font-family: "Plus Jakarta Sans", "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fc-ink);
+  background: transparent;
+  padding: 0;
+  box-sizing: border-box;
+}
+.fc *,
+.fc *::before,
+.fc *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Encabezado ---------- */
+.fc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.fc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5f7f90;
+}
+.fc-eyebrow-dark {
+  color: var(--fc-ink);
+}
+.fc-head h1 {
+  margin: 4px 0 2px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.fc-lead {
+  margin: 0;
+  font-size: 15px;
+  color: var(--fc-muted);
+}
+.fc-head-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ---------- Botones ---------- */
+.fc-btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.fc-btn:active {
+  transform: translateY(1px);
+}
+.fc-btn:focus-visible,
+.fc-icon-btn:focus-visible,
+.fc-close:focus-visible {
+  outline: 3px solid #5aa9c8;
+  outline-offset: 2px;
+}
+.fc-btn-lg {
+  height: 50px;
+  padding: 0 22px;
+}
+.fc-btn-dark {
+  background: var(--fc-ink);
+  color: #fff;
+}
+.fc-btn-dark:hover {
+  background: #07405a;
+}
+.fc-btn-cancel {
+  background: #fff;
+  color: var(--fc-ink);
+  border-color: var(--fc-line);
+  height: 64px;
+  padding: 0 24px;
+}
+.fc-btn-cancel:hover {
+  background: #f3f9fc;
+  border-color: #9fc4d6;
+}
+.fc-btn-red {
+  background: var(--fc-red);
+  color: #fff;
+}
+.fc-btn-red:hover {
+  background: #b91c1c;
+}
+
+/* ---------- Botón Exportar (igual que en Clientes) ---------- */
+.fc-btn-export {
+  height: 52px;                 /* cambia este valor para hacerlo más alto o bajo */
+  padding: 0 16px;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--fc-ink);
+  background: var(--fc-head);   /* azul grisáceo */
+  border: 2px solid #b4cfdd;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.fc-btn-export:hover {
+  background: #cfe2ed;
+  border-color: #9fc4d6;
+}
+.fc-btn-export[aria-expanded="true"] {
+  background: #cfe2ed;
+  border-color: #9fc4d6;
+}
+.fc-caret {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid currentColor;
+}
+
+/* Menú Exportar */
+.fc-menu {
+  position: relative;
+}
+.fc-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 200px;
+  background: #e9f2f7;
+  border: 1px solid var(--fc-line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(4, 41, 58, 0.14);
+  padding: 6px;
+  z-index: 50;
+}
+.fc-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--fc-ink);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fc-menu-list button:hover {
+  background: var(--fc-head);
+}
+
+/* Si el encabezado no se encuentra: botón a la derecha sobre los filtros */
+.fc-export-respaldo {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+/* ---------- Filtros ---------- */
+.fc-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr) minmax(190px, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.fc-search {
+  position: relative;
+  display: block;
+  color: var(--fc-muted);
+}
+.fc-search svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.fc-search input,
+.fc-select {
+  width: 100%;
+  height: 64px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--fc-ink);
+  background-color: var(--fc-bg);
+  border: 1px solid var(--fc-line);
+  border-radius: 8px;
+  outline: none;
+}
+.fc-search input {
+  padding: 0 16px 0 46px;
+}
+.fc-search input::placeholder {
+  color: var(--fc-muted);
+}
+.fc-select,
+.fc-modal select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 44px 0 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2304293a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+}
+.fc-search input:focus,
+.fc-select:focus {
+  border-color: #5aa9c8;
+  box-shadow: 0 0 0 3px rgba(90, 169, 200, 0.25);
+}
+
+.fc-count {
+  margin: 20px 0 14px;
+  font-size: 18px;
+}
+
+/* ---------- Tabla ---------- */
+.fc-scroll {
+  overflow-x: auto;
+  border-radius: 6px;
+}
+.fc-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 960px;
+  font-size: 17px;
+}
+.fc-table thead th {
+  background: var(--fc-head);
+  text-align: left;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 18px 16px;
+  border-bottom: 3px solid var(--fc-line);
+  white-space: nowrap;
+}
+.fc-table td {
+  padding: 18px 16px;
+  color: #35596c;
+  background: #fff;
+  border-bottom: 1px solid var(--fc-line);
+  vertical-align: middle;
+}
+.fc-table tbody tr:nth-child(even) td {
+  background: var(--fc-row-alt);
+}
+.fc-table tbody tr:hover td {
+  background: var(--fc-head);
+}
+.fc-id,
+.fc-strong {
+  color: var(--fc-ink) !important;
+  font-weight: 600;
+}
+.fc-detalle {
+  max-width: 320px;
+}
+/* Detalle: máximo 2 líneas; el resto se oculta con "..." pero el texto completo sigue en los datos */
+.fc-detalle-txt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  cursor: help;
+}
+
+.fc-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  border: 1px solid var(--fc-line);
+}
+.fc-thumb-vacia {
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  text-align: center;
+  color: var(--fc-muted);
+  background: var(--fc-row-alt);
+}
+
+.fc-tag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--fc-head);
+  color: var(--fc-ink);
+  white-space: nowrap;
+}
+
+/* Estado como en la imagen: píldora sólida */
+.fc-estado {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 2px 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.fc-estado.on {
+  background: var(--fc-ok);
+  color: #04290f;
+}
+.fc-estado.dis {
+  background: #cfdbe2;
+  color: #2b3a43;
+}
+.fc-estado.off {
+  background: var(--fc-warn);
+  color: #1b1500;
+}
+
+/* Botones de acción cuadrados con icono */
+.fc-row-actions {
+  display: flex;
+  gap: 12px;
+}
+.fc-icon-btn {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--fc-ink);
+  border: 1px solid var(--fc-line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.fc-icon-btn:hover {
+  background: #f3f9fc;
+  border-color: #9fc4d6;
+}
+.fc-icon-btn-danger {
+  background: #fdeeee;
+  color: var(--fc-red);
+  border-color: #f7d0d0;
+}
+.fc-icon-btn-danger:hover {
+  background: #fbdcdc;
+  border-color: #f0b3b3;
+}
+
+.fc-empty {
+  background: #fff;
+  border: 1px dashed var(--fc-line);
+  border-radius: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--fc-muted);
+}
+
+/* ---------- Modal (mismo estilo que "Nuevo cliente") ---------- */
+.fc-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 41, 58, 0.5);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 99999;
+  overflow-y: auto;
+}
+.fc-modal {
+  font-family: "Plus Jakarta Sans", "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fc-ink);
+  width: 100%;
+  max-width: 760px;
+  max-height: calc(100vh - 40px);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(4, 41, 58, 0.35);
+  animation: fc-pop 0.16s ease-out;
+}
+.fc-modal *,
+.fc-modal *::before,
+.fc-modal *::after {
+  box-sizing: border-box;
+}
+.fc-modal-sm {
+  max-width: 460px;
+}
+@keyframes fc-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-modal { animation: none; }
+}
+
+/* Cabecera: eyebrow + título + subtítulo + X */
+.fc-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px 18px;
+  border-bottom: 1px solid var(--fc-line);
+  flex-shrink: 0;
+}
+.fc-modal-head .fc-eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.fc-modal-head h3 {
+  margin: 10px 0 8px;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.fc-modal-head .fc-lead {
+  font-size: 15px;
+}
+.fc-close {
+  background: transparent;
+  border: 0;
+  color: #7b8f9a;
+  cursor: pointer;
+  padding: 2px;
+  margin-top: 4px;
+  border-radius: 6px;
+  line-height: 0;
+}
+.fc-close:hover {
+  color: var(--fc-ink);
+}
+
+/* Cuerpo con scroll */
+.fc-modal-body {
+  padding: 22px 24px 20px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b7d2df transparent;
+}
+.fc-modal-body::-webkit-scrollbar { width: 8px; }
+.fc-modal-body::-webkit-scrollbar-thumb {
+  background: #b7d2df;
+  border-radius: 8px;
+}
+.fc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+.fc-full {
+  grid-column: 1 / -1;
+}
+.fc-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fc-ink);
+}
+.fc-modal input,
+.fc-modal select,
+.fc-modal textarea {
+  width: 100%;
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--fc-ink);
+  background-color: #fff;
+  border: 1px solid var(--fc-line);
+  border-radius: 8px;
+  padding: 0 16px;
+  height: 54px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fc-modal textarea {
+  height: auto;
+  min-height: 140px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  resize: vertical;
+  line-height: 1.4;
+}
+.fc-modal input[type="file"] {
+  padding: 14px 12px;
+  height: auto;
+  font-size: 14px;
+}
+.fc-modal input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 6px;
+  background: var(--fc-row-alt);
+  color: var(--fc-ink);
+  cursor: pointer;
+}
+.fc-modal input::placeholder,
+.fc-modal textarea::placeholder {
+  color: #5f8294;
+}
+.fc-modal input:disabled {
+  background: var(--fc-row-alt);
+  color: var(--fc-muted);
+}
+.fc-modal input:focus,
+.fc-modal select:focus,
+.fc-modal textarea:focus {
+  border-color: #5aa9c8;
+  box-shadow: 0 0 0 3px rgba(90, 169, 200, 0.25);
+}
+.fc-preview {
+  max-height: 160px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--fc-line);
+  justify-self: start;
+}
+.fc-error {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #991b1b;
+  background: #fdeeee;
+  border: 1px solid #f7d0d0;
+  border-radius: 8px;
+}
+
+/* Pie fijo: Cancelar + Guardar */
+.fc-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--fc-line);
+  background: #fff;
+  flex-shrink: 0;
+}
+.fc-modal-foot .fc-btn {
+  height: 52px;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 0 26px;
+}
+.fc-modal-foot .fc-btn-cancel {
+  border: 2px solid var(--fc-line);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .fc-filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .fc-search input,
+  .fc-select {
+    height: 54px;
+    font-size: 16px;
+  }
+  .fc-head h1 {
+    font-size: 32px;
+  }
+  .fc-btn-export {
+    height: 48px;
+    font-size: 15px;
+    padding: 0 14px;
+  }
+  .fc-menu-list {
+    min-width: 190px;
+  }
+  .fc-menu-list button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 560px) {
+  .fc-grid {
+    grid-template-columns: 1fr;
+  }
+  .fc-head-actions {
+    width: 100%;
+  }
+  .fc-head-actions .fc-btn-dark {
+    flex: 1;
+  }
+}
+
+.fc-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

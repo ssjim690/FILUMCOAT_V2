@@ -7,6 +7,7 @@ import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, L
 import { cerrarSesion as cerrarSesionAdmin, obtenerSesion, obtenerIniciales } from "@/admin/auth/session";
 import { ROLES_LABELS } from "@/admin/auth/roles";
 import { tienePermisoVer } from "@/admin/auth/permissions";
+import Servicios from "@/admin/modules/Services/Services.jsx";
 import "./AdminDashboard.css";
 
 import Clients from "@/admin/modules/Clients/Clients";
@@ -46,6 +47,7 @@ export default function AdminDashboard() {
   const [seccionActiva, setSeccionActiva] = useState(() => seccionesPermitidas[0]?.id ?? "dashboard");
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [solicitudNuevoServicio, setSolicitudNuevoServicio] = useState(0);
 
   const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
 
@@ -198,6 +200,8 @@ export default function AdminDashboard() {
                   </ul>
                 </div>
 
+                
+
                 <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoClienteAbierto(true)}>
                   <PlusLg className="me-2" />
                   Nuevo cliente
@@ -274,18 +278,7 @@ export default function AdminDashboard() {
             />
           )}
 
-          {seccionActiva === "servicios" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-teal">
-                <BoxSeam />
-              </span>
-              <h2>Gestión de servicios</h2>
-              <p>Aquí podrás consultar y administrar los servicios que ofrece Filumcoat. La gestión de servicios se implementará en la siguiente etapa.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de servicios estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+          {seccionActiva === "servicios" && <Servicios solicitudNuevo={solicitudNuevoServicio} />}
 
           {seccionActiva === "productos" && (
             <section className="admin-panel admin-empty-panel">

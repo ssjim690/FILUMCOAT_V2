@@ -19,6 +19,7 @@ import AdminLogin from "@/admin/modules/Login/AdminLogin.jsx";
 import AdminRouteGuard from "@/admin/auth/AdminRouteGuard.jsx";
 import AdminDashboard from "@/admin/modules/Dashboard/AdminDashboard.jsx";
 
+
 function AppContent() {
   const location = useLocation();
   const esCentroAyuda = location.pathname === "/help-center";
