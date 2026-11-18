@@ -304,12 +304,7 @@ export default function AdminDashboard() {
               onExportarPDF={setExportarPDF}
             />
           )}
-          {seccionActiva === "usuarios" && (
-  <Users
-    modalNuevoAbierto={modalNuevoUsuarioAbierto}
-    cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)}
-  />
-)}
+
 
           {seccionActiva === "servicios" && <Servicios solicitudNuevo={solicitudNuevoServicio} />}
 
@@ -352,18 +347,14 @@ export default function AdminDashboard() {
             </section>
           )}
 
-          {seccionActiva === "usuarios" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-blue">
-                <People />
-              </span>
-              <h2>Usuarios</h2>
-              <p>La administración de usuarios y accesos se habilitará cuando se complete la gestión interna del panel.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La administración de usuarios estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+          
+
+                    {seccionActiva === "usuarios" && (
+  <Users
+    modalNuevoAbierto={modalNuevoUsuarioAbierto}
+    cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)}
+  />
+)}
 
           {seccionActiva === "remisiones" && (
             <section className="admin-panel admin-empty-panel">
