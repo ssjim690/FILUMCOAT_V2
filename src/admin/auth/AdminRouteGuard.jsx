@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { haySesionActiva, obtenerSesion, validarSesionActual } from "@/admin/auth/session";
-import { esAdministrador } from "@/admin/auth/roles";
 import { tienePermisoVer } from "@/admin/auth/permissions";
 
 // ─── AdminRouteGuard ────────────────────────────────────────────────
@@ -12,9 +11,8 @@ import { tienePermisoVer } from "@/admin/auth/permissions";
 // Props:
 //   modulo (string, opcional): módulo requerido para acceder.
 //     Si no se pasa, solo se valida que haya sesión.
-//   soloAdmin (boolean, opcional): si true, solo permite Administradores.
 
-export default function AdminRouteGuard({ children, modulo, soloAdmin = false }) {
+export default function AdminRouteGuard({ children, modulo }) {
   const location = useLocation();
   const tieneSesionGuardada = haySesionActiva();
   const [estadoValidacion, setEstadoValidacion] = useState(tieneSesionGuardada ? "validando" : "sin-sesion");
@@ -62,13 +60,9 @@ export default function AdminRouteGuard({ children, modulo, soloAdmin = false })
     return <Navigate to="/admin/login" replace state={{ from: location }} />;
   }
 
-  const { rol, permisos } = sesion;
+  const { permisos } = sesion;
 
-  if (soloAdmin && !esAdministrador(rol)) {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-
-  if (modulo && !esAdministrador(rol) && !tienePermisoVer(permisos, modulo)) {
+  if (modulo && !tienePermisoVer(permisos, modulo)) {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
