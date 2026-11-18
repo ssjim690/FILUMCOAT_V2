@@ -46,9 +46,3 @@ export function tienePermisoVer(permisos, modulo) {
   if (!permisos || !permisos[modulo]) return false;
   return permisos[modulo].ver === true;
 }
-
-// Verifica un permiso específico (módulo + acción).
-export function tienePermiso(permisos, modulo, accion) {
-  if (!permisos || !permisos[modulo]) return false;
-  return permisos[modulo][accion] === true;
-}

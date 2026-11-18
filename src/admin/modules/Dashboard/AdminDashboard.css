@@ -12,6 +12,7 @@
   display: flex;
   flex-direction: column;
   width: var(--admin-sidebar-width);
+  height: 100vh;
   padding: 1.45rem 1rem 1rem;
   color: var(--text-navigation);
   background: var(--bg-navigation);
@@ -21,6 +22,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex: 0 0 auto;
   padding: 0 0.55rem 1.8rem;
 }
 
@@ -64,6 +66,28 @@
 .admin-nav {
   display: grid;
   gap: 0.35rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  padding: 0 0.2rem 0.3rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(126, 144, 155, 0.75) transparent;
+}
+
+.admin-nav::-webkit-scrollbar {
+  width: 8px;
+}
+
+.admin-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-nav::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(126, 144, 155, 0.7);
+  background-clip: padding-box;
 }
 
 .admin-nav__item {
@@ -84,7 +108,7 @@
     color 0.18s ease;
 }
 
-.admin-nav__item > svg {
+.admin-nav__item>svg {
   font-size: 1.08rem;
 }
 
@@ -99,11 +123,12 @@
   box-shadow: inset 3px 0 var(--brand-accent);
 }
 
-.admin-nav__item.is-active > svg {
+.admin-nav__item.is-active>svg {
   color: var(--brand-accent);
 }
 
 .admin-sidebar__bottom {
+  flex: 0 0 auto;
   margin-top: auto;
 }
 
@@ -202,7 +227,7 @@
   font-weight: 600;
 }
 
-.admin-demo-pill > span {
+.admin-demo-pill>span {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -296,7 +321,7 @@
   background: linear-gradient(112deg, var(--brand-primary), #07546a);
 }
 
-.admin-welcome-banner > div:first-child {
+.admin-welcome-banner>div:first-child {
   position: relative;
   z-index: 1;
 }

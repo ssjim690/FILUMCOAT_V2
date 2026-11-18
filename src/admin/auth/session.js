@@ -1,125 +1,183 @@
 // ─── Gestión de sesión administrativa ────────────────────────────────
-// Usa sessionStorage para la sesión activa. La sesión se pierde al
-// cerrar la pestaña, como es esperado en un sistema de demo.
-//
-// IMPORTANTE: Esta autenticación es solo una simulación frontend.
-// No reemplaza la autenticación de un backend real.
-
-import { obtenerUsuarioPorCorreo, obtenerUsuarioPorId } from "../data/usersStore.js";
-import { esAdministrador } from "./roles.js";
-import { crearPermisosCompletos, crearPermisosVacios } from "./permissions.js";
+// La sesión real se guarda en sessionStorage tras una autenticación exitosa
+// contra el backend. el backend firma el JWT y el frontend lo envía como
+// Authorization: Bearer <token> en cada petición protegida.
 
 const SESSION_KEY = "filumcoat_admin_session";
+const TOKEN_KEY = "filumcoat_admin_token";
 
-// ─── Datos de sesión a partir de un usuario ─────────────────────────
-// El Administrador siempre tiene permisos completos, sin importar lo
-// almacenado en su registro.
-function construirSesion(usuario) {
-  return {
-    id: usuario.id,
-    nombre: usuario.nombre,
-    correo: usuario.correo,
-    rol: usuario.rol,
-    permisos: esAdministrador(usuario.rol)
-      ? crearPermisosCompletos()
-      : usuario.permisos ?? crearPermisosVacios(),
-  };
-}
+let validacionEnCurso = null;
+let tokenEnValidacion = null;
 
-// ─── Iniciar sesión ─────────────────────────────────────────────────
-// Recibe correo y password, valida contra localStorage, guarda en
-// sessionStorage los datos esenciales de la sesión.
-// Retorna { ok, mensaje, usuario? }
-// La contraseña se comprueba antes del estado de la cuenta para no revelar
-// si una cuenta existe o está desactivada a quien no conoce la contraseña.
-
-export function iniciarSesion(correo, password) {
-  const usuario = obtenerUsuarioPorCorreo(correo);
-
-  if (!usuario || usuario.password !== password) {
-    return { ok: false, mensaje: "Correo o contraseña incorrectos." };
-  }
-
-  if (!usuario.activo) {
-    return {
-      ok: false,
-      mensaje: "Esta cuenta se encuentra desactivada. Contacta al administrador.",
-    };
-  }
-
-  const sesion = construirSesion(usuario);
-
+export function guardarSesion(sesion, token) {
   try {
+    if (!sesion || typeof sesion !== "object" || !token) {
+      return false;
+    }
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(sesion));
-  } catch {
-    return {
-      ok: false,
-      mensaje: "No fue posible iniciar la sesión. Verifica la configuración del navegador.",
-    };
-  }
-
-  return { ok: true, mensaje: "¡Inicio de sesión correcto!", usuario: sesion };
-}
-
-// ─── Cerrar sesión ──────────────────────────────────────────────────
-export function cerrarSesion() {
-  try {
-    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.setItem(TOKEN_KEY, token);
+    validacionEnCurso = null;
+    tokenEnValidacion = null;
+    return true;
   } catch {
     return false;
+  }
+}
+
+export function iniciarSesion(correo, password) {
+  return fetch("http://localhost:3000/api/auth/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ correo, password }),
+  })
+    .then(async (response) => {
+      const data = await response.json().catch(() => ({ ok: false }));
+
+      if (!response.ok) {
+        throw new Error(data.mensaje || "Correo o contraseña incorrectos.");
+      }
+
+      const sesion = data.usuario;
+      const token = data.token;
+      const guardada = guardarSesion(sesion, token);
+
+      if (!guardada) {
+        throw new Error("No fue posible guardar la sesión del navegador.");
+      }
+
+      return {
+        ok: true,
+        mensaje: data.mensaje || "¡Inicio de sesión correcto!",
+        usuario: sesion,
+        token,
+      };
+    })
+    .catch((error) => ({
+      ok: false,
+      mensaje: error?.message || "Correo o contraseña incorrectos.",
+    }));
+}
+
+export function limpiarSesionAdministrativa() {
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    return false;
+  }
+
+  validacionEnCurso = null;
+  tokenEnValidacion = null;
+  return true;
+}
+
+export function cerrarSesion() {
+  const tokenActual = obtenerToken();
+  limpiarSesionAdministrativa();
+
+  try {
+    fetch("http://localhost:3000/api/auth/logout", {
+      method: "POST",
+      headers: {
+        ...(tokenActual ? { Authorization: `Bearer ${tokenActual}` } : {}),
+      },
+    });
+  } catch {
+    // Ignorar fallo de logout si el backend no está disponible.
   }
 
   return true;
 }
 
-// ─── Obtener sesión activa ──────────────────────────────────────────
-// Retorna los datos de la sesión o null si no hay sesión.
-// En cada lectura se revalida contra el store de usuarios: si la cuenta
-// fue desactivada o eliminada, la sesión se cierra; y nombre, rol y
-// permisos se refrescan con los valores vigentes (así un cambio de
-// permisos hecho por el Administrador se refleja sin volver a ingresar).
-export function obtenerSesion() {
-  let guardada;
-
+export function obtenerToken() {
   try {
+    return sessionStorage.getItem(TOKEN_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function obtenerSesion() {
+  try {
+    const token = sessionStorage.getItem(TOKEN_KEY);
     const raw = sessionStorage.getItem(SESSION_KEY);
 
-    if (!raw) return null;
+    if (!token || !raw) {
+      limpiarSesionAdministrativa();
+      return null;
+    }
 
-    guardada = JSON.parse(raw);
+    const sesion = JSON.parse(raw);
+    if (!sesion || typeof sesion !== "object") {
+      limpiarSesionAdministrativa();
+      return null;
+    }
+
+    return sesion;
   } catch {
-    cerrarSesion();
+    limpiarSesionAdministrativa();
     return null;
   }
-
-  const idValido =
-    guardada &&
-    typeof guardada === "object" &&
-    !Array.isArray(guardada) &&
-    typeof guardada.id === "string" &&
-    guardada.id.trim() !== "";
-
-  if (!idValido) {
-    cerrarSesion();
-    return null;
-  }
-
-  const usuario = obtenerUsuarioPorId(guardada.id);
-
-  if (!usuario || usuario.activo !== true) {
-    cerrarSesion();
-    return null;
-  }
-
-  return construirSesion(usuario);
 }
 
-// ─── Hay sesión válida ──────────────────────────────────────────────
+export function validarSesionActual() {
+  const token = obtenerToken();
+
+  if (!token) {
+    limpiarSesionAdministrativa();
+    return Promise.resolve({ estado: "sin-sesion" });
+  }
+
+  if (validacionEnCurso && tokenEnValidacion === token) {
+    return validacionEnCurso;
+  }
+
+  const validacion = (async () => {
+    try {
+      const response = await fetch("http://localhost:3000/api/auth/me", {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.status === 401) {
+        limpiarSesionAdministrativa();
+        return { estado: "no-autorizada" };
+      }
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data?.usuario) {
+        return { estado: "error", mensaje: data?.mensaje || "No fue posible validar la sesión." };
+      }
+
+      guardarSesion(data.usuario, token);
+      return { estado: "validada", usuario: data.usuario };
+    } catch {
+      return { estado: "error", mensaje: "El servidor no está disponible." };
+    }
+  })();
+
+  validacionEnCurso = validacion;
+  tokenEnValidacion = token;
+
+  validacion.finally(() => {
+    if (validacionEnCurso === validacion) {
+      validacionEnCurso = null;
+      tokenEnValidacion = null;
+    }
+  });
+
+  return validacion;
+}
+
 export function haySesionActiva() {
-  return obtenerSesion() !== null;
+  return obtenerSesion() !== null && obtenerToken() !== null;
 }
-
-// ─── Helpers de la sesión activa ────────────────────────────────────
 
 export function obtenerRolSesion() {
   const sesion = obtenerSesion();

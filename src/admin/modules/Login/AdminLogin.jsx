@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ShieldLock, Lock, BarChart, Whatsapp, Eye, EyeSlash, Envelope } from "react-bootstrap-icons";
 import "./AdminLogin.css";
-import { iniciarSesion, haySesionActiva } from "@/admin/auth/session";
+import { iniciarSesion, haySesionActiva, validarSesionActual } from "@/admin/auth/session";
 
 // Ruta a la que se vuelve tras iniciar sesión: la que el usuario intentó abrir
 // (la envía AdminRouteGuard en location.state) o el dashboard por defecto.
@@ -19,10 +19,7 @@ export default function AdminLogin() {
   const location = useLocation();
   const destino = obtenerDestino(location.state);
 
-  // Se evalúa solo al montar: si ya había sesión al entrar, se redirige.
-  // (Si se evaluara en cada render, tras un login exitoso saltaría el
-  // mensaje de confirmación.)
-  const [yaAutenticado] = useState(() => haySesionActiva());
+  const [validandoSesion, setValidandoSesion] = useState(() => haySesionActiva());
   const [cargando, setCargando] = useState(false);
 
   const [correo, setCorreo] = useState("");
@@ -37,7 +34,30 @@ export default function AdminLogin() {
   const [mensaje, setMensaje] = useState("");
   const [tipoMensaje, setTipoMensaje] = useState("");
 
-  function manejarInicioSesion(event) {
+  useEffect(() => {
+    if (!haySesionActiva()) {
+      setValidandoSesion(false);
+      return;
+    }
+
+    let activo = true;
+
+    validarSesionActual().then((resultado) => {
+      if (!activo) return;
+
+      if (resultado.estado === "validada") {
+        navigate(destino, { replace: true });
+      } else {
+        setValidandoSesion(false);
+      }
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, [destino, navigate]);
+
+  async function manejarInicioSesion(event) {
     event.preventDefault();
 
     if (cargando) return;
@@ -72,7 +92,7 @@ export default function AdminLogin() {
     }
 
     // Autenticar contra el sistema de usuarios
-    const resultado = iniciarSesion(correo.trim(), password);
+    const resultado = await iniciarSesion(correo.trim(), password);
 
     if (!resultado.ok) {
       setMensaje(resultado.mensaje);
@@ -85,8 +105,8 @@ export default function AdminLogin() {
     navigate(destino, { replace: true });
   }
 
-  if (yaAutenticado) {
-    return <Navigate to={destino} replace />;
+  if (validandoSesion) {
+    return null;
   }
 
   return (
@@ -245,29 +265,9 @@ export default function AdminLogin() {
                 </button>
               </form>
 
-              {/* Aviso de demostración */}
               <div className="admin-login__notice d-flex gap-2 align-items-start mt-4 p-3">
                 <ShieldLock className="flex-shrink-0 mt-1" aria-hidden="true" />
-                <small>La autenticación real aún no está conectada al backend.</small>
-              </div>
-
-              {/* Credenciales para las pruebas */}
-              <div className="admin-login__demo-credentials mt-3 p-3">
-                <p className="fw-semibold mb-2">Credenciales de prueba</p>
-
-                <div className="mb-2">
-                  <p className="mb-0">
-                    <strong>Administrador:</strong>
-                  </p>
-                  <p className="mb-0">admin@filumcoat.com / Admin123!</p>
-                </div>
-
-                <div>
-                  <p className="mb-0">
-                    <strong>Empleado:</strong>
-                  </p>
-                  <p className="mb-0">empleado@filumcoat.com / Empleado123!</p>
-                </div>
+                <small>Inicio de sesión verificado por el backend de FILUMCOAT.</small>
               </div>
 
               <div className="text-center mt-3">

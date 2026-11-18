@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { obtenerClientes, crearCliente, actualizarCliente, actualizarEstadoCliente } from "./clientsService";
 import ClientsTable from "./ClientsTable";
 import ClientsForm from "./ClientsForm";
@@ -7,7 +7,6 @@ import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import * as XLSX from "xlsx";
 import { downloadClientsPdf } from "@/utils/ClientsPdf";
-
 
 function mostrarToast(mensaje) {
   Swal.fire({
@@ -20,7 +19,6 @@ function mostrarToast(mensaje) {
     timerProgressBar: true,
   });
 }
-
 
 export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExportarExcel, onExportarPDF }) {
   const [clientes, setClientes] = useState([]);
@@ -84,49 +82,41 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
   }
 
   async function cambiarEstadoCliente(cliente) {
-  const estaDeshabilitado = cliente.cli_estado === "Deshabilitado";
+    const estaDeshabilitado = cliente.cli_estado === "Deshabilitado";
 
-  const nuevoEstado = estaDeshabilitado ? "Activo" : "Deshabilitado";
+    const nuevoEstado = estaDeshabilitado ? "Activo" : "Deshabilitado";
 
-  const accion = estaDeshabilitado ? "habilitar" : "deshabilitar";
+    const accion = estaDeshabilitado ? "habilitar" : "deshabilitar";
 
-  const resultado = await Swal.fire({
-    title: `¿${estaDeshabilitado ? "Habilitar" : "Deshabilitar"} cliente?`,
-    text: `¿Estás segura de que deseas ${accion} a ${cliente.cli_nombre}?`,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: `Sí, ${accion}`,
-    cancelButtonText: "Cancelar",
-    reverseButtons: true,
-    buttonsStyling: false,
-    customClass: {
-      confirmButton: `btn ${estaDeshabilitado ? "btn-success" : "btn-danger"} px-3`,
-      cancelButton: "btn btn-secondary px-3 me-2",
-    },
-  });
+    const resultado = await Swal.fire({
+      title: `¿${estaDeshabilitado ? "Habilitar" : "Deshabilitar"} cliente?`,
+      text: `¿Estás segura de que deseas ${accion} a ${cliente.cli_nombre}?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Sí, ${accion}`,
+      cancelButtonText: "Cancelar",
+      reverseButtons: true,
+      buttonsStyling: false,
+      customClass: {
+        confirmButton: `btn ${estaDeshabilitado ? "btn-success" : "btn-danger"} px-3`,
+        cancelButton: "btn btn-secondary px-3 me-2",
+      },
+    });
 
-  if (!resultado.isConfirmed) return;
+    if (!resultado.isConfirmed) return;
 
-  try {
-    setError("");
+    try {
+      setError("");
 
-    await actualizarEstadoCliente(
-      cliente.cli_id_cliente,
-      nuevoEstado
-    );
+      await actualizarEstadoCliente(cliente.cli_id_cliente, nuevoEstado);
 
-    await cargarClientes();
+      await cargarClientes();
 
-    mostrarToast(
-  estaDeshabilitado
-    ? "El cliente se habilitó correctamente."
-    : "El cliente se deshabilitó correctamente."
-);
-
-  } catch (error) {
-    setError(error.message);
+      mostrarToast(estaDeshabilitado ? "El cliente se habilitó correctamente." : "El cliente se deshabilitó correctamente.");
+    } catch (error) {
+      setError(error.message);
+    }
   }
-}
 
   function cerrarFormulario() {
     if (clienteEditar) {
@@ -137,21 +127,23 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
   }
 
   // Esta función revisa cada cliente y comprueba si cumple los tres criterios (estado: activo; tipo: empresa; busqueda: ferreteria)
-  const clientesFiltrados = clientes.filter((cliente) => {
-    const texto = busqueda.toLowerCase();
+  const clientesFiltrados = useMemo(() => {
+    return clientes.filter((cliente) => {
+      const texto = busqueda.toLowerCase();
 
-    const coincideBusqueda =
-      cliente.cli_nombre.toLowerCase().includes(texto) ||
-      cliente.cli_numero_documento.includes(texto) ||
-      cliente.cli_telefono.includes(texto) ||
-      cliente.cli_correo.toLowerCase().includes(texto);
+      const coincideBusqueda =
+        cliente.cli_nombre.toLowerCase().includes(texto) ||
+        cliente.cli_numero_documento.includes(texto) ||
+        cliente.cli_telefono.includes(texto) ||
+        cliente.cli_correo.toLowerCase().includes(texto);
 
-    const coincideEstado = filtroEstado === "Todos" || cliente.cli_estado === filtroEstado;
+      const coincideEstado = filtroEstado === "Todos" || cliente.cli_estado === filtroEstado;
 
-    const coincideTipo = filtroTipo === "Todos" || cliente.cli_tipo === filtroTipo;
+      const coincideTipo = filtroTipo === "Todos" || cliente.cli_tipo === filtroTipo;
 
-    return coincideBusqueda && coincideEstado && coincideTipo;
-  });
+      return coincideBusqueda && coincideEstado && coincideTipo;
+    });
+  }, [clientes, busqueda, filtroEstado, filtroTipo]);
 
   //   divide los resultados en grupos de 10 - paginancion
   const totalPaginas = Math.ceil(clientesFiltrados.length / clientesPorPagina);
@@ -191,24 +183,23 @@ export default function Clients({ modalNuevoAbierto, cerrarModalNuevo, onExporta
     onExportarExcel?.(() => exportarExcel);
   }, [onExportarExcel, clientesFiltrados]);
   useEffect(() => {
-  onExportarPDF?.(() => exportarPDF);
-}, [onExportarPDF, clientesFiltrados]);
+    onExportarPDF?.(() => exportarPDF);
+  }, [onExportarPDF, clientesFiltrados]);
 
   // Exportacion a pdf
   const exportarPDF = async () => {
-  try {
-    await downloadClientsPdf({
-      clientes: clientesFiltrados,
-    });
-  } catch (error) {
-    console.error("Error al exportar clientes a PDF:", error);
-    setError("No fue posible generar el archivo PDF.");
-  }
-};
+    try {
+      await downloadClientsPdf({
+        clientes: clientesFiltrados,
+      });
+    } catch (error) {
+      console.error("Error al exportar clientes a PDF:", error);
+      setError("No fue posible generar el archivo PDF.");
+    }
+  };
 
   return (
     <section className="clients">
-      
       {error && (
         <div className="alert alert-danger" role="alert">
           {error}

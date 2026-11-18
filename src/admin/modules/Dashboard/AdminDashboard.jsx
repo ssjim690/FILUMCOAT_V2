@@ -7,6 +7,7 @@ import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, L
 import { cerrarSesion as cerrarSesionAdmin, obtenerSesion, obtenerIniciales } from "@/admin/auth/session";
 import { ROLES_LABELS } from "@/admin/auth/roles";
 import { tienePermisoVer } from "@/admin/auth/permissions";
+import Servicios from "@/admin/modules/Services/Services.jsx";
 import "./AdminDashboard.css";
 
 import Clients from "@/admin/modules/Clients/Clients";
@@ -15,23 +16,27 @@ import Users from "@/admin/modules/Users/Users";
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
   { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
-  { id: "usuarios", modulo: "usuarios", label: "Usuarios", icon: People },
-  { id: "servicios", modulo: "servicios", label: "Servicios", icon: Tools },
+  { id: "solicitudes", modulo: "solicitudes", label: "Solicitudes", icon: Search },
   { id: "pedidos", modulo: "pedidos", label: "Pedidos", icon: Cart3 },
   { id: "productos", modulo: "productos", label: "Productos", icon: Box },
   { id: "inventario", modulo: "inventario", label: "Inventario", icon: BoxSeam },
-  { id: "configuracion", modulo: "configuracion", label: "Configuración", icon: Gear },
+  { id: "servicios", modulo: "servicios", label: "Servicios", icon: Tools },
+  { id: "ordenes", modulo: "ordenes", label: "Órdenes de servicio", icon: Calendar3 },
+  { id: "usuarios", modulo: "usuarios", label: "Usuarios", icon: People },
+  { id: "remisiones", modulo: "remisiones", label: "Remisiones", icon: ArrowUpRight },
 ];
 
 const titulos = {
   dashboard: ["Resumen general", "Esto es lo que está pasando hoy en Filumcoat."],
-  inventario: ["Inventario", "Consulta y organiza tus productos y existencias."],
-  pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
   clientes: ["Clientes", "Consulta y administra los clientes registrados en FILUMCOAT."],
-  usuarios: ["Usuarios", "Consulta y administra los administradores y empleados de FILUMCOAT."],
-  servicios: ["Servicios", "Consulta y organiza los servicios de Filumcoat."],
+  solicitudes: ["Solicitudes", "Revisa las solicitudes activas y pendientes del negocio."],
+  pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
   productos: ["Productos", "Consulta y administra el catálogo de productos."],
-  configuracion: ["Configuración", "Preferencias generales del panel administrativo."],
+  inventario: ["Inventario", "Consulta y organiza tus productos y existencias."],
+  servicios: ["Servicios", "Consulta y organiza los servicios de Filumcoat."],
+  ordenes: ["Órdenes de servicio", "Controla las órdenes de servicio y su avance operativo."],
+  usuarios: ["Usuarios", "Administra los usuarios del panel y su acceso al sistema."],
+  remisiones: ["Remisiones", "Gestiona las remisiones y sus movimientos asociados."],
 };
 
 export default function AdminDashboard() {
@@ -43,6 +48,7 @@ export default function AdminDashboard() {
   const [seccionActiva, setSeccionActiva] = useState(() => seccionesPermitidas[0]?.id ?? "dashboard");
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [solicitudNuevoServicio, setSolicitudNuevoServicio] = useState(0);
 
   const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
 
@@ -230,6 +236,9 @@ export default function AdminDashboard() {
     Nueva acción
   </button>
 )}
+                
+
+               
           </div>
 
           {seccionActiva === "dashboard" && (
@@ -248,7 +257,18 @@ export default function AdminDashboard() {
             </>
           )}
 
-          {seccionActiva === "pedidos" && <section className="admin-panel admin-full-panel"></section>}
+          {seccionActiva === "pedidos" && (
+            <section className="admin-panel admin-empty-panel">
+              <span className="admin-placeholder-card__icon is-blue">
+                <Cart3 />
+              </span>
+              <h2>Gestión de pedidos</h2>
+              <p>Aquí podrás consultar y administrar los pedidos que ofrece Filumcoat. La gestión de pedidos se implementará en la siguiente etapa.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de pedidos estará disponible próximamente.")}>
+                Ver estado de integración
+              </button>
+            </section>
+          )}
 
           {seccionActiva === "inventario" && (
             <section className="admin-placeholder-grid">
@@ -291,18 +311,7 @@ export default function AdminDashboard() {
   />
 )}
 
-          {seccionActiva === "servicios" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-teal">
-                <BoxSeam />
-              </span>
-              <h2>Gestión de servicios</h2>
-              <p>Aquí podrás consultar y administrar los servicios que ofrece Filumcoat. La gestión de servicios se implementará en la siguiente etapa.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de servicios estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+          {seccionActiva === "servicios" && <Servicios solicitudNuevo={solicitudNuevoServicio} />}
 
           {seccionActiva === "productos" && (
             <section className="admin-panel admin-empty-panel">
@@ -317,15 +326,54 @@ export default function AdminDashboard() {
             </section>
           )}
 
-          {seccionActiva === "configuracion" && (
+          {seccionActiva === "solicitudes" && (
+            <section className="admin-panel admin-empty-panel">
+              <span className="admin-placeholder-card__icon is-teal">
+                <Search />
+              </span>
+              <h2>Solicitudes</h2>
+              <p>Las solicitudes del negocio se revisarán en esta sección cuando se conecte la lógica de seguimiento y asignación.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de solicitudes estará disponible próximamente.")}>
+                Ver estado de integración
+              </button>
+            </section>
+          )}
+
+          {seccionActiva === "ordenes" && (
+            <section className="admin-panel admin-empty-panel">
+              <span className="admin-placeholder-card__icon is-amber">
+                <Calendar3 />
+              </span>
+              <h2>Órdenes de servicio</h2>
+              <p>Aquí podrás revisar y controlar las órdenes de servicio en curso y su seguimiento operativo.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de órdenes de servicio estará disponible próximamente.")}>
+                Ver estado de integración
+              </button>
+            </section>
+          )}
+
+          {seccionActiva === "usuarios" && (
             <section className="admin-panel admin-empty-panel">
               <span className="admin-placeholder-card__icon is-blue">
-                <Gear />
+                <People />
               </span>
-              <h2>Configuración del panel</h2>
-              <p>Las preferencias de la cuenta y los permisos administrativos se implementarán junto con la autenticación del servidor.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La configuración persistente estará disponible después de integrar el backend.")}>
-                Ver estado
+              <h2>Usuarios</h2>
+              <p>La administración de usuarios y accesos se habilitará cuando se complete la gestión interna del panel.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La administración de usuarios estará disponible próximamente.")}>
+                Ver estado de integración
+              </button>
+            </section>
+          )}
+
+          {seccionActiva === "remisiones" && (
+            <section className="admin-panel admin-empty-panel">
+              <span className="admin-placeholder-card__icon is-teal">
+                <ArrowUpRight />
+              </span>
+              <h2>Remisiones</h2>
+              <p>Esta sección centraliza la gestión y seguimiento de remisiones, pendientes de implementación en el panel.</p>
+              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de remisiones estará disponible próximamente.")}>
+                Ver estado de integración
               </button>
             </section>
           )}
