@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const bcrypt = require("bcrypt");
+const argon2 = require("argon2");
 const conexion = require("../database");
 
 const estadosUsuario = ["Activo", "Inactivo", "Deshabilitado"];
@@ -9,6 +9,18 @@ const estadosUsuario = ["Activo", "Inactivo", "Deshabilitado"];
 // Validar que los IDs recibidos sean números válidos.
 function validarIds(ids) {
   return Array.isArray(ids) && ids.every((id) => Number.isInteger(Number(id)) && Number(id) > 0);
+}
+// Validar la seguridad de la contraseña.
+function validarPassword(password) {
+  if (typeof password !== "string") return false;
+
+  return (
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9\s]/.test(password)
+  );
 }
 
 // GET: consultar los roles y permisos disponibles.
@@ -128,10 +140,22 @@ router.post("/", async (req, res) => {
         mensaje: "El rol seleccionado no es válido.",
       });
     }
-
-    if (usu_usuario.trim().length > 50 || usu_nombre.trim().length > 100 || usu_correo.trim().length > 100 || usu_password.length < 8 || !validarIds(permisosExtra)) {
+    // Validar la seguridad de la contraseña.
+    if (!validarPassword(usu_password)) {
       return res.status(400).json({
-        mensaje: "Verifica los datos ingresados. La contraseña debe tener mínimo 8 caracteres.",
+        mensaje: "La contraseña debe tener mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.",
+      });
+    }
+
+    // Validar la longitud de los demás campos.
+    if (
+      usu_usuario.trim().length > 50 ||
+      usu_nombre.trim().length > 100 ||
+      usu_correo.trim().length > 100 ||
+      !validarIds(permisosExtra)
+    ) {
+      return res.status(400).json({
+        mensaje: "Verifica los datos ingresados.",
       });
     }
 
@@ -180,7 +204,7 @@ router.post("/", async (req, res) => {
     const extrasParaGuardar = idsExtra.filter((id) => !idsHeredados.has(id));
 
     // Encriptar mediante hash la contraseña.
-    const passwordHash = await bcrypt.hash(usu_password, 10);
+    const passwordHash = await argon2.hash(usu_password);
 
     const [resultado] = await connection.execute(
       `INSERT INTO usuario
@@ -241,17 +265,24 @@ router.put("/:id", async (req, res) => {
     }
 
     if (
-      !Number.isInteger(Number(usu_id_rol)) ||
-      Number(usu_id_rol) <= 0 ||
-      usu_usuario.trim().length > 50 ||
-      usu_nombre.trim().length > 100 ||
-      usu_correo.trim().length > 100 ||
-      (usu_password && usu_password.length < 8)
-    ) {
+  !Number.isInteger(Number(usu_id_rol)) ||
+  Number(usu_id_rol) <= 0 ||
+  usu_usuario.trim().length > 50 ||
+  usu_nombre.trim().length > 100 ||
+  usu_correo.trim().length > 100
+) {
       return res.status(400).json({
         mensaje: "Verifica los datos ingresados.",
       });
     }
+
+    
+if (usu_password && !validarPassword(usu_password)) {
+  return res.status(400).json({
+    mensaje:
+      "La contraseña debe tener mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.",
+  });
+}
 
     connection = await conexion.getConnection();
     await connection.beginTransaction();
@@ -307,7 +338,7 @@ router.put("/:id", async (req, res) => {
     let valores;
 
     if (usu_password) {
-      const passwordHash = await bcrypt.hash(usu_password, 10);
+      const passwordHash = await argon2.hash(usu_password);
 
       consulta = `UPDATE usuario SET
         usu_id_rol = ?,

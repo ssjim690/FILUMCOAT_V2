@@ -186,6 +186,16 @@ function manejarCambio(e) {
                       autoComplete="new-password"
                     />
                   </div>
+                  <div className="form-text">
+  La contraseña debe contener:
+  <ul className="mb-0">
+    <li>Mínimo 8 caracteres.</li>
+    <li>Una letra mayúscula.</li>
+    <li>Una letra minúscula.</li>
+    <li>Un número.</li>
+    <li>Un carácter especial.</li>
+  </ul>
+</div>
                 </div>
 
                 <hr className="my-4" />
