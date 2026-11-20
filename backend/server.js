@@ -15,6 +15,7 @@ const conexion = require("./database");
 const clientsRoutes = require("./routes/clients");
 const authRoutes = require("./routes/auth");
 const servicesRoutes = require("./routes/services");
+const accessesRoutes = require("./routes/accesses");
 
 const usersRoutes = require("./routes/users");
 
@@ -40,7 +41,7 @@ app.use("/api/clients", clientsRoutes);
 app.use("/api/services", servicesRoutes);
 
 app.use("/api/users", usersRoutes);
-
+app.use("/api/accesses", accessesRoutes);
 
 
 app.get("/api/estado", (req, res) => {
