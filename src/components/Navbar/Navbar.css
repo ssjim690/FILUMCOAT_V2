@@ -157,3 +157,10 @@
     border: 2px solid var(--bg-navigation);
     border-radius: 999px;
 }
+
+.navbar-client__name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -76,11 +76,12 @@ export default function AccessesTable({ accesos, onRegenerar, onVerHistorial }) 
                   </button>
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline-primary"
+                    className="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center"
                     onClick={() => onRegenerar(acceso)}
-                  >
-                    <ArrowRepeat className="me-1" />
-                    Regenerar acceso
+                    title="Regenerar código"
+                    aria-label={`Regenerar código de ${acceso.cli_nombre}`}
+                    >
+                      <ArrowRepeat />
                   </button>
                 </div>
               </td>

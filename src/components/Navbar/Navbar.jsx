@@ -7,7 +7,7 @@ import "./Navbar.css";
 
 function Navbar() {
   const { itemCount, openCart } = useCart();
-  const { isClient, clientCode, logout, openAccess } = useClient();
+  const { isClient, client, logout, openAccess } = useClient();
 
   return (
     <nav className="navbar navbar-expand-lg navbar-main py-3">
@@ -78,37 +78,41 @@ function Navbar() {
               {itemCount > 0 && <span className="cart-badge">{itemCount}</span>}
             </button>
 
-            {isClient ? (
-              <div className="d-flex align-items-center gap-2">
-                <span
-                  className="navbar-action navbar-main-login navbar-client-code"
-                  title={`Código de cliente: ${clientCode}`}
-                >
-                  <PersonFill />
-                  <span>{clientCode}</span>
-                </span>
-                <button
-                  type="button"
-                  className="navbar-action navbar-client-logout"
-                  onClick={logout}
-                  aria-label="Cerrar sesión de cliente"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
-                  </svg>
-                  
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="navbar-action navbar-main-login"
-                onClick={openAccess}
-              >
-                <PersonFill />
-                <span>Ingresar</span>
-              </button>
-            )}
+{isClient ? (
+  <div className="d-flex align-items-center gap-2">
+    <span
+      className="navbar-action navbar-main-login navbar-client-code"
+      title={client.nombre}
+    >
+      <PersonFill />
+      <span className="navbar-client__name">
+        {client.tipo?.toLowerCase().includes("empresa")
+          ? client.nombre
+          : client.nombre.split(" ")[0]}
+      </span>
+    </span>
+    <button
+      type="button"
+      className="navbar-action navbar-client-logout"
+      onClick={logout}
+      aria-label="Cerrar sesión de cliente"
+      title="Cerrar sesión"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+      </svg>
+    </button>
+  </div>
+) : (
+  <button
+    type="button"
+    className="navbar-action navbar-main-login"
+    onClick={openAccess}
+  >
+    <PersonFill />
+    <span>Ingresar</span>
+  </button>
+)}
           </div>
         </div>
       </div>
