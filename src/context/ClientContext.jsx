@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useState } from 'react'
 
-const STORAGE_KEY = 'filumcoat_client_code'
+const STORAGE_KEY = 'filumcoat_client'
 const ClientContext = createContext(null)
 
 export function ClientProvider({ children }) {
-  const [clientCode, setClientCode] = useState(() => {
+  // Ahora guardamos el objeto cliente que responde el backend: { id, nombre, correo, tipo }
+  const [client, setClient] = useState(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY)
+      const guardado = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+      return guardado && typeof guardado === 'object' ? guardado : null
     } catch {
       return null
     }
@@ -17,18 +19,14 @@ export function ClientProvider({ children }) {
   const openAccess = useCallback(() => setIsAccessOpen(true), [])
   const closeAccess = useCallback(() => setIsAccessOpen(false), [])
 
-  // Lo llama el modal (ClientAccessModal) después de validar el código.
-  // NOTA: la validación contra los códigos del dueño vive en @/data/clientCodes.
-  // Cuando exista el backend, la validación deberá hacerse ahí (POST /api/access)
-  // y este método solo guardaría el código/token que responda el servidor.
-  const login = useCallback((code) => {
-    const clean = code.trim().toUpperCase()
+  // Lo llama ClientAccessModal después de que el backend valida el código.
+  const login = useCallback((cliente) => {
+    if (!cliente || typeof cliente !== 'object') return
     try {
-      localStorage.setItem(STORAGE_KEY, clean)
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cliente))
     } catch {
-      /* ignorar */
     }
-    setClientCode(clean)
+    setClient(cliente)
   }, [])
 
   const logout = useCallback(() => {
@@ -37,14 +35,15 @@ export function ClientProvider({ children }) {
     } catch {
       /* ignorar */
     }
-    setClientCode(null)
+    setClient(null)
   }, [])
 
   return (
     <ClientContext.Provider
       value={{
-        clientCode,
-        isClient: Boolean(clientCode),
+        client,
+        clientCode: client ? String(client.id) : null,
+        isClient: Boolean(client),
         login,
         logout,
         isAccessOpen,

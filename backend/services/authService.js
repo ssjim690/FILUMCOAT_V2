@@ -19,6 +19,7 @@ const MODULOS = [
     "ordenes",
     "usuarios",
     "remisiones",
+    "accesos",
 ];
 
 const MAPEO_PERMISOS = {

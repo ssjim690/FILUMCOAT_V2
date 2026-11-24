@@ -2,8 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShieldLock, X } from 'react-bootstrap-icons'
 import { useClient } from '@/context/ClientContext'
-import { isValidClientCode } from '@/data/clientCodes'
 import './ClientAccessModal.css'
+
+
+async function validarCodigoEnServidor(codigo) {
+  const respuesta = await fetch("http://localhost:3000/api/accesses/validar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ codigo }),
+  });
+  const datos = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) throw new Error(datos.mensaje || "Código no válido.");
+  return datos.cliente;
+}
 
 export default function ClientAccessModal() {
   const { isAccessOpen, closeAccess, login } = useClient()
@@ -29,23 +40,24 @@ export default function ClientAccessModal() {
     }
   }, [isAccessOpen, closeAccess])
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    setTouched(true)
-    const clean = code.trim().toUpperCase()
+  const handleSubmit = async (e) => {
+  e.preventDefault()
+  setTouched(true)
+  const clean = code.trim().toUpperCase()
 
-    if (!/^[A-Z0-9]{4,6}$/.test(clean)) {
-      setError('El código debe tener entre 4 y 6 caracteres (solo letras y números).')
-      return
-    }
-    if (!isValidClientCode(clean)) {
-      setError('Código no válido. Verifica con la empresa tu código de cliente.')
-      return
-    }
-
-    login(clean)
-    closeAccess() // quedas en la misma pantalla; si estás en el checkout, el botón se habilita solo
+  if (!/^[A-Z0-9]{4,6}$/.test(clean)) {
+    setError('El código debe tener entre 4 y 6 caracteres (solo letras y números).')
+    return
   }
+
+  try {
+    const cliente = await validarCodigoEnServidor(clean)
+    login(cliente)    
+    closeAccess()
+  } catch (e) {
+    setError(e.message)
+  }
+}
 
   return (
     <div className={`access-modal ${isAccessOpen ? 'is-open' : ''}`} inert={!isAccessOpen}>

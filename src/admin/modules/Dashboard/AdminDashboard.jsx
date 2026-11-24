@@ -13,6 +13,9 @@ import "./AdminDashboard.css";
 import Clients from "@/admin/modules/Clients/Clients";
 import Users from "@/admin/modules/Users/Users";
 
+import { Key } from "react-bootstrap-icons";
+import Accesses from "@/admin/modules/Accesses/Accesses";
+
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
   { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
@@ -24,6 +27,7 @@ const secciones = [
   { id: "ordenes", modulo: "ordenes", label: "Órdenes de servicio", icon: Calendar3 },
   { id: "usuarios", modulo: "usuarios", label: "Usuarios", icon: People },
   { id: "remisiones", modulo: "remisiones", label: "Remisiones", icon: ArrowUpRight },
+  { id: "accesos", modulo: "accesos", label: "Accesos", icon: Key },
 ];
 
 const titulos = {
@@ -37,6 +41,7 @@ const titulos = {
   ordenes: ["Órdenes de servicio", "Controla las órdenes de servicio y su avance operativo."],
   usuarios: ["Usuarios", "Administra los usuarios del panel y su acceso al sistema."],
   remisiones: ["Remisiones", "Gestiona las remisiones y sus movimientos asociados."],
+  accesos: ["Accesos al catálogo", "Códigos de acceso al catálogo web de cada cliente."],
 };
 
 export default function AdminDashboard() {
@@ -51,6 +56,8 @@ export default function AdminDashboard() {
   const [solicitudNuevoServicio, setSolicitudNuevoServicio] = useState(0);
 
   const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
+
+  const [modalGenerarAccesoAbierto, setModalGenerarAccesoAbierto] = useState(false);
 
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
@@ -226,6 +233,15 @@ export default function AdminDashboard() {
   <PlusLg className="me-2" />
   Nuevo usuario
 </button>
+) : seccionActiva === "accesos" ? (
+  <button
+    type="button"
+    className="btn btn-primary admin-primary-action"
+    onClick={() => setModalGenerarAccesoAbierto(true)}
+  >
+    <PlusLg className="me-2" />
+    Generar acceso
+  </button>
 ) : (
   <button
     type="button"
@@ -235,10 +251,7 @@ export default function AdminDashboard() {
     <PlusLg className="me-2" />
     Nueva acción
   </button>
-)}
-                
-
-               
+)}          
           </div>
 
           {seccionActiva === "dashboard" && (
@@ -347,6 +360,7 @@ export default function AdminDashboard() {
             </section>
           )}
 
+
           
 
                     {seccionActiva === "usuarios" && (
@@ -368,6 +382,13 @@ export default function AdminDashboard() {
               </button>
             </section>
           )}
+
+{seccionActiva === "accesos" && (
+  <Accesses
+    modalGenerarAbierto={modalGenerarAccesoAbierto}
+    cerrarModalGenerar={() => setModalGenerarAccesoAbierto(false)}
+  />
+)}
 
           <footer className="admin-footer">
             <span>© 2026 Filumcoat · Panel administrativo</span>
