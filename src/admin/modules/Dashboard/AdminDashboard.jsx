@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 // prettier-ignore
 import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, List, ArrowUpRight, ThreeDots, PlusLg, Calendar3, CheckCircle, ClockHistory, ExclamationTriangle, X, Tools, Box} from "react-bootstrap-icons";
@@ -53,7 +54,6 @@ export default function AdminDashboard() {
   const [seccionActiva, setSeccionActiva] = useState(() => seccionesPermitidas[0]?.id ?? "dashboard");
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [aviso, setAviso] = useState("");
-  const [solicitudNuevoServicio, setSolicitudNuevoServicio] = useState(0);
 
   const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
 
@@ -84,6 +84,21 @@ export default function AdminDashboard() {
   }
 
   function mostrarAviso(mensaje) {
+    const esAvisoProximamente = /próximamente|API|backend/i.test(mensaje);
+
+    if (esAvisoProximamente) {
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "info",
+        title: mensaje,
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
     setAviso(mensaje);
   }
 
@@ -152,13 +167,10 @@ export default function AdminDashboard() {
             <strong>{titulos[seccionActiva][0]}</strong>
           </div>
           <div className="admin-topbar__actions">
-            <span className="admin-demo-pill">
-              <span /> Modo demostración
-            </span>
             <button
               className="admin-icon-button admin-notification"
               type="button"
-              onClick={() => mostrarAviso("No tienes notificaciones nuevas en esta demostración.")}
+              onClick={() => mostrarAviso("Las notificaciones estarán disponibles próximamente.")}
               aria-label="Notificaciones"
             >
               <Bell />
@@ -186,72 +198,56 @@ export default function AdminDashboard() {
             </div>
 
             {seccionActiva === "clientes" ? (
-  <div className="d-flex gap-2">
-    <div className="dropdown">
-      <button
-        type="button"
-        className="btn btn-secondary dropdown-toggle"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-      >
-        <i className="bi bi-download me-2"></i>
-        Exportar
-      </button>
+              <div className="d-flex gap-2">
+                <div className="dropdown">
+                  <button type="button" className="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i className="bi bi-download me-2"></i>
+                    Exportar
+                  </button>
 
-      <ul className="dropdown-menu dropdown-menu-end">
-        <li>
-          <button className="dropdown-item" onClick={() => exportarExcel?.()}>
-            <i className="bi bi-file-earmark-excel me-2"></i>
-            Exportar a Excel
-          </button>
-        </li>
+                  <ul className="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <button className="dropdown-item" onClick={() => exportarExcel?.()}>
+                        <i className="bi bi-file-earmark-excel me-2"></i>
+                        Exportar a Excel
+                      </button>
+                    </li>
 
-        <li>
-          <button className="dropdown-item" onClick={() => exportarPDF?.()}>
-            <i className="bi bi-file-earmark-pdf me-2"></i>
-            Exportar a PDF
-          </button>
-        </li>
-      </ul>
-    </div>
+                    <li>
+                      <button className="dropdown-item" onClick={() => exportarPDF?.()}>
+                        <i className="bi bi-file-earmark-pdf me-2"></i>
+                        Exportar a PDF
+                      </button>
+                    </li>
+                  </ul>
+                </div>
 
-    <button
-      type="button"
-      className="btn btn-primary admin-primary-action"
-      onClick={() => setModalNuevoClienteAbierto(true)}
-    >
-      <PlusLg className="me-2" />
-      Nuevo cliente
-    </button>
-  </div>
-) : seccionActiva === "usuarios" ? (
-  <button
-  type="button"
-  className="btn btn-primary admin-primary-action"
-  onClick={() => setModalNuevoUsuarioAbierto(true)}
->
-  <PlusLg className="me-2" />
-  Nuevo usuario
-</button>
-) : seccionActiva === "accesos" ? (
-  <button
-    type="button"
-    className="btn btn-primary admin-primary-action"
-    onClick={() => setModalGenerarAccesoAbierto(true)}
-  >
-    <PlusLg className="me-2" />
-    Generar acceso
-  </button>
-) : (
-  <button
-    type="button"
-    className="btn btn-primary admin-primary-action"
-    onClick={() => mostrarAviso("Esta acción estará disponible próximamente.")}
-  >
-    <PlusLg className="me-2" />
-    Nueva acción
-  </button>
-)}          
+                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoClienteAbierto(true)}>
+                  <PlusLg className="me-2" />
+                  Nuevo cliente
+                </button>
+              </div>
+            ) : seccionActiva === "usuarios" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoUsuarioAbierto(true)}>
+                <PlusLg className="me-2" />
+                Nuevo usuario
+              </button>
+            ) : seccionActiva === "accesos" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalGenerarAccesoAbierto(true)}>
+                <PlusLg className="me-2" />
+                Generar acceso
+              </button>
+            ) : seccionActiva === "servicios" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => {}}>
+                <PlusLg className="me-2" />
+                Nueva acción
+              </button>
+            ) : (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("Esta acción estará disponible próximamente.")}>
+                <PlusLg className="me-2" />
+                Nueva acción
+              </button>
+            )}
           </div>
 
           {seccionActiva === "dashboard" && (
@@ -309,7 +305,6 @@ export default function AdminDashboard() {
           )}
 
           {seccionActiva === "clientes" && (
-            
             <Clients
               modalNuevoAbierto={modalNuevoClienteAbierto}
               cerrarModalNuevo={() => setModalNuevoClienteAbierto(false)}
@@ -318,8 +313,7 @@ export default function AdminDashboard() {
             />
           )}
 
-
-          {seccionActiva === "servicios" && <Servicios solicitudNuevo={solicitudNuevoServicio} />}
+          {seccionActiva === "servicios" && <Servicios />}
 
           {seccionActiva === "productos" && (
             <section className="admin-panel admin-empty-panel">
@@ -360,15 +354,7 @@ export default function AdminDashboard() {
             </section>
           )}
 
-
-          
-
-                    {seccionActiva === "usuarios" && (
-  <Users
-    modalNuevoAbierto={modalNuevoUsuarioAbierto}
-    cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)}
-  />
-)}
+          {seccionActiva === "usuarios" && <Users modalNuevoAbierto={modalNuevoUsuarioAbierto} cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)} />}
 
           {seccionActiva === "remisiones" && (
             <section className="admin-panel admin-empty-panel">
@@ -383,20 +369,17 @@ export default function AdminDashboard() {
             </section>
           )}
 
-{seccionActiva === "accesos" && (
-  <Accesses
-    modalGenerarAbierto={modalGenerarAccesoAbierto}
-    cerrarModalGenerar={() => setModalGenerarAccesoAbierto(false)}
-  />
-)}
-
-          <footer className="admin-footer">
-            <span>© 2026 Filumcoat · Panel administrativo</span>
-            <span>
-              <CheckCircle /> Interfaz de demostración
-            </span>
-          </footer>
+          {seccionActiva === "accesos" && <Accesses modalGenerarAbierto={modalGenerarAccesoAbierto} cerrarModalGenerar={() => setModalGenerarAccesoAbierto(false)} />}
         </div>
+
+        <footer className="admin-footer container-fluid px-3 px-lg-4 py-3 mt-auto">
+          <div className="row align-items-center g-2">
+            <div className="col-12 col-sm-6 text-center text-sm-start">© 2026 Filumcoat · Panel administrativo</div>
+            <div className="col-12 col-sm-6 text-center text-sm-end">
+              <CheckCircle className="me-1" /> Sistema administrativo
+            </div>
+          </div>
+        </footer>
       </main>
     </div>
   );
