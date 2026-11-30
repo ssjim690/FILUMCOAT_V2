@@ -1,11 +1,15 @@
 const API_URL = "http://localhost:3000/api/users";
+import { obtenerToken } from "../../auth/session";
 
 // Función general para realizar solicitudes al backend.
 async function solicitarAPI(url, opciones = {}) {
+  const token = obtenerToken();
+
   const respuesta = await fetch(url, {
     ...opciones,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...opciones.headers,
     },
   });
