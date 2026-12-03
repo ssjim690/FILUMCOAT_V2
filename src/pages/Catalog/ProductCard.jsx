@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { PLACEHOLDER_IMAGE } from '@/data/catalogApi'
 import './ProductCard.css'
 
 export default function ProductCard({ product }) {
@@ -9,6 +10,10 @@ export default function ProductCard({ product }) {
           src={product.image}
           alt={product.name}
           className="product-card__img"
+          onError={(e) => {
+            e.currentTarget.onerror = null
+            e.currentTarget.src = PLACEHOLDER_IMAGE
+          }}
         />
       </Link>
 

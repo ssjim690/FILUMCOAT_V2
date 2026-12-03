@@ -40,9 +40,8 @@ export default function Checkout() {
         },
         body: JSON.stringify({
           notas: notes.trim() || null,
-          items: items.map(({ sku, presentation, quantity }) => ({
+          items: items.map(({ sku, quantity }) => ({
             referencia: sku,
-            presentacion: presentation,
             cantidad: quantity,
           })),
         }),

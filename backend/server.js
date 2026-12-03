@@ -47,6 +47,8 @@ app.use("/api/users", usersRoutes);
 app.use("/api/accesses", accessesRoutes);
 app.use("/api/solicitudes", solicitudesRoutes);
 
+app.use("/api/catalogo", require("./routes/catalogo"));
+
 
 app.get("/api/estado", (req, res) => {
   res.json({

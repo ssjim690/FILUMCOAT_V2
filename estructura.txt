@@ -1446,6 +1446,7 @@ C:.
     |       +---Clients
     |       +---Dashboard
     |       +---Login
+    |       +---Products
     |       +---Requests
     |       +---Services
     |       \---Users
