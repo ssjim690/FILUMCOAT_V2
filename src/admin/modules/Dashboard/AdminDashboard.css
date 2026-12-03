@@ -294,6 +294,13 @@
   white-space: nowrap;
 }
 
+.admin-export-action {
+  padding: 0.72rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .admin-welcome-banner {
   position: relative;
   display: flex;
