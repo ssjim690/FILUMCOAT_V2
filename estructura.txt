@@ -1,5 +1,5 @@
-﻿Listado de rutas de carpetas
-El n·mero de serie del volumen es 00000001 905F:CE33
+﻿Listado de rutas de carpetas para el volumen Windows
+El n·mero de serie del volumen es 88E0-D47E
 C:.
 +---backend
 |   +---controllers
@@ -468,12 +468,6 @@ C:.
 |   |   |   \---src
 |   |   \---retry
 |   |       \---dist
-|   +---@isaacs
-|   |   \---nonrecursive-glob-match
-|   |       +---dist
-|   |       |   +---commonjs
-|   |       |   \---esm
-|   |       \---src
 |   +---@jridgewell
 |   |   +---gen-mapping
 |   |   |   +---dist
@@ -524,6 +518,23 @@ C:.
 |   |   +---esrecurse
 |   |   +---estree
 |   |   +---json-schema
+|   |   +---node
+|   |   |   +---assert
+|   |   |   +---dns
+|   |   |   +---fs
+|   |   |   +---inspector
+|   |   |   +---path
+|   |   |   +---readline
+|   |   |   +---stream
+|   |   |   +---test
+|   |   |   +---timers
+|   |   |   +---ts5.6
+|   |   |   |   \---compatibility
+|   |   |   +---ts5.7
+|   |   |   |   \---compatibility
+|   |   |   +---util
+|   |   |   +---web-globals
+|   |   |   \---zlib
 |   |   +---pako
 |   |   +---raf
 |   |   +---react
@@ -536,6 +547,7 @@ C:.
 |   |   \---plugin-react
 |   |       +---dist
 |   |       \---types
+|   +---accepts
 |   +---acorn
 |   |   +---bin
 |   |   \---dist
@@ -550,6 +562,15 @@ C:.
 |   |   |   +---dotjs
 |   |   |   \---refs
 |   |   \---scripts
+|   +---anymatch
+|   |   \---node_modules
+|   |       \---picomatch
+|   |           \---lib
+|   +---aws-ssl-profiles
+|   |   \---lib
+|   |       +---@types
+|   |       \---profiles
+|   |           \---ca
 |   +---balanced-match
 |   |   \---dist
 |   |       +---commonjs
@@ -560,6 +581,10 @@ C:.
 |   |       \---types
 |   +---baseline-browser-mapping
 |   |   \---dist
+|   +---binary-extensions
+|   +---body-parser
+|   |   \---lib
+|   |       \---types
 |   +---bootstrap
 |   |   +---dist
 |   |   |   +---css
@@ -585,9 +610,18 @@ C:.
 |   |   \---dist
 |   |       +---commonjs
 |   |       \---esm
+|   +---braces
+|   |   \---lib
 |   +---browserslist
+|   +---bytes
 |   +---cacheable
 |   |   \---dist
+|   +---call-bind-apply-helpers
+|   |   +---.github
+|   |   \---test
+|   +---call-bound
+|   |   +---.github
+|   |   \---test
 |   +---caniuse-lite
 |   |   +---data
 |   |   |   +---features
@@ -604,13 +638,23 @@ C:.
 |   +---cfb
 |   |   +---dist
 |   |   \---types
+|   +---chokidar
+|   |   +---lib
+|   |   +---node_modules
+|   |   |   \---glob-parent
+|   |   \---types
 |   +---codepage
 |   |   +---bits
 |   |   +---dist
 |   |   \---types
+|   +---content-disposition
+|   |   \---dist
+|   +---content-type
+|   |   \---dist
 |   +---convert-source-map
 |   +---cookie
 |   |   \---dist
+|   +---cookie-signature
 |   +---core-js
 |   |   +---actual
 |   |   |   +---array
@@ -787,6 +831,8 @@ C:.
 |   |   |   \---weak-set
 |   |   +---stage
 |   |   \---web
+|   +---cors
+|   |   \---lib
 |   +---crc-32
 |   |   +---bin
 |   |   \---types
@@ -815,15 +861,35 @@ C:.
 |   +---deep-is
 |   |   +---example
 |   |   \---test
+|   +---depd
+|   |   \---lib
+|   |       \---browser
 |   +---detect-libc
 |   |   \---lib
 |   +---dompurify
 |   |   +---dist
 |   |   \---src
+|   +---dotenv
+|   |   \---dist
+|   +---dunder-proto
+|   |   +---.github
+|   |   \---test
+|   +---ee-first
 |   +---electron-to-chromium
+|   +---encodeurl
+|   +---es-define-property
+|   |   +---.github
+|   |   \---test
+|   +---es-errors
+|   |   +---.github
+|   |   \---test
+|   +---es-object-atoms
+|   |   +---.github
+|   |   \---test
 |   +---escalade
 |   |   +---dist
 |   |   \---sync
+|   +---escape-html
 |   +---escape-string-regexp
 |   +---eslint
 |   |   +---bin
@@ -865,6 +931,11 @@ C:.
 |   +---estraverse
 |   +---esutils
 |   |   \---lib
+|   +---etag
+|   +---express
+|   |   +---lib
+|   |   \---node_modules
+|   |       \---cookie
 |   +---fast-deep-equal
 |   |   \---es6
 |   +---fast-json-stable-stringify
@@ -888,6 +959,8 @@ C:.
 |   |   \---umd
 |   +---file-entry-cache
 |   |   \---dist
+|   +---fill-range
+|   +---finalhandler
 |   +---find-up
 |   +---flat-cache
 |   |   \---dist
@@ -900,17 +973,39 @@ C:.
 |   |   +---php
 |   |   +---python
 |   |   \---types
+|   +---forwarded
 |   +---frac
 |   |   +---dist
 |   |   \---types
+|   +---fresh
+|   +---function-bind
+|   |   +---.github
+|   |   \---test
+|   +---generate-function
 |   +---gensync
+|   |   \---test
+|   +---get-intrinsic
+|   |   +---.github
+|   |   \---test
+|   +---get-proto
+|   |   +---.github
 |   |   \---test
 |   +---glob-parent
 |   +---globals
+|   +---gopd
+|   |   +---.github
+|   |   \---test
+|   +---has-flag
+|   +---has-symbols
+|   |   +---.github
+|   |   \---test
+|   |       \---shams
 |   +---hashery
 |   |   \---dist
 |   |       +---browser
 |   |       \---node
+|   +---hasown
+|   |   \---.github
 |   +---hermes-estree
 |   |   \---dist
 |   |       \---generated
@@ -972,14 +1067,29 @@ C:.
 |   |           +---render
 |   |           |   \---canvas
 |   |           \---__tests__
+|   +---http-errors
+|   +---iconv-lite
+|   |   +---encodings
+|   |   |   \---tables
+|   |   +---lib
+|   |   |   \---helpers
+|   |   \---types
 |   +---ignore
+|   +---ignore-by-default
 |   +---imurmurhash
+|   +---inherits
 |   +---iobuffer
 |   |   +---lib
 |   |   +---lib-esm
 |   |   \---src
+|   +---ipaddr.js
+|   |   \---lib
+|   +---is-binary-path
 |   +---is-extglob
 |   +---is-glob
+|   +---is-number
+|   +---is-promise
+|   +---is-property
 |   +---isexe
 |   |   \---test
 |   +---js-tokens
@@ -1008,24 +1118,86 @@ C:.
 |   |   \---node
 |   +---lightningcss-win32-x64-msvc
 |   +---locate-path
+|   +---long
+|   |   \---umd
 |   +---loose-envify
 |   +---lru-cache
+|   +---lru.min
+|   |   +---browser
+|   |   \---lib
+|   +---math-intrinsics
+|   |   +---.github
+|   |   +---constants
+|   |   \---test
+|   +---media-typer
+|   +---merge-descriptors
+|   +---mime-db
+|   +---mime-types
 |   +---minimatch
 |   |   \---dist
 |   |       +---commonjs
 |   |       \---esm
 |   +---ms
+|   +---mysql2
+|   |   +---lib
+|   |   |   +---auth_plugins
+|   |   |   +---base
+|   |   |   +---commands
+|   |   |   +---constants
+|   |   |   +---packets
+|   |   |   +---parsers
+|   |   |   \---promise
+|   |   \---typings
+|   |       \---mysql
+|   |           \---lib
+|   |               +---constants
+|   |               +---parsers
+|   |               \---protocol
+|   |                   +---packets
+|   |                   |   \---params
+|   |                   \---sequences
+|   |                       \---promise
+|   +---named-placeholders
 |   +---nanoid
 |   |   +---async
 |   |   +---bin
 |   |   +---non-secure
 |   |   \---url-alphabet
 |   +---natural-compare
+|   +---negotiator
+|   |   \---lib
 |   +---node-releases
 |   |   \---data
 |   |       +---processed
 |   |       \---release-schedule
+|   +---nodemon
+|   |   +---bin
+|   |   +---doc
+|   |   |   \---cli
+|   |   +---lib
+|   |   |   +---cli
+|   |   |   +---config
+|   |   |   +---help
+|   |   |   +---monitor
+|   |   |   +---rules
+|   |   |   \---utils
+|   |   \---node_modules
+|   |       +---.bin
+|   |       \---semver
+|   |           +---bin
+|   |           +---classes
+|   |           +---functions
+|   |           +---internal
+|   |           \---ranges
+|   +---normalize-path
 |   +---object-assign
+|   +---object-inspect
+|   |   +---.github
+|   |   +---example
+|   |   \---test
+|   |       \---browser
+|   +---on-finished
+|   +---once
 |   +---optionator
 |   |   \---lib
 |   +---p-limit
@@ -1035,8 +1207,11 @@ C:.
 |   |   \---lib
 |   |       +---utils
 |   |       \---zlib
+|   +---parseurl
 |   +---path-exists
 |   +---path-key
+|   +---path-to-regexp
+|   |   \---dist
 |   +---performance-now
 |   |   +---lib
 |   |   +---src
@@ -1055,6 +1230,11 @@ C:.
 |   |   \---plugins
 |   +---prop-types
 |   |   \---lib
+|   +---proxy-addr
+|   +---pstree.remy
+|   |   +---lib
+|   |   \---tests
+|   |       \---fixtures
 |   +---punycode
 |   +---qified
 |   |   +---dist
@@ -1063,7 +1243,14 @@ C:.
 |   |           \---dist
 |   |               +---browser
 |   |               \---node
+|   +---qs
+|   |   +---.github
+|   |   +---dist
+|   |   +---lib
+|   |   \---test
 |   +---raf
+|   +---range-parser
+|   +---raw-body
 |   +---react
 |   |   \---cjs
 |   +---react-bootstrap-icons
@@ -1093,27 +1280,65 @@ C:.
 |   |       \---upgrading
 |   +---react-router-dom
 |   |   \---dist
+|   +---readdirp
+|   |   \---node_modules
+|   |       \---picomatch
+|   |           \---lib
 |   +---regenerator-runtime
 |   +---rgbcolor
 |   +---rolldown
 |   |   +---bin
 |   |   \---dist
 |   |       \---shared
+|   +---router
+|   |   \---lib
+|   +---safer-buffer
 |   +---scheduler
 |   |   \---cjs
 |   +---semver
 |   |   \---bin
+|   +---send
+|   +---serve-static
 |   +---set-cookie-parser
 |   |   \---lib
+|   +---setprototypeof
+|   |   \---test
 |   +---shebang-command
 |   +---shebang-regex
+|   +---side-channel
+|   |   +---.github
+|   |   \---test
+|   +---side-channel-list
+|   |   +---.github
+|   |   \---test
+|   +---side-channel-map
+|   |   +---.github
+|   |   \---test
+|   +---side-channel-weakmap
+|   |   +---.github
+|   |   \---test
+|   +---simple-update-notifier
+|   |   +---build
+|   |   +---node_modules
+|   |   |   +---.bin
+|   |   |   \---semver
+|   |   |       +---bin
+|   |   |       +---classes
+|   |   |       +---functions
+|   |   |       +---internal
+|   |   |       \---ranges
+|   |   \---src
 |   +---source-map-js
+|   |   \---lib
+|   +---sql-escaper
 |   |   \---lib
 |   +---ssf
 |   |   \---types
 |   +---stackblur-canvas
 |   |   +---dist
 |   |   \---src
+|   +---statuses
+|   +---supports-color
 |   +---svg-pathdata
 |   |   +---lib
 |   |   \---src
@@ -1132,8 +1357,19 @@ C:.
 |   |       \---types
 |   +---tinyglobby
 |   |   \---dist
+|   +---to-regex-range
+|   +---toidentifier
+|   +---touch
+|   |   \---bin
 |   +---type-check
 |   |   \---lib
+|   +---type-is
+|   +---undefsafe
+|   |   +---.github
+|   |   |   \---workflows
+|   |   \---lib
+|   +---undici-types
+|   +---unpipe
 |   +---update-browserslist-db
 |   +---uri-js
 |   |   \---dist
@@ -1144,6 +1380,7 @@ C:.
 |   |   \---dist
 |   |       +---lib
 |   |       \---types
+|   +---vary
 |   +---vite
 |   |   +---bin
 |   |   +---dist
@@ -1159,6 +1396,7 @@ C:.
 |   |   \---dist
 |   +---word
 |   +---word-wrap
+|   +---wrappy
 |   +---xlsx
 |   |   +---bin
 |   |   +---dist
@@ -1208,6 +1446,7 @@ C:.
     |       +---Clients
     |       +---Dashboard
     |       +---Login
+    |       +---Requests
     |       +---Services
     |       \---Users
     +---assets

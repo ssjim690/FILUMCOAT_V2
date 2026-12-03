@@ -17,8 +17,45 @@ function idUsuarioSesion(req) {
 }
 
 // ------------------------------------------------------------
+// Busca la variante de un item del catálogo web.
+// El catálogo tiene un sku con varias presentaciones (#2, #3, #4), pero en la
+// BD cada presentación es una fila de variante_producto. Se aceptan dos formas
+// de haberla registrado en el CRUD de productos:
+//   1) varp_referencia = "<sku>-<presentación>"   (ej. LC-C2-01-#2)
+//   2) varp_referencia = "<sku>" y varp_modelo = "<presentación>"
+// ------------------------------------------------------------
+async function buscarVariante(conn, referencia, presentacion) {
+  const sku = String(referencia).trim();
+  const pres = presentacion ? String(presentacion).trim() : "";
+
+  if (pres) {
+    const [porCompuesta] = await conn.query(
+      `SELECT varp_id_variante FROM variante_producto
+       WHERE varp_referencia = ? AND varp_estado = 'Activo' LIMIT 1`,
+      [`${sku}-${pres}`],
+    );
+    if (porCompuesta.length) return porCompuesta[0];
+
+    const [porModelo] = await conn.query(
+      `SELECT varp_id_variante FROM variante_producto
+       WHERE varp_referencia = ? AND varp_modelo = ? AND varp_estado = 'Activo' LIMIT 1`,
+      [sku, pres],
+    );
+    return porModelo[0] || null;
+  }
+
+  const [porSku] = await conn.query(
+    `SELECT varp_id_variante FROM variante_producto
+     WHERE varp_referencia = ? AND varp_estado = 'Activo' LIMIT 1`,
+    [sku],
+  );
+  return porSku[0] || null;
+}
+
+// ------------------------------------------------------------
 // POST /api/solicitudes  (CLIENTE)
-// Body: { notas?, items: [{ referencia, cantidad }] }
+// Body: { notas?, items: [{ referencia, presentacion?, cantidad }] }
+// La variante se busca por referencia + presentación (ver buscarVariante).
 // Los precios se guardan en 0: los define el dueño al aceptar.
 // ------------------------------------------------------------
 router.post("/", clientAuth, async (req, res) => {
@@ -42,6 +79,30 @@ router.post("/", clientAuth, async (req, res) => {
     conn = await conexion.getConnection();
     await conn.beginTransaction();
 
+    // 1. Resolver TODAS las variantes antes de crear nada: así, si faltan
+    //    productos, se informan todos juntos y no queda una solicitud huérfana.
+    const resueltos = [];
+    const faltantes = [];
+
+    for (const item of items) {
+      const variante = await buscarVariante(conn, item.referencia, item.presentacion);
+      if (!variante) {
+        const pres = item.presentacion ? ` (${item.presentacion})` : "";
+        faltantes.push(`${item.referencia}${pres}`);
+        continue;
+      }
+      resueltos.push({ idVariante: variante.varp_id_variante, cantidad: Number(item.cantidad) });
+    }
+
+    if (faltantes.length > 0) {
+      await conn.rollback();
+      return res.status(400).json({
+        mensaje: `No se encontraron estos productos en el inventario: ${faltantes.join(", ")}.`,
+        faltantes,
+      });
+    }
+
+    // 2. Crear la solicitud y su detalle.
     const [resultado] = await conn.query(
       `INSERT INTO solicitud_pedido
        (solp_id_cliente, solp_estado, solp_subtotal, solp_total, solp_notas)
@@ -50,24 +111,12 @@ router.post("/", clientAuth, async (req, res) => {
     );
     const idSolicitud = resultado.insertId;
 
-    for (const item of items) {
-      const [variantes] = await conn.query(
-        `SELECT varp_id_variante FROM variante_producto WHERE varp_referencia = ? LIMIT 1`,
-        [String(item.referencia).trim()],
-      );
-
-      if (variantes.length === 0) {
-        await conn.rollback();
-        return res.status(400).json({
-          mensaje: `No se encontró la variante con referencia "${item.referencia}".`,
-        });
-      }
-
+    for (const r of resueltos) {
       await conn.query(
         `INSERT INTO detalle_solicitud
          (dets_id_solicitud, dets_id_variante, dets_cantidad, dets_precio_final)
          VALUES (?, ?, ?, 0)`,
-        [idSolicitud, variantes[0].varp_id_variante, Number(item.cantidad)],
+        [idSolicitud, r.idVariante, r.cantidad],
       );
     }
 

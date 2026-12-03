@@ -7,50 +7,60 @@ import { formatDozens, formatQty } from '@/utils/formatQty'
 import { downloadOrderPdf } from '@/utils/orderPdf'
 import './Checkout.css'
 
-// TODO: poner el número real (en ProductDetail también es un placeholder)
-const WHATSAPP_NUMBER = '5215500000000'
-const REQUESTS_KEY = 'filumcoat_solicitudes'
-
 export default function Checkout() {
   const navigate = useNavigate()
   const { items, itemCount, totalUnits, removeItem, clearCart, openCart } = useCart()
-  const { clientCode, isClient, openAccess } = useClient()
+  const { clientCode, clientToken, isClient, openAccess } = useClient()
 
   const [notes, setNotes] = useState('')
   const [sent, setSent] = useState(false)
+  const [requestId, setRequestId] = useState(null)
   const [pdfLoading, setPdfLoading] = useState(false)
+  // Modal de confirmación antes de enviar la solicitud.
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   const backToCart = () => {
     openCart()
     navigate('/catalog')
   }
 
-  const handleSend = () => {
+  // Se ejecuta solo cuando el cliente confirma en el modal.
+  const handleConfirmSend = async () => {
     if (!isClient || items.length === 0) return
-
-    const request = {
-      clientCode,
-      notes: notes.trim(),
-      createdAt: new Date().toISOString(),
-      items: items.map(({ productId, sku, presentation, quantity }) => ({
-        productId,
-        sku,
-        presentation,
-        quantity,
-      })),
-    }
-
-    // TODO: reemplazar por el POST al CRUD de solicitudes del panel.
-    // Mientras tanto se guarda en localStorage para poder probar el flujo.
+    setSending(true)
+    setSendError('')
     try {
-      const previous = JSON.parse(localStorage.getItem(REQUESTS_KEY) ?? '[]')
-      localStorage.setItem(REQUESTS_KEY, JSON.stringify([...previous, request]))
-    } catch {
-      /* ignorar */
+      const respuesta = await fetch('http://localhost:3000/api/solicitudes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${clientToken}`,
+        },
+        body: JSON.stringify({
+          notas: notes.trim() || null,
+          items: items.map(({ sku, presentation, quantity }) => ({
+            referencia: sku,
+            presentacion: presentation,
+            cantidad: quantity,
+          })),
+        }),
+      })
+      const datos = await respuesta.json().catch(() => ({}))
+      if (!respuesta.ok) {
+        throw new Error(datos.mensaje || 'No fue posible enviar la solicitud.')
+      }
+      clearCart()
+      setRequestId(datos.id)
+      setConfirmOpen(false)
+      setSent(true)
+    } catch (error) {
+      setConfirmOpen(false)
+      setSendError(error.message || 'No fue posible enviar la solicitud.')
+    } finally {
+      setSending(false)
     }
-
-    clearCart()
-    setSent(true)
   }
 
   const handleWhatsapp = () => {
@@ -83,7 +93,10 @@ export default function Checkout() {
       <div className="checkout-state">
         <CheckCircle className="checkout-state__icon" />
         <h2>¡Solicitud enviada!</h2>
-        <p>Tu solicitud de pedido quedó registrada. Pronto nos pondremos en contacto contigo.</p>
+        <p>
+          Tu solicitud de pedido {requestId ? <strong>#{requestId}</strong> : ''} quedó registrada.
+          Te llegará un correo cuando sea aceptada o rechazada.
+        </p>
         <button type="button" className="cart-btn cart-btn--primary" onClick={() => navigate('/catalog')}>
           Volver al catálogo
         </button>
@@ -159,10 +172,15 @@ export default function Checkout() {
               </div>
 
               <div className="checkout-actions">
+                {sendError && (
+                  <p className="checkout-hint checkout-hint--warning" role="alert">
+                    {sendError}
+                  </p>
+                )}
                 <button
                   type="button"
                   className="cart-btn cart-btn--primary"
-                  onClick={handleSend}
+                  onClick={() => setConfirmOpen(true)}
                   disabled={!isClient}
                 >
                   Enviar solicitud
@@ -219,6 +237,39 @@ export default function Checkout() {
       </nav>
 
       <div className="container py-4">{content}</div>
+
+      {/* Modal de confirmación: ¿enviar la solicitud? */}
+      {confirmOpen && (
+        <div className="confirm-modal is-open" role="dialog" aria-modal="true" aria-label="Confirmar envío de solicitud">
+          <div className="confirm-modal__overlay" onClick={() => !sending && setConfirmOpen(false)} />
+          <div className="confirm-modal__dialog">
+            <h2 className="confirm-modal__title">¿Enviar solicitud de pedido?</h2>
+            <p className="confirm-modal__text">
+              Estás a punto de enviar una solicitud con <strong>{itemCount} producto(s)</strong> y{' '}
+              <strong>{totalUnits} unidades</strong>. Una vez enviada, no podrás modificarla y el
+              dueño la revisará para confirmarte precios.
+            </p>
+            <div className="confirm-modal__actions">
+              <button
+                type="button"
+                className="cart-btn cart-btn--outline"
+                onClick={() => setConfirmOpen(false)}
+                disabled={sending}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="cart-btn cart-btn--primary"
+                onClick={handleConfirmSend}
+                disabled={sending}
+              >
+                {sending ? 'Enviando...' : 'Sí, enviar solicitud'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
