@@ -1,0 +1,238 @@
+/* ========================================
+   MODAL DE VARIANTES
+======================================== */
+
+.variants-form-modal {
+  z-index: 1055;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Contenedor */
+
+.variants-form__dialog {
+  max-width: 760px;
+  margin: 1rem auto;
+}
+
+/* Panel */
+
+.variants-form__content {
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.variants-form__content > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
+}
+
+/* ========================================
+   ENCABEZADO
+======================================== */
+.variants-form__eyebrow {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: var(--brand-primary, #0e7490);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.variants-form__header {
+  flex-shrink: 0;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.variants-form__header .modal-title {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.variants-form__header .btn-close {
+  filter: var(--close-button-filter, none);
+}
+
+/* ========================================
+   CUERPO
+======================================== */
+
+.variants-form__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100dvh - 220px);
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary, #0e7490) var(--bg-subtle);
+}
+
+.variants-form__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.variants-form__body::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+  border-radius: 10px;
+}
+
+.variants-form__body::-webkit-scrollbar-thumb {
+  background: var(--brand-primary, #0e7490);
+  border-radius: 10px;
+}
+
+/* ========================================
+   CAMPOS
+======================================== */
+
+.variants-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.variants-form__field .form-label {
+  margin-bottom: 0;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.variants-form__field .form-control,
+.variants-form__field .form-select {
+  min-height: 43px;
+  border-color: var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.variants-form__field .form-control:focus,
+.variants-form__field .form-select:focus {
+  border-color: var(--brand-primary, #0e7490);
+  box-shadow: 0 0 0 0.2rem rgba(14, 116, 144, 0.15);
+}
+
+.variants-form__body .form-check-input:checked {
+  background-color: var(--brand-primary, #0e7490);
+  border-color: var(--brand-primary, #0e7490);
+}
+
+.variants-form__body .border {
+  border-color: var(--border-subtle) !important;
+}
+
+/* ========================================
+   IMÁGENES
+======================================== */
+
+.variants-form__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.variants-form__image {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
+.variants-form__image img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.variants-form__image button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+/* ========================================
+   PIE
+======================================== */
+
+.variants-form__footer {
+  flex-shrink: 0;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.variants-form__footer .btn {
+  min-width: 125px;
+}
+
+/* ========================================
+   FONDO
+======================================== */
+
+.variants-form-backdrop {
+  z-index: 1050;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 576px) {
+  .variants-form-modal {
+    padding: 0.5rem;
+  }
+
+  .variants-form__dialog {
+    margin: 0;
+    max-width: none;
+  }
+
+  .variants-form__content {
+    max-height: calc(100dvh - 1rem);
+    border-radius: 12px;
+  }
+
+  .variants-form__content > form {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .variants-form__header {
+    padding: 1rem;
+  }
+
+  .variants-form__body {
+    padding: 1rem;
+    max-height: calc(100dvh - 190px);
+  }
+
+  .variants-form__footer {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+
+  .variants-form__footer .btn {
+    width: 100%;
+  }
+}

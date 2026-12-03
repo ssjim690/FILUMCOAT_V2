@@ -14,6 +14,7 @@ import "./AdminDashboard.css";
 import Clients from "@/admin/modules/Clients/Clients";
 import Users from "@/admin/modules/Users/Users";
 import Products from "@/admin/modules/Products/Products";
+import Variants from "@/admin/modules/Variants/Variants";
 
 import { Key } from "react-bootstrap-icons";
 import Accesses from "@/admin/modules/Accesses/Accesses";
@@ -27,6 +28,9 @@ const secciones = [
   { id: "requests", modulo: "solicitudes", label: "Solicitudes", icon: Search },
   { id: "pedidos", modulo: "pedidos", label: "Pedidos", icon: Cart3 },
   { id: "productos", modulo: "productos", label: "Productos", icon: Box },
+
+  { id: "variantes", modulo: "variantes", label: "Variantes", icon: BoxSeam },
+
   { id: "inventario", modulo: "inventario", label: "Inventario", icon: BoxSeam },
   { id: "servicios", modulo: "servicios", label: "Servicios", icon: Tools },
   { id: "ordenes", modulo: "ordenes", label: "Órdenes de servicio", icon: Calendar3 },
@@ -41,6 +45,9 @@ const titulos = {
   requests: ["Solicitudes", "Revisa las solicitudes de pedido que envían los clientes y decide si se aceptan."],
   pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
   productos: ["Productos", "Consulta y administra el catálogo de productos."],
+
+  variantes: ["Variantes", "Consulta y administra las variantes de tus productos."],
+
   inventario: ["Inventario", "Consulta y organiza tus productos y existencias."],
   servicios: ["Servicios", "Consulta y organiza los servicios de Filumcoat."],
   ordenes: ["Órdenes de servicio", "Controla las órdenes de servicio y su avance operativo."],
@@ -62,6 +69,7 @@ export default function AdminDashboard() {
 
   const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
   const [modalNuevoProductoAbierto, setModalNuevoProductoAbierto] = useState(false);
+  const [modalNuevaVarianteAbierto, setModalNuevaVarianteAbierto] = useState(false);
 
   const [modalGenerarAccesoAbierto, setModalGenerarAccesoAbierto] = useState(false);
 
@@ -283,7 +291,17 @@ export default function AdminDashboard() {
       Nuevo producto
     </button>
   </div>
-            ) : seccionActiva === "usuarios" ? (
+            ): seccionActiva === "variantes" ? (
+  <button
+    type="button"
+    className="btn btn-primary admin-primary-action"
+    onClick={() => setModalNuevaVarianteAbierto(true)}
+  >
+    <PlusLg className="me-2" />
+    Nueva variante
+  </button>
+
+) : seccionActiva === "usuarios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoUsuarioAbierto(true)}>
                 <PlusLg className="me-2" />
                 Nuevo usuario
@@ -379,6 +397,14 @@ export default function AdminDashboard() {
               onExportarPDF={setExportarPDF}
             />
           )}
+          {seccionActiva === "variantes" && (
+  <Variants
+    modalNuevoAbierto={modalNuevaVarianteAbierto}
+    cerrarModalNuevo={() => setModalNuevaVarianteAbierto(false)}
+  />
+)}
+
+
 
           {seccionActiva === "requests" && <Requests />}
 
