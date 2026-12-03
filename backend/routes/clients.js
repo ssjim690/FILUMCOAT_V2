@@ -3,6 +3,17 @@ const router = express.Router();
 
 const conexion = require("../database");
 
+//Middlewares de seguridad
+
+const authMiddleware = require("../middlewares/auth");
+const requirePermission = require("../middlewares/permissions");
+
+// Proteger todas las rutas de clientes
+router.use(
+  authMiddleware,
+  requirePermission("clientes")
+);
+
 // Valores permitidos en la base de datos.
 const tiposCliente = ["Persona", "Empresa", "Distribuidora"];
 const estadosCliente = ["Activo", "Inactivo", "Deshabilitado"];

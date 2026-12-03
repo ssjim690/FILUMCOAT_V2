@@ -1,10 +1,16 @@
+
+import { obtenerToken } from "../../auth/session";
+
 const API_URL = "http://localhost:3000/api/clients";
 
 async function solicitarAPI(url, opciones = {}) {
+  const token = obtenerToken();
+
   const respuesta = await fetch(url, {
     ...opciones,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...opciones.headers,
     },
   });
@@ -18,14 +24,12 @@ async function solicitarAPI(url, opciones = {}) {
   return datos;
 }
 
-// Read - consulta todos los clientes
-
+// Consultar clientes.
 export function obtenerClientes() {
   return solicitarAPI(API_URL);
 }
 
-// create - registrar un cliente
-
+// Registrar cliente.
 export function crearCliente(cliente) {
   return solicitarAPI(API_URL, {
     method: "POST",
@@ -33,7 +37,7 @@ export function crearCliente(cliente) {
   });
 }
 
-// update - actualizar un cliente
+// Actualizar cliente.
 export function actualizarCliente(id, cliente) {
   return solicitarAPI(`${API_URL}/${id}`, {
     method: "PUT",
@@ -41,13 +45,14 @@ export function actualizarCliente(id, cliente) {
   });
 }
 
-// DELETE: eliminar un cliente.
+// Eliminar cliente.
 export function eliminarCliente(id) {
   return solicitarAPI(`${API_URL}/${id}`, {
     method: "DELETE",
   });
 }
 
+// Actualizar estado.
 export function actualizarEstadoCliente(id, estado) {
   return solicitarAPI(`${API_URL}/${id}/estado`, {
     method: "PATCH",

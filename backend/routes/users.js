@@ -4,6 +4,16 @@ const router = express.Router();
 const argon2 = require("argon2");
 const conexion = require("../database");
 
+// Middlewares de seguridad
+const authMiddleware = require("../middlewares/auth");
+const requirePermission = require("../middlewares/permissions");
+
+// Proteger todas las rutas de usuarios
+router.use(
+  authMiddleware,
+  requirePermission("usuarios")
+);
+
 const estadosUsuario = ["Activo", "Inactivo", "Deshabilitado"];
 
 // Validar que los IDs recibidos sean números válidos.
