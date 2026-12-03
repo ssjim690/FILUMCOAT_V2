@@ -1,5 +1,6 @@
 const express = require("express");
 const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
 const argon2 = require("argon2");
 const conexion = require("../database");
 const authMiddleware = require("../middlewares/auth");
@@ -260,8 +261,20 @@ router.post("/validar", async (req, res) => {
           [acceso.acc_id_acceso],
         );
 
+        // Token de sesión del cliente: lo usa el frontend para crear solicitudes.
+        const tokenCliente = jwt.sign(
+          {
+            sub: String(acceso.cli_id_cliente),
+            tipo: "cliente",
+            nombre: acceso.cli_nombre,
+          },
+          process.env.JWT_SECRET,
+          { expiresIn: process.env.CLIENT_TOKEN_EXPIRES_IN || "12h" },
+        );
+
         return res.json({
           mensaje: "Código válido.",
+          token: tokenCliente,
           cliente: {
             id: acceso.cli_id_cliente,
             nombre: acceso.cli_nombre,
