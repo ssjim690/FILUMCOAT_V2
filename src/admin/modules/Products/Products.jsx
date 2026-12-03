@@ -323,7 +323,13 @@ export default function Products({ modalNuevoAbierto, cerrarModalNuevo, onExport
           <p>Cargando productos...</p>
         </div>
       ) : !error ? (
-        <ProductsTable productos={productosPaginados} onEditar={setProductoEditar} onCambiarEstado={cambiarEstado} onEliminar={eliminar} />
+        <ProductsTable
+          productos={productosPaginados}
+          onEditar={setProductoEditar}
+          onCambiarEstado={cambiarEstado}
+          onEliminar={eliminar}
+          hayProductosRegistrados={productos.length > 0}
+        />
       ) : null}
 
       {/* Paginación */}
