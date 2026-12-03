@@ -17,6 +17,7 @@ const authRoutes = require("./routes/auth");
 const servicesRoutes = require("./routes/services");
 const accessesRoutes = require("./routes/accesses");
 const productsRoutes = require("./routes/products");
+const variantsRoutes = require("./routes/variants");
 
 const usersRoutes = require("./routes/users");
 
@@ -41,6 +42,7 @@ app.use("/uploads", express.static("uploads"));
 app.use("/api/clients", clientsRoutes);
 app.use("/api/services", servicesRoutes);
 app.use("/api/products", productsRoutes);
+app.use("/api/variants", variantsRoutes);
 
 app.use("/api/users", usersRoutes);
 app.use("/api/accesses", accessesRoutes);
