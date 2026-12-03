@@ -1,0 +1,135 @@
+.products {
+  width: 100%;
+}
+
+.products__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1rem;
+  color: var(--text-secondary);
+}
+
+.products__message p {
+  margin-top: 0.75rem;
+}
+
+.products__results {
+  margin-bottom: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Búsqueda y filtros */
+.products__filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+/* Búsqueda */
+.products__search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.products__search i {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+}
+
+.products__search .form-control {
+  width: 100%;
+  height: 43px;
+  padding-left: 38px;
+}
+
+/* Selectores */
+.products__filter {
+  width: 100%;
+  min-width: 0;
+}
+
+.products__filter .form-select {
+  width: 100%;
+  height: 43px;
+}
+
+/* Botón editar */
+.products__edit-button {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  color: var(--brand-primary, #0e7490);
+  transition: all 0.2s ease;
+}
+
+.products__edit-button:hover {
+  background-color: var(--brand-primary, #0e7490);
+  border-color: var(--brand-primary, #0e7490);
+  color: #fff;
+}
+
+/* Botón desactivar */
+.products__disable-button {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  transition: all 0.2s ease;
+}
+
+.products__disable-button:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+/* Botón activar */
+.products__enable-button {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  background-color: #ecfdf5;
+  color: #059669;
+  transition: all 0.2s ease;
+}
+
+.products__enable-button:hover {
+  background-color: #059669;
+  border-color: #059669;
+  color: #fff;
+}
+
+@media (max-width: 992px) {
+  .products__filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 576px) {
+  .products__filters {
+    grid-template-columns: 1fr;
+  }
+}

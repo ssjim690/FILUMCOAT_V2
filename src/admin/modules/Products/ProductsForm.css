@@ -1,0 +1,188 @@
+/* ========================================
+   MODAL DE PRODUCTOS
+======================================== */
+
+.products-form-modal {
+  z-index: 1055;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Contenedor */
+.products-form__dialog {
+  max-width: 760px;
+  margin: 1rem auto;
+}
+
+/* Panel */
+.products-form__content {
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+/* Formulario como contenedor flexible */
+.products-form__content > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
+}
+
+/* ========================================
+   ENCABEZADO
+======================================== */
+
+.products-form__header {
+  flex-shrink: 0;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.products-form__eyebrow {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: var(--brand-primary, #0e7490);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.products-form__header .modal-title {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.products-form__header p {
+  margin-top: 0.35rem;
+}
+
+/* ========================================
+   CUERPO DEL FORMULARIO
+======================================== */
+
+.products-form__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100dvh - 220px);
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary, #0e7490) var(--bg-subtle);
+}
+
+/* Barra de desplazamiento Chrome, Edge y Safari */
+.products-form__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.products-form__body::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+  border-radius: 10px;
+}
+
+.products-form__body::-webkit-scrollbar-thumb {
+  background: var(--brand-primary, #0e7490);
+  border-radius: 10px;
+}
+
+/* ========================================
+   CAMPOS
+======================================== */
+
+.products-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.products-form__field .form-label {
+  margin-bottom: 0;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.products-form__field .form-control,
+.products-form__field .form-select {
+  min-height: 43px;
+  border-color: var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.products-form__field .form-control:focus,
+.products-form__field .form-select:focus {
+  border-color: var(--brand-primary, #0e7490);
+  box-shadow: 0 0 0 0.2rem rgba(14, 116, 144, 0.15);
+}
+
+/* ========================================
+   PIE DEL FORMULARIO
+======================================== */
+
+.products-form__footer {
+  flex-shrink: 0;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.products-form__footer .btn {
+  min-width: 125px;
+}
+
+/* Fondo oscuro */
+.products-form__backdrop {
+  z-index: 1050;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 576px) {
+  .products-form-modal {
+    padding: 0.5rem;
+  }
+
+  .products-form__dialog {
+    margin: 0;
+    max-width: none;
+  }
+
+  .products-form__content {
+    max-height: calc(100dvh - 1rem);
+    border-radius: 12px;
+  }
+
+  .products-form__content > form {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .products-form__header {
+    padding: 1rem;
+  }
+
+  .products-form__body {
+    padding: 1rem;
+    max-height: calc(100dvh - 190px);
+  }
+
+  .products-form__footer {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+
+  .products-form__footer .btn {
+    width: 100%;
+  }
+}

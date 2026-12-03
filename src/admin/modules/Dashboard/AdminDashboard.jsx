@@ -13,6 +13,7 @@ import "./AdminDashboard.css";
 
 import Clients from "@/admin/modules/Clients/Clients";
 import Users from "@/admin/modules/Users/Users";
+import Products from "@/admin/modules/Products/Products";
 
 import { Key } from "react-bootstrap-icons";
 import Accesses from "@/admin/modules/Accesses/Accesses";
@@ -56,6 +57,7 @@ export default function AdminDashboard() {
   const [aviso, setAviso] = useState("");
 
   const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
+  const [modalNuevoProductoAbierto, setModalNuevoProductoAbierto] = useState(false);
 
   const [modalGenerarAccesoAbierto, setModalGenerarAccesoAbierto] = useState(false);
 
@@ -227,6 +229,55 @@ export default function AdminDashboard() {
                   Nuevo cliente
                 </button>
               </div>
+            ) : seccionActiva === "productos" ? (
+  <div className="d-flex gap-2">
+    {/* Menú de exportación */}
+    <div className="dropdown">
+      <button
+        type="button"
+        className="btn btn-outline-secondary dropdown-toggle admin-export-action"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+      >
+        <i className="bi bi-download me-2"></i>
+        Exportar
+      </button>
+
+      <ul className="dropdown-menu dropdown-menu-end">
+        <li>
+          <button
+            type="button"
+            className="dropdown-item"
+            onClick={() => exportarExcel?.()}
+          >
+            <i className="bi bi-file-earmark-excel me-2"></i>
+            Exportar a Excel
+          </button>
+        </li>
+
+        <li>
+          <button
+            type="button"
+            className="dropdown-item"
+            onClick={() => exportarPDF?.()}
+          >
+            <i className="bi bi-file-earmark-pdf me-2"></i>
+            Exportar a PDF
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    {/* Nuevo producto */}
+    <button
+      type="button"
+      className="btn btn-primary admin-primary-action"
+      onClick={() => setModalNuevoProductoAbierto(true)}
+    >
+      <PlusLg className="me-2" />
+      Nuevo producto
+    </button>
+  </div>
             ) : seccionActiva === "usuarios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoUsuarioAbierto(true)}>
                 <PlusLg className="me-2" />
@@ -316,16 +367,12 @@ export default function AdminDashboard() {
           {seccionActiva === "servicios" && <Servicios />}
 
           {seccionActiva === "productos" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-blue">
-                <BoxSeam />
-              </span>
-              <h2>Catálogo de productos</h2>
-              <p>Aquí podrás consultar y administrar los productos del catálogo de Filumcoat. La gestión de productos se implementará próximamente.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de productos estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
+            <Products
+              modalNuevoAbierto={modalNuevoProductoAbierto}
+              cerrarModalNuevo={() => setModalNuevoProductoAbierto(false)}
+              onExportarExcel={setExportarExcel}
+              onExportarPDF={setExportarPDF}
+            />
           )}
 
           {seccionActiva === "solicitudes" && (
