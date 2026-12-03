@@ -20,6 +20,7 @@ import { Key } from "react-bootstrap-icons";
 import Accesses from "@/admin/modules/Accesses/Accesses";
 import Requests from "@/admin/modules/Requests/Requests";
 import { usePendingRequests } from "@/admin/modules/Requests/usePendingRequests";
+import Orders from "@/admin/modules/Orders/Orders";
 
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
@@ -72,6 +73,8 @@ export default function AdminDashboard() {
   const [modalNuevaVarianteAbierto, setModalNuevaVarianteAbierto] = useState(false);
 
   const [modalGenerarAccesoAbierto, setModalGenerarAccesoAbierto] = useState(false);
+
+  const [modalNuevoPedidoAbierto, setModalNuevoPedidoAbierto] = useState(false);
 
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
@@ -311,6 +314,21 @@ export default function AdminDashboard() {
                 <PlusLg className="me-2" />
                 Generar acceso
               </button>
+              ) : seccionActiva === "pedidos" ? (
+  <div className="d-flex gap-2">
+    <div className="dropdown">
+      <button type="button" className="btn btn-outline-secondary dropdown-toggle admin-export-action" data-bs-toggle="dropdown" aria-expanded="false">
+        <i className="bi bi-download me-2"></i>Exportar
+      </button>
+      <ul className="dropdown-menu dropdown-menu-end">
+        <li><button type="button" className="dropdown-item" onClick={() => exportarExcel?.()}><i className="bi bi-file-earmark-excel me-2"></i>Exportar a Excel</button></li>
+        <li><button type="button" className="dropdown-item" onClick={() => exportarPDF?.()}><i className="bi bi-file-earmark-pdf me-2"></i>Exportar a PDF</button></li>
+      </ul>
+    </div>
+    <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoPedidoAbierto(true)}>
+      <PlusLg className="me-2" />Nuevo pedido
+    </button>
+  </div>
             ) : seccionActiva === "requests" ? null : seccionActiva === "servicios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => {}}>
                 <PlusLg className="me-2" />
@@ -340,18 +358,14 @@ export default function AdminDashboard() {
             </>
           )}
 
-          {seccionActiva === "pedidos" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-blue">
-                <Cart3 />
-              </span>
-              <h2>Gestión de pedidos</h2>
-              <p>Aquí podrás consultar y administrar los pedidos que ofrece Filumcoat. La gestión de pedidos se implementará en la siguiente etapa.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de pedidos estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+{seccionActiva === "pedidos" && (
+  <Orders
+    modalNuevoAbierto={modalNuevoPedidoAbierto}
+    cerrarModalNuevo={() => setModalNuevoPedidoAbierto(false)}
+    onExportarExcel={setExportarExcel}
+    onExportarPDF={setExportarPDF}
+  />
+)}
 
           {seccionActiva === "inventario" && (
             <section className="admin-placeholder-grid">
@@ -403,7 +417,6 @@ export default function AdminDashboard() {
     cerrarModalNuevo={() => setModalNuevaVarianteAbierto(false)}
   />
 )}
-
 
 
           {seccionActiva === "requests" && <Requests />}

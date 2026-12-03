@@ -5,7 +5,7 @@ import { obtenerToken } from '@/admin/auth/session'
 import './Requests.css'
 
 const API_URL = 'http://localhost:3000/api/solicitudes'
-const POR_PAGINA = 10
+const POR_PAGINA = 5
 const POLLING_MS = 30000
 const COLOR_PRINCIPAL = '#00364A'
 

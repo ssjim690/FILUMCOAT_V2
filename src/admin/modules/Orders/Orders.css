@@ -1,0 +1,144 @@
+/* ---- Tarjetas de totales ---- */
+.ped-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ped-stat {
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--sol-line);
+  border-top: 4px solid var(--sol-brand);
+  border-radius: 14px;
+}
+
+.ped-stat--pendiente { border-top-color: #f39c12; }
+.ped-stat--cancelado { border-top-color: #e74c3c; }
+.ped-stat--completado { border-top-color: #27ae60; }
+
+.ped-stat__label {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sol-muted);
+}
+
+.ped-stat__value {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ped-stat--pendiente .ped-stat__value { color: #d98200; }
+.ped-stat--cancelado .ped-stat__value { color: #c0392b; }
+.ped-stat--completado .ped-stat__value { color: #1e8c4e; }
+
+/* ---- Badges ---- */
+.ped-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.ped-badge--gris { color: #4d5f6b; background: #e6edf1; }
+.ped-badge--azul { color: #1a5f99; background: #dcecfa; }
+.ped-badge--morado { color: #6a3ea0; background: #ece3f8; }
+.ped-badge--verde { color: #0b6b3d; background: #d6f5e4; }
+.ped-badge--ambar { color: #8a5a00; background: #fff0cc; }
+.ped-badge--rojo { color: #a22a1e; background: #fde3df; }
+
+/* ---- Prioridad ---- */
+.ped-prio { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+.ped-prio--urgente { color: #c0392b; }
+.ped-prio--alta { color: #d98200; }
+.ped-prio--media { color: var(--sol-muted); }
+.ped-prio--baja { color: #1e8c4e; }
+
+/* ---- Productos (texto largo en la tabla) ---- */
+.ped-productos {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Botones de acción por fila ---- */
+.ped-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ped-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--sol-ink);
+  background: #fff;
+  border: 1px solid var(--sol-line);
+  border-radius: 10px;
+}
+
+.ped-action:hover:not(:disabled) { background: var(--sol-soft); }
+.ped-action--danger:hover:not(:disabled) { color: #fff; background: var(--sol-danger); border-color: var(--sol-danger); }
+.ped-action:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---- Formulario dentro del modal ---- */
+.ped-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.ped-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ped-field--full { grid-column: 1 / -1; }
+
+.ped-field .sol-input {
+  width: 100%;
+  font-weight: 400;
+  text-align: left;
+}
+
+.ped-field textarea.sol-input { resize: vertical; min-height: 70px; }
+
+.ped-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--sol-soft);
+  border-radius: 10px;
+}
+
+.ped-add select.sol-input { flex: 1 1 240px; min-width: 0; text-align: left; }
+
+.ped-note {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: #8a5a00;
+  background: #fff6e5;
+  border: 1px solid #f3d9a4;
+  border-radius: 10px;
+}
+
+@media (max-width: 575.98px) {
+  .ped-productos { max-width: 140px; }
+}
