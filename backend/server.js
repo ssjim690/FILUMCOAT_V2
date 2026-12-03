@@ -36,9 +36,11 @@ app.use(
   }),
 );
 
+const uploadsPath = path.join(__dirname, "uploads");
+
+app.use("/uploads", express.static(uploadsPath));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
-app.use("/uploads", express.static("uploads"));
 app.use("/api/clients", clientsRoutes);
 app.use("/api/services", servicesRoutes);
 app.use("/api/products", productsRoutes);

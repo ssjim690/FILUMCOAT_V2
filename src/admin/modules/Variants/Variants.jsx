@@ -62,32 +62,35 @@ export default function Variants({ modalNuevoAbierto, cerrarModalNuevo }) {
   }, [cargarVariantes]);
 
   // Registrar o actualizar variante.
-  async function guardarVariante(variante) {
-    try {
-      setGuardando(true);
-      setError("");
+async function guardarVariante(variante) {
+  try {
+    setGuardando(true);
+    setError("");
 
-      if (varianteEditar) {
-        await actualizarVariante(varianteEditar.varp_id_variante, variante);
-      } else {
-        await registrarVariante(variante);
-      }
+    if (varianteEditar) {
+      await actualizarVariante(
+        varianteEditar.varp_id_variante,
+        variante
+      );
 
+      setVarianteEditar(null);
       await cargarVariantes();
 
-      if (varianteEditar) {
-        setVarianteEditar(null);
-        mostrarToast("La variante se actualizó correctamente.");
-      } else {
-        cerrarModalNuevo?.();
-        mostrarToast("La variante se registró correctamente.");
-      }
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setGuardando(false);
+      mostrarToast("La variante se actualizó correctamente.");
+    } else {
+      await registrarVariante(variante);
+
+      cerrarModalNuevo?.();
+      await cargarVariantes();
+
+      mostrarToast("La variante se registró correctamente.");
     }
+  } catch (error) {
+    setError(error.message);
+  } finally {
+    setGuardando(false);
   }
+}
 
   // Cambiar estado.
   async function cambiarEstado(variante) {

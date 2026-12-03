@@ -1,10 +1,11 @@
-
 const API_URL = "http://localhost:3000/api/variants";
 
-// Obtener todas las variantes.
+// ==================================================
+// OBTENER TODAS LAS VARIANTES
+// ==================================================
+
 export async function obtenerVariantes() {
   const respuesta = await fetch(API_URL);
-
   const datos = await respuesta.json();
 
   if (!respuesta.ok) {
@@ -14,10 +15,12 @@ export async function obtenerVariantes() {
   return datos;
 }
 
-// Obtener productos y colores disponibles.
+// ==================================================
+// OBTENER CATÁLOGOS
+// ==================================================
+
 export async function obtenerCatalogosVariantes() {
   const respuesta = await fetch(`${API_URL}/catalogos`);
-
   const datos = await respuesta.json();
 
   if (!respuesta.ok) {
@@ -27,14 +30,42 @@ export async function obtenerCatalogosVariantes() {
   return datos;
 }
 
-// Registrar una variante.
+// ==================================================
+// CONSTRUIR FORM DATA
+// ==================================================
+
+function construirFormData(variante) {
+  const formData = new FormData();
+
+  formData.append("varp_id_producto", variante.varp_id_producto);
+  formData.append("varp_referencia", variante.varp_referencia || "");
+  formData.append("varp_modelo", variante.varp_modelo);
+  formData.append("varp_detalle", variante.varp_detalle || "");
+  formData.append("varp_stock_minimo", variante.varp_stock_minimo);
+  formData.append("varp_precio_costo", variante.varp_precio_costo);
+  formData.append("varp_precio_venta", variante.varp_precio_venta);
+
+  formData.append("colores", JSON.stringify(variante.colores || []));
+
+  // Imágenes que se deben conservar al editar.
+  formData.append("imagenesExistentes", JSON.stringify(variante.imagenesExistentes || []));
+
+  // Archivos nuevos.
+  (variante.imagenes || []).forEach((imagen) => {
+    formData.append("imagenes", imagen);
+  });
+
+  return formData;
+}
+
+// ==================================================
+// REGISTRAR UNA VARIANTE
+// ==================================================
+
 export async function registrarVariante(variante) {
   const respuesta = await fetch(API_URL, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(variante),
+    body: construirFormData(variante),
   });
 
   const datos = await respuesta.json();
@@ -46,14 +77,14 @@ export async function registrarVariante(variante) {
   return datos;
 }
 
-// Actualizar una variante.
+// ==================================================
+// ACTUALIZAR UNA VARIANTE
+// ==================================================
+
 export async function actualizarVariante(id, variante) {
   const respuesta = await fetch(`${API_URL}/${id}`, {
     method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(variante),
+    body: construirFormData(variante),
   });
 
   const datos = await respuesta.json();
@@ -65,16 +96,17 @@ export async function actualizarVariante(id, variante) {
   return datos;
 }
 
-// Cambiar el estado de una variante.
-export async function cambiarEstadoVariante(id, estado) {
+// ==================================================
+// CAMBIAR ESTADO
+// ==================================================
+
+export async function cambiarEstadoVariante(id, varp_estado) {
   const respuesta = await fetch(`${API_URL}/${id}/estado`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      varp_estado: estado,
-    }),
+    body: JSON.stringify({ varp_estado }),
   });
 
   const datos = await respuesta.json();
@@ -86,7 +118,10 @@ export async function cambiarEstadoVariante(id, estado) {
   return datos;
 }
 
-// Eliminar una variante.
+// ==================================================
+// ELIMINAR UNA VARIANTE
+// ==================================================
+
 export async function eliminarVariante(id) {
   const respuesta = await fetch(`${API_URL}/${id}`, {
     method: "DELETE",

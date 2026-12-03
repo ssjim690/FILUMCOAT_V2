@@ -1,13 +1,21 @@
 const express = require("express");
 const router = express.Router();
-
 const conexion = require("../database");
+const upload = require("../middlewares/upload");
+const path = require("path");
+const fs = require("fs");
+
+// ==================================================
+// CONFIGURACIÓN
+// ==================================================
+
+const ESTADOS_VALIDOS = ["Activo", "Inactivo", "Descontiuado"];
+
+const carpetaVariantes = path.join(__dirname, "../uploads/variantes");
 
 // ==================================================
 // FUNCIONES AUXILIARES
 // ==================================================
-
-const ESTADOS_VALIDOS = ["Activo", "Inactivo", "Descontiuado"];
 
 function validarDatosVariante(datos) {
   const { varp_id_producto, varp_modelo, varp_referencia, varp_detalle, varp_stock_minimo = 0, varp_precio_costo, varp_precio_venta, colores } = datos;
@@ -47,10 +55,9 @@ function validarDatosVariante(datos) {
   return null;
 }
 
-// Comprueba que todos los colores enviados existan.
+// Comprueba que los colores enviados existan.
 async function validarColores(db, colores) {
   const ids = [...new Set(colores.map(Number))];
-
   const placeholders = ids.map(() => "?").join(",");
 
   const [resultado] = await db.execute(
@@ -75,6 +82,62 @@ async function registrarColores(db, idVariante, colores) {
       [idVariante, idColor],
     );
   }
+}
+
+// Registra las imágenes relacionadas con una variante.
+async function registrarImagenes(db, idVariante, archivos, ordenInicial = 0) {
+  for (let i = 0; i < archivos.length; i++) {
+    const rutaImagen = `variantes/${archivos[i].filename}`;
+
+    await db.execute(
+      `INSERT INTO imagen_producto (
+        imap_id_variante,
+        imap_orden,
+        imap_ruta_imagen,
+        imap_id_color
+      )
+      VALUES (?, ?, ?, NULL)`,
+      [idVariante, ordenInicial + i + 1, rutaImagen],
+    );
+  }
+}
+
+// Elimina archivos subidos cuando una operación no se completa.
+function eliminarArchivosSubidos(archivos = []) {
+  for (const archivo of archivos) {
+    const ruta = path.join(carpetaVariantes, archivo.filename);
+
+    if (fs.existsSync(ruta)) {
+      fs.unlinkSync(ruta);
+    }
+  }
+}
+
+// Elimina del disco las imágenes antiguas que ya no están relacionadas.
+function eliminarImagenesAntiguas(imagenes = []) {
+  for (const imagen of imagenes) {
+    const rutaGuardada = imagen.imap_ruta_imagen;
+
+    // Solo elimina archivos pertenecientes a la carpeta de variantes.
+    if (!rutaGuardada?.startsWith("variantes/")) {
+      continue;
+    }
+
+    const nombreArchivo = path.basename(rutaGuardada);
+    const rutaArchivo = path.join(carpetaVariantes, nombreArchivo);
+
+    if (fs.existsSync(rutaArchivo)) {
+      fs.unlinkSync(rutaArchivo);
+    }
+  }
+}
+
+// Convierte los colores enviados mediante FormData en un arreglo.
+function obtenerDatosFormulario(body) {
+  return {
+    ...body,
+    colores: JSON.parse(body.colores || "[]"),
+  };
 }
 
 // ==================================================
@@ -115,9 +178,21 @@ router.get("/", async (req, res) => {
         ON vc.vcol_id_color = c.col_id_color`,
     );
 
+    const [imagenes] = await conexion.execute(
+      `SELECT
+        imap_id_imagen,
+        imap_id_variante,
+        imap_orden,
+        imap_ruta_imagen,
+        imap_id_color
+      FROM imagen_producto
+      ORDER BY imap_orden ASC`,
+    );
+
     const resultado = variantes.map((variante) => ({
       ...variante,
       colores: colores.filter((color) => color.vcol_id_variante === variante.varp_id_variante),
+      imagenes: imagenes.filter((imagen) => imagen.imap_id_variante === variante.varp_id_variante),
     }));
 
     res.json(resultado);
@@ -139,26 +214,18 @@ router.get("/", async (req, res) => {
 router.get("/catalogos", async (req, res) => {
   try {
     const [productos] = await conexion.execute(
-      `SELECT
-        pro_id_producto,
-        pro_nombre
-      FROM producto
-      ORDER BY pro_nombre ASC`,
+      `SELECT pro_id_producto, pro_nombre
+       FROM producto
+       ORDER BY pro_nombre ASC`,
     );
 
     const [colores] = await conexion.execute(
-      `SELECT
-        col_id_color,
-        col_nombre,
-        col_codigo_hex
-      FROM color
-      ORDER BY col_nombre ASC`,
+      `SELECT col_id_color, col_nombre, col_codigo_hex
+       FROM color
+       ORDER BY col_nombre ASC`,
     );
 
-    res.json({
-      productos,
-      colores,
-    });
+    res.json({ productos, colores });
   } catch (error) {
     console.error("Error al consultar los catálogos:", error);
 
@@ -186,13 +253,11 @@ router.get("/:id", async (req, res) => {
     }
 
     const [variantes] = await conexion.execute(
-      `SELECT
-        v.*,
-        p.pro_nombre
-      FROM variante_producto v
-      INNER JOIN producto p
-        ON v.varp_id_producto = p.pro_id_producto
-      WHERE v.varp_id_variante = ?`,
+      `SELECT v.*, p.pro_nombre
+       FROM variante_producto v
+       INNER JOIN producto p
+         ON v.varp_id_producto = p.pro_id_producto
+       WHERE v.varp_id_variante = ?`,
       [id],
     );
 
@@ -215,9 +280,23 @@ router.get("/:id", async (req, res) => {
       [id],
     );
 
+    const [imagenes] = await conexion.execute(
+      `SELECT
+        imap_id_imagen,
+        imap_id_variante,
+        imap_orden,
+        imap_ruta_imagen,
+        imap_id_color
+      FROM imagen_producto
+      WHERE imap_id_variante = ?
+      ORDER BY imap_orden ASC`,
+      [id],
+    );
+
     res.json({
       ...variantes[0],
       colores,
+      imagenes,
     });
   } catch (error) {
     console.error("Error al consultar la variante:", error);
@@ -234,21 +313,24 @@ router.get("/:id", async (req, res) => {
 // POST /api/variants
 // ==================================================
 
-router.post("/", async (req, res) => {
-  const errorValidacion = validarDatosVariante(req.body);
-
-  if (errorValidacion) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: errorValidacion,
-    });
-  }
-
-  const { varp_id_producto, varp_referencia, varp_modelo, varp_detalle, varp_stock_minimo = 0, varp_precio_costo, varp_precio_venta, colores } = req.body;
-
+router.post("/", upload.array("imagenes", 5), async (req, res) => {
   let connection;
 
   try {
+    const datos = obtenerDatosFormulario(req.body);
+    const errorValidacion = validarDatosVariante(datos);
+
+    if (errorValidacion) {
+      eliminarArchivosSubidos(req.files);
+
+      return res.status(400).json({
+        ok: false,
+        mensaje: errorValidacion,
+      });
+    }
+
+    const { varp_id_producto, varp_referencia, varp_modelo, varp_detalle, varp_stock_minimo = 0, varp_precio_costo, varp_precio_venta, colores } = datos;
+
     connection = await conexion.getConnection();
     await connection.beginTransaction();
 
@@ -256,6 +338,7 @@ router.post("/", async (req, res) => {
 
     if (!coloresValidos) {
       await connection.rollback();
+      eliminarArchivosSubidos(req.files);
 
       return res.status(400).json({
         ok: false,
@@ -288,6 +371,7 @@ router.post("/", async (req, res) => {
     const idVariante = resultado.insertId;
 
     await registrarColores(connection, idVariante, colores);
+    await registrarImagenes(connection, idVariante, req.files || []);
 
     await connection.commit();
 
@@ -301,7 +385,16 @@ router.post("/", async (req, res) => {
       await connection.rollback();
     }
 
+    eliminarArchivosSubidos(req.files);
+
     console.error("Error al registrar la variante:", error);
+
+    if (error instanceof SyntaxError) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Los colores enviados no tienen un formato válido.",
+      });
+    }
 
     if (error.code === "ER_NO_REFERENCED_ROW_2") {
       return res.status(400).json({
@@ -324,42 +417,101 @@ router.post("/", async (req, res) => {
 // PUT /api/variants/:id
 // ==================================================
 
-router.put("/:id", async (req, res) => {
+// ==================================================
+// ACTUALIZAR UNA VARIANTE
+// PUT /api/variants/:id
+// ==================================================
+
+router.put("/:id", upload.array("imagenes", 5), async (req, res) => {
   const { id } = req.params;
 
+  let connection;
+  let archivosAntiguos = [];
+
+  // Validar identificador.
   if (!/^\d+$/.test(id) || Number(id) <= 0) {
+    eliminarArchivosSubidos(req.files);
+
     return res.status(400).json({
       ok: false,
       mensaje: "El identificador de la variante no es válido.",
     });
   }
 
-  const errorValidacion = validarDatosVariante(req.body);
-
-  if (errorValidacion) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: errorValidacion,
-    });
-  }
-
-  const { varp_id_producto, varp_referencia, varp_modelo, varp_detalle, varp_stock_minimo = 0, varp_precio_costo, varp_precio_venta, colores } = req.body;
-
-  let connection;
-
   try {
+    // Convertir los datos recibidos mediante FormData.
+    const datos = obtenerDatosFormulario(req.body);
+
+    const errorValidacion = validarDatosVariante(datos);
+
+    if (errorValidacion) {
+      eliminarArchivosSubidos(req.files);
+
+      return res.status(400).json({
+        ok: false,
+        mensaje: errorValidacion,
+      });
+    }
+
+    const {
+      varp_id_producto,
+      varp_referencia,
+      varp_modelo,
+      varp_detalle,
+      varp_stock_minimo = 0,
+      varp_precio_costo,
+      varp_precio_venta,
+      colores,
+    } = datos;
+
+    // Obtener los ID de las imágenes que se conservarán.
+    const imagenesExistentes = JSON.parse(
+      req.body.imagenesExistentes || "[]",
+    );
+
+    if (
+      !Array.isArray(imagenesExistentes) ||
+      imagenesExistentes.some(
+        (imagenId) =>
+          !Number.isInteger(Number(imagenId)) || Number(imagenId) <= 0,
+      )
+    ) {
+      eliminarArchivosSubidos(req.files);
+
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Los identificadores de las imágenes no son válidos.",
+      });
+    }
+
+    const idsConservar = [...new Set(imagenesExistentes.map(Number))];
+    const archivosNuevos = req.files || [];
+
+    // Validar que el total no supere cinco imágenes.
+    if (idsConservar.length + archivosNuevos.length > 5) {
+      eliminarArchivosSubidos(archivosNuevos);
+
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Una variante puede tener máximo 5 imágenes.",
+      });
+    }
+
     connection = await conexion.getConnection();
     await connection.beginTransaction();
 
+    // Comprobar que la variante exista.
     const [existente] = await connection.execute(
       `SELECT varp_id_variante
        FROM variante_producto
-       WHERE varp_id_variante = ?`,
+       WHERE varp_id_variante = ?
+       FOR UPDATE`,
       [id],
     );
 
     if (existente.length === 0) {
       await connection.rollback();
+      eliminarArchivosSubidos(archivosNuevos);
 
       return res.status(404).json({
         ok: false,
@@ -367,10 +519,48 @@ router.put("/:id", async (req, res) => {
       });
     }
 
+    // Consultar las imágenes actuales de esta variante.
+    const [imagenesActuales] = await connection.execute(
+      `SELECT
+        imap_id_imagen,
+        imap_ruta_imagen
+       FROM imagen_producto
+       WHERE imap_id_variante = ?
+       FOR UPDATE`,
+      [id],
+    );
+
+    // Verificar que las imágenes que se conservarán pertenezcan
+    // realmente a esta variante.
+    const idsActuales = imagenesActuales.map(
+      (imagen) => imagen.imap_id_imagen,
+    );
+
+    const imagenesValidas = idsConservar.every(
+      (imagenId) => idsActuales.includes(imagenId),
+    );
+
+    if (!imagenesValidas) {
+      await connection.rollback();
+      eliminarArchivosSubidos(archivosNuevos);
+
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Una o más imágenes no pertenecen a esta variante.",
+      });
+    }
+
+    // Identificar las imágenes que se eliminarán.
+    archivosAntiguos = imagenesActuales.filter(
+      (imagen) => !idsConservar.includes(imagen.imap_id_imagen),
+    );
+
+    // Validar colores.
     const coloresValidos = await validarColores(connection, colores);
 
     if (!coloresValidos) {
       await connection.rollback();
+      eliminarArchivosSubidos(archivosNuevos);
 
       return res.status(400).json({
         ok: false,
@@ -378,6 +568,7 @@ router.put("/:id", async (req, res) => {
       });
     }
 
+    // Actualizar información de la variante.
     await connection.execute(
       `UPDATE variante_producto
        SET
@@ -401,7 +592,7 @@ router.put("/:id", async (req, res) => {
       ],
     );
 
-    // Reemplazar las asociaciones de colores.
+    // Actualizar colores.
     await connection.execute(
       `DELETE FROM variante_color
        WHERE vcol_id_variante = ?`,
@@ -410,7 +601,33 @@ router.put("/:id", async (req, res) => {
 
     await registrarColores(connection, id, colores);
 
+    // Eliminar de la base de datos las imágenes que no se conservarán.
+    if (archivosAntiguos.length > 0) {
+      const idsEliminar = archivosAntiguos.map(
+        (imagen) => imagen.imap_id_imagen,
+      );
+
+      const placeholders = idsEliminar.map(() => "?").join(",");
+
+      await connection.execute(
+        `DELETE FROM imagen_producto
+         WHERE imap_id_imagen IN (${placeholders})`,
+        idsEliminar,
+      );
+    }
+
+    // Registrar las nuevas imágenes después de las conservadas.
+    await registrarImagenes(
+      connection,
+      id,
+      archivosNuevos,
+      idsConservar.length,
+    );
+
     await connection.commit();
+
+    // Eliminar del disco las imágenes que ya no se utilizan.
+    eliminarImagenesAntiguas(archivosAntiguos);
 
     res.json({
       ok: true,
@@ -421,7 +638,16 @@ router.put("/:id", async (req, res) => {
       await connection.rollback();
     }
 
+    eliminarArchivosSubidos(req.files);
+
     console.error("Error al actualizar la variante:", error);
+
+    if (error instanceof SyntaxError) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Los datos de colores o imágenes no tienen un formato válido.",
+      });
+    }
 
     if (error.code === "ER_NO_REFERENCED_ROW_2") {
       return res.status(400).json({
@@ -496,8 +722,17 @@ router.patch("/:id/estado", async (req, res) => {
 // DELETE /api/variants/:id
 // ==================================================
 
+// ==================================================
+// ELIMINAR UNA VARIANTE
+// DELETE /api/variants/:id
+// ==================================================
+
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
+  let connection;
+
+  // Guardar las imágenes para eliminarlas del disco después.
+  let imagenesEliminar = [];
 
   if (!/^\d+$/.test(id) || Number(id) <= 0) {
     return res.status(400).json({
@@ -506,12 +741,11 @@ router.delete("/:id", async (req, res) => {
     });
   }
 
-  let connection;
-
   try {
     connection = await conexion.getConnection();
     await connection.beginTransaction();
 
+    // Comprobar que la variante exista.
     const [variantes] = await connection.execute(
       `SELECT varp_id_variante
        FROM variante_producto
@@ -529,7 +763,7 @@ router.delete("/:id", async (req, res) => {
       });
     }
 
-    // No eliminar variantes que tengan historial de pedidos.
+    // Comprobar si la variante está relacionada con pedidos.
     const [pedidos] = await connection.execute(
       `SELECT detp_id_detalle_pedido
        FROM detalle_pedido
@@ -547,24 +781,48 @@ router.delete("/:id", async (req, res) => {
       });
     }
 
+    // Consultar las rutas de las imágenes antes de eliminarlas.
+    const [imagenes] = await connection.execute(
+      `SELECT imap_ruta_imagen
+       FROM imagen_producto
+       WHERE imap_id_variante = ?`,
+      [id],
+    );
+
+    imagenesEliminar = imagenes;
+
+    // Eliminar los registros de imágenes.
+    await connection.execute(
+      `DELETE FROM imagen_producto
+       WHERE imap_id_variante = ?`,
+      [id],
+    );
+
+    // Eliminar las relaciones con los colores.
     await connection.execute(
       `DELETE FROM variante_color
        WHERE vcol_id_variante = ?`,
       [id],
     );
 
+    // Eliminar la variante.
     await connection.execute(
       `DELETE FROM variante_producto
        WHERE varp_id_variante = ?`,
       [id],
     );
 
+    // Confirmar los cambios en la base de datos.
     await connection.commit();
+
+    // Eliminar los archivos físicos de las imágenes.
+    eliminarImagenesAntiguas(imagenesEliminar);
 
     res.json({
       ok: true,
-      mensaje: "Variante eliminada correctamente.",
+      mensaje: "Variante e imágenes eliminadas correctamente.",
     });
+
   } catch (error) {
     if (connection) {
       await connection.rollback();
@@ -583,9 +841,11 @@ router.delete("/:id", async (req, res) => {
       ok: false,
       mensaje: "Error al eliminar la variante.",
     });
+
   } finally {
     if (connection) connection.release();
   }
 });
+
 
 module.exports = router;
