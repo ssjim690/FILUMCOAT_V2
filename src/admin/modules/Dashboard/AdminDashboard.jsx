@@ -18,11 +18,14 @@ import Variants from "@/admin/modules/Variants/Variants";
 
 import { Key } from "react-bootstrap-icons";
 import Accesses from "@/admin/modules/Accesses/Accesses";
+import Requests from "@/admin/modules/Requests/Requests";
+import { usePendingRequests } from "@/admin/modules/Requests/usePendingRequests";
 
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
   { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
-  { id: "solicitudes", modulo: "solicitudes", label: "Solicitudes", icon: Search },
+  // id en inglés; "modulo" se queda como "solicitudes" porque así viene en los permisos de la sesión.
+  { id: "requests", modulo: "solicitudes", label: "Solicitudes", icon: Search },
   { id: "pedidos", modulo: "pedidos", label: "Pedidos", icon: Cart3 },
   { id: "productos", modulo: "productos", label: "Productos", icon: Box },
 
@@ -39,7 +42,7 @@ const secciones = [
 const titulos = {
   dashboard: ["Resumen general", "Esto es lo que está pasando hoy en Filumcoat."],
   clientes: ["Clientes", "Consulta y administra los clientes registrados en FILUMCOAT."],
-  solicitudes: ["Solicitudes", "Revisa las solicitudes activas y pendientes del negocio."],
+  requests: ["Solicitudes", "Revisa las solicitudes de pedido que envían los clientes y decide si se aceptan."],
   pedidos: ["Pedidos", "Revisa el estado de los pedidos de tus clientes."],
   productos: ["Productos", "Consulta y administra el catálogo de productos."],
 
@@ -55,6 +58,7 @@ const titulos = {
 
 export default function AdminDashboard() {
   const sesion = obtenerSesion();
+  const { pendientes, sinLeer } = usePendingRequests();
 
   const seccionesPermitidas = secciones.filter(({ modulo }) => tienePermisoVer(sesion?.permisos, modulo));
 
@@ -180,11 +184,12 @@ export default function AdminDashboard() {
             <button
               className="admin-icon-button admin-notification"
               type="button"
-              onClick={() => mostrarAviso("Las notificaciones estarán disponibles próximamente.")}
-              aria-label="Notificaciones"
+              onClick={() => seleccionarSeccion("requests")}
+              aria-label={`Notificaciones: ${pendientes} solicitudes pendientes`}
+              title={pendientes > 0 ? `${pendientes} solicitud(es) pendiente(s)` : "Sin solicitudes pendientes"}
             >
               <Bell />
-              <i />
+              {sinLeer > 0 && <i />}
             </button>
             <div className="admin-topbar__avatar" aria-label={nombreUsuario}>
               {inicialesUsuario}
@@ -306,7 +311,7 @@ export default function AdminDashboard() {
                 <PlusLg className="me-2" />
                 Generar acceso
               </button>
-            ) : seccionActiva === "servicios" ? (
+            ) : seccionActiva === "requests" ? null : seccionActiva === "servicios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => {}}>
                 <PlusLg className="me-2" />
                 Nueva acción
@@ -401,18 +406,7 @@ export default function AdminDashboard() {
 
 
 
-          {seccionActiva === "solicitudes" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-teal">
-                <Search />
-              </span>
-              <h2>Solicitudes</h2>
-              <p>Las solicitudes del negocio se revisarán en esta sección cuando se conecte la lógica de seguimiento y asignación.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de solicitudes estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+          {seccionActiva === "requests" && <Requests />}
 
           {seccionActiva === "ordenes" && (
             <section className="admin-panel admin-empty-panel">

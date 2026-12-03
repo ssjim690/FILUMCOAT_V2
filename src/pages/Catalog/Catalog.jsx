@@ -1,38 +1,79 @@
 import { useMemo, useState } from 'react'
 import { Search } from 'react-bootstrap-icons'
-import { categories, FILTER_ALL, productTypes, products } from '@/data/products'
+import { useSearchParams } from 'react-router-dom'
+import { FILTER_ALL, useCatalog } from '@/data/catalogApi'
 import ProductCard from './ProductCard'
 import './Catalog.css'
-import { useSearchParams } from 'react-router-dom'
 
 export default function Catalog() {
+  const { products, loading, error } = useCatalog({ refresh: true })
   const [search, setSearch] = useState('')
   const [activeType, setActiveType] = useState(FILTER_ALL)
   const [searchParams] = useSearchParams()
-  const categoryFromUrl = searchParams.get('category')
-
   const [activeCategory, setActiveCategory] = useState(
-    categories.includes(categoryFromUrl) ? categoryFromUrl : FILTER_ALL
+    searchParams.get('category') || FILTER_ALL,
   )
+
+  // Los filtros salen de los productos que realmente hay en la BD
+  const categories = useMemo(
+    () => [...new Set(products.map((p) => p.category))].sort((a, b) => a.localeCompare(b)),
+    [products],
+  )
+  const productTypes = useMemo(
+    () => [...new Set(products.map((p) => p.type))].sort((a, b) => a.localeCompare(b)),
+    [products],
+  )
+
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase()
 
     return products.filter((product) => {
-      const matchesSearch =
-        query === '' || product.name.toLowerCase().includes(query)
-      const matchesCategory =
-        activeCategory === FILTER_ALL || product.category === activeCategory
-      const matchesType =
-        activeType === FILTER_ALL || product.type === activeType
+      const matchesSearch = query === '' || product.name.toLowerCase().includes(query)
+      const matchesCategory = activeCategory === FILTER_ALL || product.category === activeCategory
+      const matchesType = activeType === FILTER_ALL || product.type === activeType
 
       return matchesSearch && matchesCategory && matchesType
     })
-  }, [search, activeCategory, activeType])
+  }, [products, search, activeCategory, activeType])
 
   const clearFilters = () => {
     setSearch('')
     setActiveCategory(FILTER_ALL)
     setActiveType(FILTER_ALL)
+  }
+
+  let grid
+  if (loading) {
+    grid = (
+      <div className="catalog-empty">
+        <p>Cargando catálogo...</p>
+      </div>
+    )
+  } else if (error && products.length === 0) {
+    grid = (
+      <div className="catalog-empty">
+        <p>{error}</p>
+      </div>
+    )
+  } else if (filteredProducts.length > 0) {
+    grid = (
+      <div className="row g-4">
+        {filteredProducts.map((product) => (
+          <div className="col-md-6 col-xl-4" key={product.id}>
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+    )
+  } else {
+    grid = (
+      <div className="catalog-empty">
+        <p>No se encontraron productos con los filtros seleccionados.</p>
+        <button className="catalog-empty__btn" onClick={clearFilters}>
+          Limpiar filtros
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -63,9 +104,7 @@ export default function Catalog() {
               <ul className="filter-list">
                 <li>
                   <button
-                    className={`filter-pill ${
-                      activeCategory === FILTER_ALL ? 'is-active' : ''
-                    }`}
+                    className={`filter-pill ${activeCategory === FILTER_ALL ? 'is-active' : ''}`}
                     onClick={() => setActiveCategory(FILTER_ALL)}
                   >
                     Todos
@@ -74,9 +113,7 @@ export default function Catalog() {
                 {categories.map((category) => (
                   <li key={category}>
                     <button
-                      className={`filter-pill ${
-                        activeCategory === category ? 'is-active' : ''
-                      }`}
+                      className={`filter-pill ${activeCategory === category ? 'is-active' : ''}`}
                       onClick={() => setActiveCategory(category)}
                     >
                       {category}
@@ -85,15 +122,11 @@ export default function Catalog() {
                 ))}
               </ul>
 
-              <h2 className="filter-card__title filter-card__title--spaced">
-                Tipo de Producto
-              </h2>
+              <h2 className="filter-card__title filter-card__title--spaced">Tipo de Producto</h2>
               <ul className="filter-list">
                 <li>
                   <button
-                    className={`filter-pill ${
-                      activeType === FILTER_ALL ? 'is-active' : ''
-                    }`}
+                    className={`filter-pill ${activeType === FILTER_ALL ? 'is-active' : ''}`}
                     onClick={() => setActiveType(FILTER_ALL)}
                   >
                     Todos
@@ -102,9 +135,7 @@ export default function Catalog() {
                 {productTypes.map((type) => (
                   <li key={type}>
                     <button
-                      className={`filter-pill ${
-                        activeType === type ? 'is-active' : ''
-                      }`}
+                      className={`filter-pill ${activeType === type ? 'is-active' : ''}`}
                       onClick={() => setActiveType(type)}
                     >
                       {type}
@@ -116,24 +147,7 @@ export default function Catalog() {
           </aside>
 
           {/* Grid de productos */}
-          <section className="col-lg-9">
-            {filteredProducts.length > 0 ? (
-              <div className="row g-4">
-                {filteredProducts.map((product) => (
-                  <div className="col-md-6 col-xl-4" key={product.id}>
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="catalog-empty">
-                <p>No se encontraron productos con los filtros seleccionados.</p>
-                <button className="catalog-empty__btn" onClick={clearFilters}>
-                  Limpiar filtros
-                </button>
-              </div>
-            )}
-          </section>
+          <section className="col-lg-9">{grid}</section>
         </div>
       </div>
     </main>

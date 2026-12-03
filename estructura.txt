@@ -1,0 +1,1475 @@
+﻿Listado de rutas de carpetas para el volumen Windows
+El n·mero de serie del volumen es 88E0-D47E
+C:.
++---backend
+|   +---controllers
+|   +---middlewares
+|   +---node_modules
+|   |   +---.bin
+|   |   +---@epic-web
+|   |   |   \---invariant
+|   |   |       \---dist
+|   |   +---@phc
+|   |   |   \---format
+|   |   +---@types
+|   |   |   \---node
+|   |   |       +---assert
+|   |   |       +---dns
+|   |   |       +---fs
+|   |   |       +---inspector
+|   |   |       +---path
+|   |   |       +---readline
+|   |   |       +---stream
+|   |   |       +---test
+|   |   |       +---timers
+|   |   |       +---ts5.6
+|   |   |       |   \---compatibility
+|   |   |       +---ts5.7
+|   |   |       |   \---compatibility
+|   |   |       +---util
+|   |   |       +---web-globals
+|   |   |       \---zlib
+|   |   +---accepts
+|   |   +---append-field
+|   |   |   +---lib
+|   |   |   \---test
+|   |   +---argon2
+|   |   |   +---argon2
+|   |   |   |   +---include
+|   |   |   |   \---src
+|   |   |   |       \---blake2
+|   |   |   \---prebuilds
+|   |   |       +---darwin-arm64
+|   |   |       +---freebsd-arm64
+|   |   |       +---freebsd-x64
+|   |   |       +---linux-arm
+|   |   |       +---linux-arm64
+|   |   |       +---linux-x64
+|   |   |       \---win32-x64
+|   |   +---aws-ssl-profiles
+|   |   |   \---lib
+|   |   |       +---@types
+|   |   |       \---profiles
+|   |   |           \---ca
+|   |   +---body-parser
+|   |   |   \---lib
+|   |   |       \---types
+|   |   +---buffer-equal-constant-time
+|   |   +---busboy
+|   |   |   +---.github
+|   |   |   |   \---workflows
+|   |   |   +---bench
+|   |   |   +---lib
+|   |   |   |   \---types
+|   |   |   \---test
+|   |   +---bytes
+|   |   +---call-bind-apply-helpers
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---call-bound
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---content-disposition
+|   |   |   \---dist
+|   |   +---content-type
+|   |   |   \---dist
+|   |   +---cookie
+|   |   +---cookie-signature
+|   |   +---cors
+|   |   |   \---lib
+|   |   +---cross-env
+|   |   |   \---dist
+|   |   |       \---bin
+|   |   +---cross-spawn
+|   |   |   \---lib
+|   |   |       \---util
+|   |   +---debug
+|   |   |   \---src
+|   |   +---depd
+|   |   |   \---lib
+|   |   |       \---browser
+|   |   +---dotenv
+|   |   |   \---dist
+|   |   +---dunder-proto
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---ecdsa-sig-formatter
+|   |   |   \---src
+|   |   +---ee-first
+|   |   +---encodeurl
+|   |   +---es-define-property
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---es-errors
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---es-object-atoms
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---escape-html
+|   |   +---etag
+|   |   +---express
+|   |   |   \---lib
+|   |   +---finalhandler
+|   |   +---forwarded
+|   |   +---fresh
+|   |   +---function-bind
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---generate-function
+|   |   +---get-intrinsic
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---get-proto
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---gopd
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---has-symbols
+|   |   |   +---.github
+|   |   |   \---test
+|   |   |       \---shams
+|   |   +---hasown
+|   |   |   \---.github
+|   |   +---http-errors
+|   |   +---iconv-lite
+|   |   |   +---encodings
+|   |   |   |   \---tables
+|   |   |   +---lib
+|   |   |   |   \---helpers
+|   |   |   \---types
+|   |   +---inherits
+|   |   +---ipaddr.js
+|   |   |   \---lib
+|   |   +---is-promise
+|   |   +---is-property
+|   |   +---isexe
+|   |   |   \---test
+|   |   +---jsonwebtoken
+|   |   |   \---lib
+|   |   +---jwa
+|   |   +---jws
+|   |   |   \---lib
+|   |   +---lodash.includes
+|   |   +---lodash.isboolean
+|   |   +---lodash.isinteger
+|   |   +---lodash.isnumber
+|   |   +---lodash.isplainobject
+|   |   +---lodash.isstring
+|   |   +---lodash.once
+|   |   +---long
+|   |   |   \---umd
+|   |   +---lru.min
+|   |   |   +---browser
+|   |   |   \---lib
+|   |   +---math-intrinsics
+|   |   |   +---.github
+|   |   |   +---constants
+|   |   |   \---test
+|   |   +---media-typer
+|   |   +---merge-descriptors
+|   |   +---mime-db
+|   |   +---mime-types
+|   |   +---ms
+|   |   +---multer
+|   |   |   +---lib
+|   |   |   +---node_modules
+|   |   |   |   +---media-typer
+|   |   |   |   +---mime-db
+|   |   |   |   +---mime-types
+|   |   |   |   \---type-is
+|   |   |   \---storage
+|   |   +---mysql2
+|   |   |   +---lib
+|   |   |   |   +---auth_plugins
+|   |   |   |   +---base
+|   |   |   |   +---commands
+|   |   |   |   +---constants
+|   |   |   |   +---packets
+|   |   |   |   +---parsers
+|   |   |   |   \---promise
+|   |   |   \---typings
+|   |   |       \---mysql
+|   |   |           \---lib
+|   |   |               +---constants
+|   |   |               +---parsers
+|   |   |               \---protocol
+|   |   |                   +---packets
+|   |   |                   |   \---params
+|   |   |                   \---sequences
+|   |   |                       \---promise
+|   |   +---named-placeholders
+|   |   +---negotiator
+|   |   |   \---lib
+|   |   +---node-addon-api
+|   |   |   \---tools
+|   |   +---node-gyp-build
+|   |   +---nodemailer
+|   |   |   \---dist
+|   |   |       +---cjs
+|   |   |       |   +---addressparser
+|   |   |       |   +---base64
+|   |   |       |   +---dkim
+|   |   |       |   +---fetch
+|   |   |       |   +---json-transport
+|   |   |       |   +---mail-composer
+|   |   |       |   +---mailer
+|   |   |       |   +---mime-funcs
+|   |   |       |   +---mime-node
+|   |   |       |   +---punycode
+|   |   |       |   +---qp
+|   |   |       |   +---sendmail-transport
+|   |   |       |   +---ses-transport
+|   |   |       |   +---shared
+|   |   |       |   +---smtp-connection
+|   |   |       |   +---smtp-pool
+|   |   |       |   +---smtp-transport
+|   |   |       |   +---stream-transport
+|   |   |       |   +---well-known
+|   |   |       |   \---xoauth2
+|   |   |       +---esm
+|   |   |       |   +---addressparser
+|   |   |       |   +---base64
+|   |   |       |   +---dkim
+|   |   |       |   +---fetch
+|   |   |       |   +---json-transport
+|   |   |       |   +---mail-composer
+|   |   |       |   +---mailer
+|   |   |       |   +---mime-funcs
+|   |   |       |   +---mime-node
+|   |   |       |   +---punycode
+|   |   |       |   +---qp
+|   |   |       |   +---sendmail-transport
+|   |   |       |   +---ses-transport
+|   |   |       |   +---shared
+|   |   |       |   +---smtp-connection
+|   |   |       |   +---smtp-pool
+|   |   |       |   +---smtp-transport
+|   |   |       |   +---stream-transport
+|   |   |       |   +---well-known
+|   |   |       |   \---xoauth2
+|   |   |       \---well-known
+|   |   +---object-assign
+|   |   +---object-inspect
+|   |   |   +---.github
+|   |   |   +---example
+|   |   |   \---test
+|   |   |       \---browser
+|   |   +---on-finished
+|   |   +---once
+|   |   +---parseurl
+|   |   +---path-key
+|   |   +---path-to-regexp
+|   |   |   \---dist
+|   |   +---proxy-addr
+|   |   +---qs
+|   |   |   +---.github
+|   |   |   +---dist
+|   |   |   +---lib
+|   |   |   \---test
+|   |   +---range-parser
+|   |   +---raw-body
+|   |   +---router
+|   |   |   \---lib
+|   |   +---safe-buffer
+|   |   +---safer-buffer
+|   |   +---semver
+|   |   |   +---bin
+|   |   |   +---classes
+|   |   |   +---functions
+|   |   |   +---internal
+|   |   |   \---ranges
+|   |   +---send
+|   |   +---serve-static
+|   |   +---setprototypeof
+|   |   |   \---test
+|   |   +---shebang-command
+|   |   +---shebang-regex
+|   |   +---side-channel
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---side-channel-list
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---side-channel-map
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---side-channel-weakmap
+|   |   |   +---.github
+|   |   |   \---test
+|   |   +---sql-escaper
+|   |   |   \---lib
+|   |   +---statuses
+|   |   +---streamsearch
+|   |   |   +---.github
+|   |   |   |   \---workflows
+|   |   |   +---lib
+|   |   |   \---test
+|   |   +---toidentifier
+|   |   +---type-is
+|   |   +---undici-types
+|   |   +---unpipe
+|   |   +---vary
+|   |   +---which
+|   |   |   \---bin
+|   |   \---wrappy
+|   +---repositories
+|   +---routes
+|   +---scripts
+|   +---services
+|   \---uploads
+|       \---services
++---node_modules
+|   +---.bin
+|   +---.vite
+|   |   \---deps
+|   +---.vite-temp
+|   +---@babel
+|   |   +---code-frame
+|   |   |   \---lib
+|   |   +---compat-data
+|   |   |   \---data
+|   |   +---core
+|   |   |   +---lib
+|   |   |   |   +---config
+|   |   |   |   |   +---files
+|   |   |   |   |   +---helpers
+|   |   |   |   |   \---validation
+|   |   |   |   +---errors
+|   |   |   |   +---gensync-utils
+|   |   |   |   +---parser
+|   |   |   |   |   \---util
+|   |   |   |   +---tools
+|   |   |   |   +---transformation
+|   |   |   |   |   +---file
+|   |   |   |   |   \---util
+|   |   |   |   \---vendor
+|   |   |   \---src
+|   |   |       +---config
+|   |   |       |   \---files
+|   |   |       \---transformation
+|   |   +---generator
+|   |   |   \---lib
+|   |   |       +---generators
+|   |   |       \---node
+|   |   +---helper-compilation-targets
+|   |   |   \---lib
+|   |   +---helper-globals
+|   |   |   \---data
+|   |   +---helper-module-imports
+|   |   |   \---lib
+|   |   +---helper-module-transforms
+|   |   |   \---lib
+|   |   +---helper-string-parser
+|   |   |   \---lib
+|   |   +---helper-validator-identifier
+|   |   |   \---lib
+|   |   +---helper-validator-option
+|   |   |   \---lib
+|   |   +---helpers
+|   |   |   \---lib
+|   |   |       \---helpers
+|   |   +---parser
+|   |   |   +---bin
+|   |   |   +---lib
+|   |   |   \---typings
+|   |   +---runtime
+|   |   |   +---helpers
+|   |   |   |   \---esm
+|   |   |   \---regenerator
+|   |   +---template
+|   |   |   \---lib
+|   |   +---traverse
+|   |   |   \---lib
+|   |   |       +---path
+|   |   |       |   +---inference
+|   |   |       |   \---lib
+|   |   |       \---scope
+|   |   |           \---lib
+|   |   \---types
+|   |       \---lib
+|   |           +---asserts
+|   |           |   \---generated
+|   |           +---ast-types
+|   |           |   \---generated
+|   |           +---builders
+|   |           |   +---flow
+|   |           |   +---generated
+|   |           |   +---react
+|   |           |   \---typescript
+|   |           +---clone
+|   |           +---comments
+|   |           +---constants
+|   |           |   \---generated
+|   |           +---converters
+|   |           +---definitions
+|   |           +---modifications
+|   |           |   +---flow
+|   |           |   \---typescript
+|   |           +---retrievers
+|   |           +---traverse
+|   |           +---utils
+|   |           |   \---react
+|   |           \---validators
+|   |               +---generated
+|   |               \---react
+|   +---@cacheable
+|   |   +---memory
+|   |   |   \---dist
+|   |   \---utils
+|   |       \---dist
+|   +---@eslint
+|   |   +---config-array
+|   |   |   \---dist
+|   |   |       +---cjs
+|   |   |       |   \---std__path
+|   |   |       \---esm
+|   |   |           \---std__path
+|   |   +---config-helpers
+|   |   |   \---dist
+|   |   |       +---cjs
+|   |   |       \---esm
+|   |   +---core
+|   |   |   \---dist
+|   |   |       +---cjs
+|   |   |       \---esm
+|   |   +---js
+|   |   |   +---src
+|   |   |   |   \---configs
+|   |   |   \---types
+|   |   +---object-schema
+|   |   |   \---dist
+|   |   |       +---cjs
+|   |   |       \---esm
+|   |   \---plugin-kit
+|   |       \---dist
+|   |           +---cjs
+|   |           \---esm
+|   +---@eslint-community
+|   |   +---eslint-utils
+|   |   |   \---node_modules
+|   |   |       \---eslint-visitor-keys
+|   |   |           +---dist
+|   |   |           \---lib
+|   |   \---regexpp
+|   +---@humanfs
+|   |   +---core
+|   |   |   +---dist
+|   |   |   \---src
+|   |   +---node
+|   |   |   +---dist
+|   |   |   \---src
+|   |   \---types
+|   |       \---src
+|   +---@humanwhocodes
+|   |   +---module-importer
+|   |   |   +---dist
+|   |   |   \---src
+|   |   \---retry
+|   |       \---dist
+|   +---@jridgewell
+|   |   +---gen-mapping
+|   |   |   +---dist
+|   |   |   |   \---types
+|   |   |   +---src
+|   |   |   \---types
+|   |   +---remapping
+|   |   |   +---dist
+|   |   |   +---src
+|   |   |   \---types
+|   |   +---resolve-uri
+|   |   |   \---dist
+|   |   |       \---types
+|   |   +---sourcemap-codec
+|   |   |   +---dist
+|   |   |   +---src
+|   |   |   \---types
+|   |   \---trace-mapping
+|   |       +---dist
+|   |       +---src
+|   |       \---types
+|   +---@keyv
+|   |   +---bigmap
+|   |   |   \---dist
+|   |   \---serialize
+|   |       \---dist
+|   +---@oxc-project
+|   |   \---types
+|   +---@popperjs
+|   |   \---core
+|   |       +---dist
+|   |       |   +---cjs
+|   |       |   +---esm
+|   |       |   |   +---dom-utils
+|   |       |   |   +---modifiers
+|   |       |   |   \---utils
+|   |       |   \---umd
+|   |       \---lib
+|   |           +---dom-utils
+|   |           +---modifiers
+|   |           \---utils
+|   +---@rolldown
+|   |   +---binding-win32-x64-msvc
+|   |   \---pluginutils
+|   |       \---dist
+|   |           \---filter
+|   +---@types
+|   |   +---esrecurse
+|   |   +---estree
+|   |   +---json-schema
+|   |   +---node
+|   |   |   +---assert
+|   |   |   +---dns
+|   |   |   +---fs
+|   |   |   +---inspector
+|   |   |   +---path
+|   |   |   +---readline
+|   |   |   +---stream
+|   |   |   +---test
+|   |   |   +---timers
+|   |   |   +---ts5.6
+|   |   |   |   \---compatibility
+|   |   |   +---ts5.7
+|   |   |   |   \---compatibility
+|   |   |   +---util
+|   |   |   +---web-globals
+|   |   |   \---zlib
+|   |   +---pako
+|   |   +---raf
+|   |   +---react
+|   |   |   \---ts5.0
+|   |   +---react-dom
+|   |   |   \---test-utils
+|   |   \---trusted-types
+|   |       \---lib
+|   +---@vitejs
+|   |   \---plugin-react
+|   |       +---dist
+|   |       \---types
+|   +---accepts
+|   +---acorn
+|   |   +---bin
+|   |   \---dist
+|   +---acorn-jsx
+|   +---adler-32
+|   |   \---types
+|   +---ajv
+|   |   +---dist
+|   |   +---lib
+|   |   |   +---compile
+|   |   |   +---dot
+|   |   |   +---dotjs
+|   |   |   \---refs
+|   |   \---scripts
+|   +---anymatch
+|   |   \---node_modules
+|   |       \---picomatch
+|   |           \---lib
+|   +---aws-ssl-profiles
+|   |   \---lib
+|   |       +---@types
+|   |       \---profiles
+|   |           \---ca
+|   +---balanced-match
+|   |   \---dist
+|   |       +---commonjs
+|   |       \---esm
+|   +---base64-arraybuffer
+|   |   \---dist
+|   |       +---lib
+|   |       \---types
+|   +---baseline-browser-mapping
+|   |   \---dist
+|   +---binary-extensions
+|   +---body-parser
+|   |   \---lib
+|   |       \---types
+|   +---bootstrap
+|   |   +---dist
+|   |   |   +---css
+|   |   |   \---js
+|   |   +---js
+|   |   |   +---dist
+|   |   |   |   +---dom
+|   |   |   |   \---util
+|   |   |   \---src
+|   |   |       +---dom
+|   |   |       \---util
+|   |   \---scss
+|   |       +---forms
+|   |       +---helpers
+|   |       +---mixins
+|   |       +---utilities
+|   |       \---vendor
+|   +---bootstrap-icons
+|   |   +---font
+|   |   |   \---fonts
+|   |   \---icons
+|   +---brace-expansion
+|   |   \---dist
+|   |       +---commonjs
+|   |       \---esm
+|   +---braces
+|   |   \---lib
+|   +---browserslist
+|   +---bytes
+|   +---cacheable
+|   |   \---dist
+|   +---call-bind-apply-helpers
+|   |   +---.github
+|   |   \---test
+|   +---call-bound
+|   |   +---.github
+|   |   \---test
+|   +---caniuse-lite
+|   |   +---data
+|   |   |   +---features
+|   |   |   \---regions
+|   |   \---dist
+|   |       +---lib
+|   |       \---unpacker
+|   +---canvg
+|   |   \---lib
+|   |       +---Document
+|   |       +---presets
+|   |       +---Transform
+|   |       \---util
+|   +---cfb
+|   |   +---dist
+|   |   \---types
+|   +---chokidar
+|   |   +---lib
+|   |   +---node_modules
+|   |   |   \---glob-parent
+|   |   \---types
+|   +---codepage
+|   |   +---bits
+|   |   +---dist
+|   |   \---types
+|   +---content-disposition
+|   |   \---dist
+|   +---content-type
+|   |   \---dist
+|   +---convert-source-map
+|   +---cookie
+|   |   \---dist
+|   +---cookie-signature
+|   +---core-js
+|   |   +---actual
+|   |   |   +---array
+|   |   |   |   \---virtual
+|   |   |   +---array-buffer
+|   |   |   +---async-disposable-stack
+|   |   |   +---async-iterator
+|   |   |   +---data-view
+|   |   |   +---date
+|   |   |   +---disposable-stack
+|   |   |   +---dom-collections
+|   |   |   +---dom-exception
+|   |   |   +---error
+|   |   |   +---function
+|   |   |   |   \---virtual
+|   |   |   +---instance
+|   |   |   +---iterator
+|   |   |   +---json
+|   |   |   +---map
+|   |   |   +---math
+|   |   |   +---number
+|   |   |   |   \---virtual
+|   |   |   +---object
+|   |   |   +---promise
+|   |   |   +---reflect
+|   |   |   +---regexp
+|   |   |   +---set
+|   |   |   +---string
+|   |   |   |   \---virtual
+|   |   |   +---symbol
+|   |   |   +---typed-array
+|   |   |   +---url
+|   |   |   +---url-search-params
+|   |   |   +---weak-map
+|   |   |   \---weak-set
+|   |   +---es
+|   |   |   +---array
+|   |   |   |   \---virtual
+|   |   |   +---array-buffer
+|   |   |   +---async-disposable-stack
+|   |   |   +---async-iterator
+|   |   |   +---data-view
+|   |   |   +---date
+|   |   |   +---disposable-stack
+|   |   |   +---error
+|   |   |   +---function
+|   |   |   |   \---virtual
+|   |   |   +---instance
+|   |   |   +---iterator
+|   |   |   +---json
+|   |   |   +---map
+|   |   |   +---math
+|   |   |   +---number
+|   |   |   |   \---virtual
+|   |   |   +---object
+|   |   |   +---promise
+|   |   |   +---reflect
+|   |   |   +---regexp
+|   |   |   +---set
+|   |   |   +---string
+|   |   |   |   \---virtual
+|   |   |   +---symbol
+|   |   |   +---typed-array
+|   |   |   +---weak-map
+|   |   |   \---weak-set
+|   |   +---features
+|   |   |   +---array
+|   |   |   |   \---virtual
+|   |   |   +---array-buffer
+|   |   |   +---async-disposable-stack
+|   |   |   +---async-iterator
+|   |   |   +---bigint
+|   |   |   +---data-view
+|   |   |   +---date
+|   |   |   +---disposable-stack
+|   |   |   +---dom-collections
+|   |   |   +---dom-exception
+|   |   |   +---error
+|   |   |   +---function
+|   |   |   |   \---virtual
+|   |   |   +---instance
+|   |   |   +---iterator
+|   |   |   +---json
+|   |   |   +---map
+|   |   |   +---math
+|   |   |   +---number
+|   |   |   |   \---virtual
+|   |   |   +---object
+|   |   |   +---observable
+|   |   |   +---promise
+|   |   |   +---reflect
+|   |   |   +---regexp
+|   |   |   +---set
+|   |   |   +---string
+|   |   |   |   \---virtual
+|   |   |   +---symbol
+|   |   |   +---typed-array
+|   |   |   +---url
+|   |   |   +---url-search-params
+|   |   |   +---weak-map
+|   |   |   \---weak-set
+|   |   +---full
+|   |   |   +---array
+|   |   |   |   \---virtual
+|   |   |   +---array-buffer
+|   |   |   +---async-disposable-stack
+|   |   |   +---async-iterator
+|   |   |   +---bigint
+|   |   |   +---data-view
+|   |   |   +---date
+|   |   |   +---disposable-stack
+|   |   |   +---dom-collections
+|   |   |   +---dom-exception
+|   |   |   +---error
+|   |   |   +---function
+|   |   |   |   \---virtual
+|   |   |   +---instance
+|   |   |   +---iterator
+|   |   |   +---json
+|   |   |   +---map
+|   |   |   +---math
+|   |   |   +---number
+|   |   |   |   \---virtual
+|   |   |   +---object
+|   |   |   +---observable
+|   |   |   +---promise
+|   |   |   +---reflect
+|   |   |   +---regexp
+|   |   |   +---set
+|   |   |   +---string
+|   |   |   |   \---virtual
+|   |   |   +---symbol
+|   |   |   +---typed-array
+|   |   |   +---url
+|   |   |   +---url-search-params
+|   |   |   +---weak-map
+|   |   |   \---weak-set
+|   |   +---internals
+|   |   +---modules
+|   |   +---proposals
+|   |   +---stable
+|   |   |   +---array
+|   |   |   |   \---virtual
+|   |   |   +---array-buffer
+|   |   |   +---async-disposable-stack
+|   |   |   +---async-iterator
+|   |   |   +---data-view
+|   |   |   +---date
+|   |   |   +---disposable-stack
+|   |   |   +---dom-collections
+|   |   |   +---dom-exception
+|   |   |   +---error
+|   |   |   +---function
+|   |   |   |   \---virtual
+|   |   |   +---instance
+|   |   |   +---iterator
+|   |   |   +---json
+|   |   |   +---map
+|   |   |   +---math
+|   |   |   +---number
+|   |   |   |   \---virtual
+|   |   |   +---object
+|   |   |   +---promise
+|   |   |   +---reflect
+|   |   |   +---regexp
+|   |   |   +---set
+|   |   |   +---string
+|   |   |   |   \---virtual
+|   |   |   +---symbol
+|   |   |   +---typed-array
+|   |   |   +---url
+|   |   |   +---url-search-params
+|   |   |   +---weak-map
+|   |   |   \---weak-set
+|   |   +---stage
+|   |   \---web
+|   +---cors
+|   |   \---lib
+|   +---crc-32
+|   |   +---bin
+|   |   \---types
+|   +---cross-spawn
+|   |   \---lib
+|   |       \---util
+|   +---css-line-break
+|   |   \---dist
+|   |       +---lib
+|   |       \---types
+|   +---csstype
+|   +---datatables.net
+|   |   +---js
+|   |   \---types
+|   +---datatables.net-bs5
+|   |   +---css
+|   |   +---js
+|   |   \---types
+|   +---datatables.net-react
+|   |   \---dist
+|   |       \---types
+|   |           \---components
+|   |               \---DataTable
+|   +---debug
+|   |   \---src
+|   +---deep-is
+|   |   +---example
+|   |   \---test
+|   +---depd
+|   |   \---lib
+|   |       \---browser
+|   +---detect-libc
+|   |   \---lib
+|   +---dompurify
+|   |   +---dist
+|   |   \---src
+|   +---dotenv
+|   |   \---dist
+|   +---dunder-proto
+|   |   +---.github
+|   |   \---test
+|   +---ee-first
+|   +---electron-to-chromium
+|   +---encodeurl
+|   +---es-define-property
+|   |   +---.github
+|   |   \---test
+|   +---es-errors
+|   |   +---.github
+|   |   \---test
+|   +---es-object-atoms
+|   |   +---.github
+|   |   \---test
+|   +---escalade
+|   |   +---dist
+|   |   \---sync
+|   +---escape-html
+|   +---escape-string-regexp
+|   +---eslint
+|   |   +---bin
+|   |   +---conf
+|   |   +---lib
+|   |   |   +---cli-engine
+|   |   |   |   \---formatters
+|   |   |   +---config
+|   |   |   +---eslint
+|   |   |   +---languages
+|   |   |   |   \---js
+|   |   |   |       \---source-code
+|   |   |   |           \---token-store
+|   |   |   +---linter
+|   |   |   |   \---code-path-analysis
+|   |   |   +---rule-tester
+|   |   |   +---rules
+|   |   |   |   \---utils
+|   |   |   |       \---unicode
+|   |   |   +---services
+|   |   |   +---shared
+|   |   |   \---types
+|   |   \---messages
+|   +---eslint-plugin-react-hooks
+|   |   \---cjs
+|   +---eslint-plugin-react-refresh
+|   +---eslint-scope
+|   |   +---dist
+|   |   \---lib
+|   +---eslint-visitor-keys
+|   |   +---dist
+|   |   \---lib
+|   +---espree
+|   |   +---dist
+|   |   \---lib
+|   +---esquery
+|   |   \---dist
+|   +---esrecurse
+|   +---estraverse
+|   +---esutils
+|   |   \---lib
+|   +---etag
+|   +---express
+|   |   +---lib
+|   |   \---node_modules
+|   |       \---cookie
+|   +---fast-deep-equal
+|   |   \---es6
+|   +---fast-json-stable-stringify
+|   |   +---.github
+|   |   +---benchmark
+|   |   +---example
+|   |   \---test
+|   +---fast-levenshtein
+|   +---fast-png
+|   |   +---lib
+|   |   |   \---helpers
+|   |   +---lib-esm
+|   |   |   \---helpers
+|   |   \---src
+|   |       \---helpers
+|   +---fdir
+|   |   \---dist
+|   +---fflate
+|   |   +---esm
+|   |   +---lib
+|   |   \---umd
+|   +---file-entry-cache
+|   |   \---dist
+|   +---fill-range
+|   +---finalhandler
+|   +---find-up
+|   +---flat-cache
+|   |   \---dist
+|   +---flatted
+|   |   +---cjs
+|   |   +---esm
+|   |   +---golang
+|   |   |   \---pkg
+|   |   |       \---flatted
+|   |   +---php
+|   |   +---python
+|   |   \---types
+|   +---forwarded
+|   +---frac
+|   |   +---dist
+|   |   \---types
+|   +---fresh
+|   +---function-bind
+|   |   +---.github
+|   |   \---test
+|   +---generate-function
+|   +---gensync
+|   |   \---test
+|   +---get-intrinsic
+|   |   +---.github
+|   |   \---test
+|   +---get-proto
+|   |   +---.github
+|   |   \---test
+|   +---glob-parent
+|   +---globals
+|   +---gopd
+|   |   +---.github
+|   |   \---test
+|   +---has-flag
+|   +---has-symbols
+|   |   +---.github
+|   |   \---test
+|   |       \---shams
+|   +---hashery
+|   |   \---dist
+|   |       +---browser
+|   |       \---node
+|   +---hasown
+|   |   \---.github
+|   +---hermes-estree
+|   |   \---dist
+|   |       \---generated
+|   +---hermes-parser
+|   |   \---dist
+|   |       +---babel
+|   |       +---estree
+|   |       +---generated
+|   |       +---transform
+|   |       +---traverse
+|   |       \---utils
+|   +---hookified
+|   |   \---dist
+|   |       +---browser
+|   |       \---node
+|   +---html2canvas
+|   |   \---dist
+|   |       +---lib
+|   |       |   +---core
+|   |       |   |   +---__mocks__
+|   |       |   |   \---__tests__
+|   |       |   +---css
+|   |       |   |   +---layout
+|   |       |   |   |   \---__mocks__
+|   |       |   |   +---property-descriptors
+|   |       |   |   |   \---__tests__
+|   |       |   |   +---syntax
+|   |       |   |   |   \---__tests__
+|   |       |   |   \---types
+|   |       |   |       +---functions
+|   |       |   |       |   \---__tests__
+|   |       |   |       \---__tests__
+|   |       |   +---dom
+|   |       |   |   +---elements
+|   |       |   |   +---replaced-elements
+|   |       |   |   \---__mocks__
+|   |       |   +---render
+|   |       |   |   \---canvas
+|   |       |   \---__tests__
+|   |       \---types
+|   |           +---core
+|   |           |   +---__mocks__
+|   |           |   \---__tests__
+|   |           +---css
+|   |           |   +---layout
+|   |           |   |   \---__mocks__
+|   |           |   +---property-descriptors
+|   |           |   |   \---__tests__
+|   |           |   +---syntax
+|   |           |   |   \---__tests__
+|   |           |   \---types
+|   |           |       +---functions
+|   |           |       |   \---__tests__
+|   |           |       \---__tests__
+|   |           +---dom
+|   |           |   +---elements
+|   |           |   +---replaced-elements
+|   |           |   \---__mocks__
+|   |           +---render
+|   |           |   \---canvas
+|   |           \---__tests__
+|   +---http-errors
+|   +---iconv-lite
+|   |   +---encodings
+|   |   |   \---tables
+|   |   +---lib
+|   |   |   \---helpers
+|   |   \---types
+|   +---ignore
+|   +---ignore-by-default
+|   +---imurmurhash
+|   +---inherits
+|   +---iobuffer
+|   |   +---lib
+|   |   +---lib-esm
+|   |   \---src
+|   +---ipaddr.js
+|   |   \---lib
+|   +---is-binary-path
+|   +---is-extglob
+|   +---is-glob
+|   +---is-number
+|   +---is-promise
+|   +---is-property
+|   +---isexe
+|   |   \---test
+|   +---js-tokens
+|   +---jsesc
+|   |   +---bin
+|   |   \---man
+|   +---json-schema-traverse
+|   |   \---spec
+|   |       \---fixtures
+|   +---json-stable-stringify-without-jsonify
+|   |   +---example
+|   |   \---test
+|   +---json5
+|   |   +---dist
+|   |   \---lib
+|   +---jspdf
+|   |   +---dist
+|   |   \---types
+|   +---jspdf-autotable
+|   |   \---dist
+|   +---keyv
+|   |   \---dist
+|   +---levn
+|   |   \---lib
+|   +---lightningcss
+|   |   \---node
+|   +---lightningcss-win32-x64-msvc
+|   +---locate-path
+|   +---long
+|   |   \---umd
+|   +---loose-envify
+|   +---lru-cache
+|   +---lru.min
+|   |   +---browser
+|   |   \---lib
+|   +---math-intrinsics
+|   |   +---.github
+|   |   +---constants
+|   |   \---test
+|   +---media-typer
+|   +---merge-descriptors
+|   +---mime-db
+|   +---mime-types
+|   +---minimatch
+|   |   \---dist
+|   |       +---commonjs
+|   |       \---esm
+|   +---ms
+|   +---mysql2
+|   |   +---lib
+|   |   |   +---auth_plugins
+|   |   |   +---base
+|   |   |   +---commands
+|   |   |   +---constants
+|   |   |   +---packets
+|   |   |   +---parsers
+|   |   |   \---promise
+|   |   \---typings
+|   |       \---mysql
+|   |           \---lib
+|   |               +---constants
+|   |               +---parsers
+|   |               \---protocol
+|   |                   +---packets
+|   |                   |   \---params
+|   |                   \---sequences
+|   |                       \---promise
+|   +---named-placeholders
+|   +---nanoid
+|   |   +---async
+|   |   +---bin
+|   |   +---non-secure
+|   |   \---url-alphabet
+|   +---natural-compare
+|   +---negotiator
+|   |   \---lib
+|   +---node-releases
+|   |   \---data
+|   |       +---processed
+|   |       \---release-schedule
+|   +---nodemon
+|   |   +---bin
+|   |   +---doc
+|   |   |   \---cli
+|   |   +---lib
+|   |   |   +---cli
+|   |   |   +---config
+|   |   |   +---help
+|   |   |   +---monitor
+|   |   |   +---rules
+|   |   |   \---utils
+|   |   \---node_modules
+|   |       +---.bin
+|   |       \---semver
+|   |           +---bin
+|   |           +---classes
+|   |           +---functions
+|   |           +---internal
+|   |           \---ranges
+|   +---normalize-path
+|   +---object-assign
+|   +---object-inspect
+|   |   +---.github
+|   |   +---example
+|   |   \---test
+|   |       \---browser
+|   +---on-finished
+|   +---once
+|   +---optionator
+|   |   \---lib
+|   +---p-limit
+|   +---p-locate
+|   +---pako
+|   |   +---dist
+|   |   \---lib
+|   |       +---utils
+|   |       \---zlib
+|   +---parseurl
+|   +---path-exists
+|   +---path-key
+|   +---path-to-regexp
+|   |   \---dist
+|   +---performance-now
+|   |   +---lib
+|   |   +---src
+|   |   \---test
+|   |       \---scripts
+|   +---picocolors
+|   +---picomatch
+|   |   \---lib
+|   +---postcss
+|   |   \---lib
+|   +---prelude-ls
+|   |   \---lib
+|   +---prettier
+|   |   +---bin
+|   |   +---internal
+|   |   \---plugins
+|   +---prop-types
+|   |   \---lib
+|   +---proxy-addr
+|   +---pstree.remy
+|   |   +---lib
+|   |   \---tests
+|   |       \---fixtures
+|   +---punycode
+|   +---qified
+|   |   +---dist
+|   |   \---node_modules
+|   |       \---hookified
+|   |           \---dist
+|   |               +---browser
+|   |               \---node
+|   +---qs
+|   |   +---.github
+|   |   +---dist
+|   |   +---lib
+|   |   \---test
+|   +---raf
+|   +---range-parser
+|   +---raw-body
+|   +---react
+|   |   \---cjs
+|   +---react-bootstrap-icons
+|   |   +---build
+|   |   \---dist
+|   |       \---icons
+|   +---react-dom
+|   |   \---cjs
+|   +---react-is
+|   |   +---cjs
+|   |   \---umd
+|   +---react-router
+|   |   +---dist
+|   |   |   +---development
+|   |   |   |   \---lib
+|   |   |   |       \---types
+|   |   |   \---production
+|   |   |       \---lib
+|   |   |           \---types
+|   |   \---docs
+|   |       +---explanation
+|   |       +---how-to
+|   |       +---start
+|   |       |   +---data
+|   |       |   +---declarative
+|   |       |   \---framework
+|   |       \---upgrading
+|   +---react-router-dom
+|   |   \---dist
+|   +---readdirp
+|   |   \---node_modules
+|   |       \---picomatch
+|   |           \---lib
+|   +---regenerator-runtime
+|   +---rgbcolor
+|   +---rolldown
+|   |   +---bin
+|   |   \---dist
+|   |       \---shared
+|   +---router
+|   |   \---lib
+|   +---safer-buffer
+|   +---scheduler
+|   |   \---cjs
+|   +---semver
+|   |   \---bin
+|   +---send
+|   +---serve-static
+|   +---set-cookie-parser
+|   |   \---lib
+|   +---setprototypeof
+|   |   \---test
+|   +---shebang-command
+|   +---shebang-regex
+|   +---side-channel
+|   |   +---.github
+|   |   \---test
+|   +---side-channel-list
+|   |   +---.github
+|   |   \---test
+|   +---side-channel-map
+|   |   +---.github
+|   |   \---test
+|   +---side-channel-weakmap
+|   |   +---.github
+|   |   \---test
+|   +---simple-update-notifier
+|   |   +---build
+|   |   +---node_modules
+|   |   |   +---.bin
+|   |   |   \---semver
+|   |   |       +---bin
+|   |   |       +---classes
+|   |   |       +---functions
+|   |   |       +---internal
+|   |   |       \---ranges
+|   |   \---src
+|   +---source-map-js
+|   |   \---lib
+|   +---sql-escaper
+|   |   \---lib
+|   +---ssf
+|   |   \---types
+|   +---stackblur-canvas
+|   |   +---dist
+|   |   \---src
+|   +---statuses
+|   +---supports-color
+|   +---svg-pathdata
+|   |   +---lib
+|   |   \---src
+|   +---sweetalert2
+|   |   +---dist
+|   |   +---src
+|   |   |   +---instanceMethods
+|   |   |   +---staticMethods
+|   |   |   \---utils
+|   |   |       \---dom
+|   |   |           \---renderers
+|   |   \---themes
+|   +---text-segmentation
+|   |   \---dist
+|   |       +---lib
+|   |       \---types
+|   +---tinyglobby
+|   |   \---dist
+|   +---to-regex-range
+|   +---toidentifier
+|   +---touch
+|   |   \---bin
+|   +---type-check
+|   |   \---lib
+|   +---type-is
+|   +---undefsafe
+|   |   +---.github
+|   |   |   \---workflows
+|   |   \---lib
+|   +---undici-types
+|   +---unpipe
+|   +---update-browserslist-db
+|   +---uri-js
+|   |   \---dist
+|   |       +---es5
+|   |       \---esnext
+|   |           \---schemes
+|   +---utrie
+|   |   \---dist
+|   |       +---lib
+|   |       \---types
+|   +---vary
+|   +---vite
+|   |   +---bin
+|   |   +---dist
+|   |   |   +---client
+|   |   |   \---node
+|   |   |       \---chunks
+|   |   +---misc
+|   |   \---types
+|   |       \---internal
+|   +---which
+|   |   \---bin
+|   +---wmf
+|   |   \---dist
+|   +---word
+|   +---word-wrap
+|   +---wrappy
+|   +---xlsx
+|   |   +---bin
+|   |   +---dist
+|   |   \---types
+|   +---yallist
+|   +---yocto-queue
+|   +---zod
+|   |   +---locales
+|   |   +---mini
+|   |   +---src
+|   |   |   +---locales
+|   |   |   +---mini
+|   |   |   +---v3
+|   |   |   |   +---benchmarks
+|   |   |   |   +---helpers
+|   |   |   |   +---locales
+|   |   |   |   \---tests
+|   |   |   +---v4
+|   |   |   |   +---classic
+|   |   |   |   |   \---tests
+|   |   |   |   +---core
+|   |   |   |   |   \---tests
+|   |   |   |   |       \---locales
+|   |   |   |   +---locales
+|   |   |   |   \---mini
+|   |   |   |       \---tests
+|   |   |   \---v4-mini
+|   |   +---v3
+|   |   |   +---helpers
+|   |   |   \---locales
+|   |   +---v4
+|   |   |   +---classic
+|   |   |   +---core
+|   |   |   +---locales
+|   |   |   \---mini
+|   |   \---v4-mini
+|   \---zod-validation-error
+|       +---v3
+|       \---v4
++---public
+\---src
+    +---admin
+    |   +---auth
+    |   +---data
+    |   \---modules
+    |       +---Accesses
+    |       +---Clients
+    |       +---Dashboard
+    |       +---Login
+    |       +---Products
+    |       +---Requests
+    |       +---Services
+    |       \---Users
+    +---assets
+    |   +---fonts
+    |   \---img
+    |       \---product
+    +---components
+    |   +---CartDrawer
+    |   +---ClientAccessModal
+    |   +---Footer
+    |   +---Navbar
+    |   \---ScrollToTop
+    +---context
+    +---data
+    +---pages
+    |   +---About
+    |   +---Catalog
+    |   +---Checkout
+    |   +---Contact
+    |   +---HelpCenter
+    |   +---Home
+    |   \---Services
+    +---styles
+    |   \---components
+    \---utils

@@ -1,27 +1,26 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { products } from '@/data/products'
+import { useCatalog } from '@/data/catalogApi'
 
-const STORAGE_KEY = 'filumcoat_cart'
+// v2: las líneas ahora guardan la referencia real de la variante.
+const STORAGE_KEY = 'filumcoat_cart_v2'
 const CartContext = createContext(null)
-
-const getStock = (product, presentation) =>
-  product.stockByPresentation?.[presentation] ?? product.stock
-
-const lineKey = (productId, presentation) => `${productId}__${presentation}`
 
 function loadStoredLines() {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-    return Array.isArray(parsed) ? parsed : []
+    return Array.isArray(parsed)
+      ? parsed.filter((l) => l && typeof l.referencia === 'string' && l.quantity > 0)
+      : []
   } catch {
     return []
   }
 }
 
 export function CartProvider({ children }) {
-  // Cada línea: { productId, presentation, quantity }
+  // Cada línea: { referencia, quantity }  (referencia = varp_referencia, única)
   const [lines, setLines] = useState(loadStoredLines)
   const [isOpen, setIsOpen] = useState(false)
+  const { products } = useCatalog()
 
   useEffect(() => {
     try {
@@ -31,25 +30,44 @@ export function CartProvider({ children }) {
     }
   }, [lines])
 
+  // referencia -> { product, variant }
+  const variantIndex = useMemo(() => {
+    const index = new Map()
+    products.forEach((product) =>
+      product.variants.forEach((variant) => index.set(variant.referencia, { product, variant })),
+    )
+    return index
+  }, [products])
+
+  // Si una variante ya no existe en el catálogo (inactiva, borrada), se quita del carrito.
+  useEffect(() => {
+    if (variantIndex.size === 0) return
+    setLines((prev) => {
+      const next = prev.filter((l) => variantIndex.has(l.referencia))
+      return next.length === prev.length ? prev : next
+    })
+  }, [variantIndex])
+
   // Se enriquece con los datos del catálogo (así nunca quedan fotos/nombres viejos)
   const items = useMemo(
     () =>
       lines.flatMap((line) => {
-        const product = products.find((p) => p.id === line.productId)
-        if (!product) return []
+        const found = variantIndex.get(line.referencia)
+        if (!found) return []
+        const { product, variant } = found
         return [
           {
-            key: lineKey(line.productId, line.presentation),
+            key: line.referencia,
             productId: product.id,
-            sku: product.sku,
+            sku: variant.referencia,
             name: product.name,
-            image: product.image,
-            presentation: line.presentation,
+            image: variant.images[0] ?? product.image,
+            presentation: variant.presentation,
             quantity: line.quantity,
           },
         ]
       }),
-    [lines],
+    [lines, variantIndex],
   )
 
   const itemCount = items.length
@@ -58,14 +76,12 @@ export function CartProvider({ children }) {
   const openCart = useCallback(() => setIsOpen(true), [])
   const closeCart = useCallback(() => setIsOpen(false), [])
 
-  const addItem = ({ productId, presentation, quantity }) => {
-    const product = products.find((p) => p.id === productId)
-    if (!product) return { ok: false, reason: 'not-found' }
+  const addItem = ({ referencia, quantity }) => {
+    const found = variantIndex.get(referencia)
+    if (!found) return { ok: false, reason: 'not-found' }
 
-    const stock = getStock(product, presentation)
-    const existing = lines.find(
-      (l) => l.productId === productId && l.presentation === presentation,
-    )
+    const stock = found.variant.stock
+    const existing = lines.find((l) => l.referencia === referencia)
     const alreadyInCart = existing?.quantity ?? 0
 
     if (alreadyInCart + quantity > stock) {
@@ -74,18 +90,14 @@ export function CartProvider({ children }) {
 
     setLines((prev) =>
       existing
-        ? prev.map((l) =>
-            l.productId === productId && l.presentation === presentation
-              ? { ...l, quantity: l.quantity + quantity }
-              : l,
-          )
-        : [...prev, { productId, presentation, quantity }],
+        ? prev.map((l) => (l.referencia === referencia ? { ...l, quantity: l.quantity + quantity } : l))
+        : [...prev, { referencia, quantity }],
     )
     return { ok: true }
   }
 
   const removeItem = useCallback((key) => {
-    setLines((prev) => prev.filter((l) => lineKey(l.productId, l.presentation) !== key))
+    setLines((prev) => prev.filter((l) => l.referencia !== key))
   }, [])
 
   const clearCart = useCallback(() => setLines([]), [])

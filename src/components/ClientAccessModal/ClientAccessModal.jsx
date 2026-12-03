@@ -13,7 +13,8 @@ async function validarCodigoEnServidor(codigo) {
   });
   const datos = await respuesta.json().catch(() => ({}));
   if (!respuesta.ok) throw new Error(datos.mensaje || "Código no válido.");
-  return datos.cliente;
+  // El backend devuelve { token, cliente }: guardamos ambos.
+  return { cliente: datos.cliente, token: datos.token };
 }
 
 export default function ClientAccessModal() {
@@ -51,8 +52,8 @@ export default function ClientAccessModal() {
   }
 
   try {
-    const cliente = await validarCodigoEnServidor(clean)
-    login(cliente)    
+    const { cliente, token } = await validarCodigoEnServidor(clean)
+    login(cliente, token)
     closeAccess()
   } catch (e) {
     setError(e.message)
