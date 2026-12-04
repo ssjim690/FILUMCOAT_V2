@@ -19,9 +19,8 @@ const accessesRoutes = require("./routes/accesses");
 const solicitudesRoutes = require("./routes/solicitudes");
 const productsRoutes = require("./routes/products");
 const variantsRoutes = require("./routes/variants");
-
 const usersRoutes = require("./routes/users");
-
+const serviceOrdersRoutes = require("./routes/serviceOrders");
 
 const app = express();
 
@@ -44,6 +43,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/clients", clientsRoutes);
 app.use("/api/services", servicesRoutes);
+app.use("/api/service-orders", serviceOrdersRoutes);
 app.use("/api/products", productsRoutes);
 app.use("/api/variants", variantsRoutes);
 
