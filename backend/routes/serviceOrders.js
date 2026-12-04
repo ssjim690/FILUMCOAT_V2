@@ -368,13 +368,280 @@ router.post("/", async (req, res) => {
         if (conn) {
             if (lockAdquirido) {
                 try {
-                    await conn.execute("SELECT RELEASE_LOCK(?)", ["filumcoat_service_order_consecutive"]);
+                    await conn.execute("SELECT RELEASE_LOCK(?)", ["filumcoat_service_order_consecutivo"]);
                 } catch (_) {
                     // No impedir la liberación de la conexión.
                 }
             }
             conn.release();
         }
+    }
+});
+
+// PUT: editar una orden de servicio existente.
+router.put("/:id", async (req, res) => {
+    let conn;
+
+    try {
+        const idOrden = parsePositiveId(req.params.id, "La orden");
+        const body = req.body || {};
+        const idCliente = parsePositiveId(
+            body.oser_id_cliente ?? body.cli_id_cliente ?? body.clienteId ?? body.cliente,
+            "El cliente"
+        );
+        const idServicio = parsePositiveId(
+            body.oser_id_servicio ?? body.serv_id_servicio ?? body.servicioId ?? body.servicio,
+            "El servicio"
+        );
+        const descuento = parseIntegerInRange(
+            body.oser_descuento ?? body.descuento ?? 0,
+            0,
+            100,
+            "El descuento"
+        );
+
+        const fecha = validarFecha(
+            body.oser_fecha_registro ?? body.fecha ?? body.fecha_registro
+        );
+
+        const notasValue = body.oser_notas ?? body.notas;
+        const notas = notasValue === undefined || notasValue === null
+            ? null
+            : String(notasValue).trim() || null;
+
+        if (notas && notas.length > 500) {
+            return res.status(400).json({ mensaje: "Las notas no pueden superar los 500 caracteres." });
+        }
+
+        const detalles = body.detalles ?? body.detalles_orden;
+        if (!Array.isArray(detalles)) {
+            return res.status(400).json({ mensaje: "Debes enviar la lista completa de detalles." });
+        }
+
+        let subtotalOrdenCents = 0;
+        const detallesCalculados = [];
+
+        for (let indice = 0; indice < detalles.length; indice += 1) {
+            const detalle = detalles[indice] || {};
+            const nombre = String(
+                detalle.deto_nombre_producto ?? detalle.nombre_pieza ?? detalle.nombre ?? ""
+            ).trim();
+
+            if (!nombre) {
+                return res.status(400).json({ mensaje: `El detalle ${indice + 1} debe tener nombre de pieza.` });
+            }
+            if (nombre.length > 150) {
+                return res.status(400).json({ mensaje: `El nombre de la pieza ${indice + 1} no puede superar los 150 caracteres.` });
+            }
+
+            let idDetalle = null;
+            const valorIdDetalle = detalle.deto_id_detalle_orden ?? detalle.id_detalle ?? detalle.id;
+            if (valorIdDetalle !== undefined && valorIdDetalle !== null && String(valorIdDetalle).trim() !== "") {
+                idDetalle = parsePositiveId(valorIdDetalle, `El ID del detalle ${indice + 1}`);
+            }
+
+            const cantidad = parseOptionalQuantity(detalle.deto_cantidad ?? detalle.cantidad);
+            const valorUnitario = parseMoneyToCents(
+                detalle.deto_valor_unitario ?? detalle.valor_unitario,
+                `El valor unitario del detalle ${indice + 1}`,
+                true
+            );
+
+            let subtotalDetalleCents;
+            if (cantidad !== null && valorUnitario !== null) {
+                subtotalDetalleCents = cantidad * valorUnitario;
+                if (!Number.isSafeInteger(subtotalDetalleCents) || subtotalDetalleCents > 9999999999) {
+                    return res.status(400).json({ mensaje: `El subtotal del detalle ${indice + 1} excede el límite permitido.` });
+                }
+            } else {
+                subtotalDetalleCents = parseMoneyToCents(
+                    detalle.deto_subtotal ?? detalle.subtotal,
+                    `El subtotal manual del detalle ${indice + 1}`
+                );
+            }
+
+            subtotalOrdenCents += subtotalDetalleCents;
+            if (!Number.isSafeInteger(subtotalOrdenCents) || subtotalOrdenCents > 9999999999) {
+                return res.status(400).json({ mensaje: "El subtotal de la orden excede el límite permitido." });
+            }
+
+            detallesCalculados.push({
+                idDetalle,
+                nombre,
+                cantidad,
+                valorUnitario,
+                subtotalDetalleCents,
+            });
+        }
+
+        const descuentoCents = roundPercentageCents(subtotalOrdenCents, descuento);
+        const baseIvaCents = subtotalOrdenCents - descuentoCents;
+        const ivaCents = roundPercentageCents(baseIvaCents, 19);
+        const totalCents = baseIvaCents + ivaCents;
+
+        conn = await conexion.getConnection();
+        await conn.execute("SET @usuario_id = ?", [Number(req.user.id)]);
+        await conn.beginTransaction();
+
+        const [ordenes] = await conn.execute(`
+            SELECT oser_id_orden_servicio
+            FROM orden_servicio
+            WHERE oser_id_orden_servicio = ?
+            FOR UPDATE
+        `, [idOrden]);
+
+        if (ordenes.length === 0) {
+            await conn.rollback();
+            return res.status(404).json({ mensaje: "Orden de servicio no encontrada." });
+        }
+
+        const [existenciaCliente] = await conn.execute(
+            "SELECT cli_id_cliente FROM cliente WHERE cli_id_cliente = ?",
+            [idCliente]
+        );
+        if (existenciaCliente.length === 0) {
+            await conn.rollback();
+            return res.status(404).json({ mensaje: "Cliente no encontrado." });
+        }
+
+        const [existenciaServicio] = await conn.execute(
+            "SELECT serv_id_servicio FROM servicio WHERE serv_id_servicio = ?",
+            [idServicio]
+        );
+        if (existenciaServicio.length === 0) {
+            await conn.rollback();
+            return res.status(404).json({ mensaje: "Servicio no encontrado." });
+        }
+
+        const [detallesExistentes] = await conn.execute(`
+            SELECT deto_id_detalle_orden
+            FROM detalle_orden
+            WHERE deto_id_orden_servicio = ?
+            FOR UPDATE
+        `, [idOrden]);
+
+        const idsExistentes = new Set(detallesExistentes.map((detalle) => detalle.deto_id_detalle_orden));
+        const idsEnviados = new Set();
+
+        for (const detalle of detallesCalculados) {
+            if (detalle.idDetalle === null) continue;
+
+            if (idsEnviados.has(detalle.idDetalle)) {
+                await conn.rollback();
+                return res.status(400).json({ mensaje: "La lista contiene un ID de detalle repetido." });
+            }
+            idsEnviados.add(detalle.idDetalle);
+
+            if (!idsExistentes.has(detalle.idDetalle)) {
+                await conn.rollback();
+                return res.status(400).json({ mensaje: "Uno o más IDs de detalle no pertenecen a esta orden." });
+            }
+        }
+
+        await conn.execute(`
+            UPDATE orden_servicio SET
+                oser_id_cliente = ?,
+                oser_id_servicio = ?,
+                oser_fecha_registro = ?,
+                oser_notas = ?,
+                oser_descuento = ?,
+                oser_subtotal = ?,
+                oser_iva = ?,
+                oser_total = ?
+            WHERE oser_id_orden_servicio = ?
+        `, [
+            idCliente,
+            idServicio,
+            fecha,
+            notas,
+            descuento,
+            centsToDecimal(subtotalOrdenCents),
+            centsToDecimal(ivaCents),
+            centsToDecimal(totalCents),
+            idOrden,
+        ]);
+
+        for (const detalle of detallesCalculados) {
+            if (detalle.idDetalle !== null) {
+                await conn.execute(`
+                    UPDATE detalle_orden SET
+                        deto_nombre_producto = ?,
+                        deto_cantidad = ?,
+                        deto_valor_unitario = ?,
+                        deto_subtotal = ?
+                    WHERE deto_id_detalle_orden = ?
+                      AND deto_id_orden_servicio = ?
+                `, [
+                    detalle.nombre,
+                    detalle.cantidad,
+                    detalle.valorUnitario === null ? null : centsToDecimal(detalle.valorUnitario),
+                    centsToDecimal(detalle.subtotalDetalleCents),
+                    detalle.idDetalle,
+                    idOrden,
+                ]);
+            } else {
+                await conn.execute(`
+                    INSERT INTO detalle_orden
+                    (
+                        deto_id_orden_servicio,
+                        deto_nombre_producto,
+                        deto_cantidad,
+                        deto_valor_unitario,
+                        deto_subtotal
+                    )
+                    VALUES (?, ?, ?, ?, ?)
+                `, [
+                    idOrden,
+                    detalle.nombre,
+                    detalle.cantidad,
+                    detalle.valorUnitario === null ? null : centsToDecimal(detalle.valorUnitario),
+                    centsToDecimal(detalle.subtotalDetalleCents),
+                ]);
+            }
+        }
+
+        for (const detalleExistente of detallesExistentes) {
+            const idDetalle = detalleExistente.deto_id_detalle_orden;
+            if (!idsEnviados.has(idDetalle)) {
+                await conn.execute(`
+                    DELETE FROM detalle_orden
+                    WHERE deto_id_detalle_orden = ?
+                      AND deto_id_orden_servicio = ?
+                `, [idDetalle, idOrden]);
+            }
+        }
+
+        await conn.commit();
+
+        return res.json({
+            mensaje: "Orden de servicio actualizada correctamente.",
+            id: idOrden,
+            subtotal: centsToDecimal(subtotalOrdenCents),
+            iva: centsToDecimal(ivaCents),
+            total: centsToDecimal(totalCents),
+            descuento,
+        });
+    } catch (error) {
+        if (conn) {
+            try {
+                await conn.rollback();
+            } catch (_) {
+                // La conexión ya puede haber sido cerrada por otro error.
+            }
+        }
+
+        if (error && error.status) {
+            return res.status(error.status).json({ mensaje: error.mensaje });
+        }
+
+        if (error && (error.code === "ER_ROW_IS_REFERENCED_2" || error.code === "ER_NO_REFERENCED_ROW_2")) {
+            return res.status(409).json({ mensaje: "No fue posible actualizar los detalles por integridad referencial. Se revertieron los cambios." });
+        }
+
+        console.error("Error al actualizar la orden de servicio:", error?.message || error);
+        return res.status(500).json({ mensaje: "Error al actualizar la orden de servicio." });
+    } finally {
+        if (conn) conn.release();
     }
 });
 

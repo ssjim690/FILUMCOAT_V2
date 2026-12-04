@@ -15,7 +15,7 @@ import Clients from "@/admin/modules/Clients/Clients";
 import Users from "@/admin/modules/Users/Users";
 import Products from "@/admin/modules/Products/Products";
 import Variants from "@/admin/modules/Variants/Variants";
-
+import ServiceOrders from "@/admin/modules/ServiceOrders/ServiceOrders";
 import { Key } from "react-bootstrap-icons";
 import Accesses from "@/admin/modules/Accesses/Accesses";
 import Requests from "@/admin/modules/Requests/Requests";
@@ -72,6 +72,7 @@ export default function AdminDashboard() {
   const [modalNuevaVarianteAbierto, setModalNuevaVarianteAbierto] = useState(false);
 
   const [modalGenerarAccesoAbierto, setModalGenerarAccesoAbierto] = useState(false);
+  const [modalNuevaOrdenAbierto, setModalNuevaOrdenAbierto] = useState(false);
 
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
@@ -243,85 +244,60 @@ export default function AdminDashboard() {
                 </button>
               </div>
             ) : seccionActiva === "productos" ? (
-  <div className="d-flex gap-2">
-    {/* Menú de exportación */}
-    <div className="dropdown">
-      <button
-        type="button"
-        className="btn btn-outline-secondary dropdown-toggle admin-export-action"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-      >
-        <i className="bi bi-download me-2"></i>
-        Exportar
-      </button>
+              <div className="d-flex gap-2">
+                {/* Menú de exportación */}
+                <div className="dropdown">
+                  <button type="button" className="btn btn-outline-secondary dropdown-toggle admin-export-action" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i className="bi bi-download me-2"></i>
+                    Exportar
+                  </button>
 
-      <ul className="dropdown-menu dropdown-menu-end">
-        <li>
-          <button
-            type="button"
-            className="dropdown-item"
-            onClick={() => exportarExcel?.()}
-          >
-            <i className="bi bi-file-earmark-excel me-2"></i>
-            Exportar a Excel
-          </button>
-        </li>
+                  <ul className="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarExcel?.()}>
+                        <i className="bi bi-file-earmark-excel me-2"></i>
+                        Exportar a Excel
+                      </button>
+                    </li>
 
-        <li>
-          <button
-            type="button"
-            className="dropdown-item"
-            onClick={() => exportarPDF?.()}
-          >
-            <i className="bi bi-file-earmark-pdf me-2"></i>
-            Exportar a PDF
-          </button>
-        </li>
-      </ul>
-    </div>
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarPDF?.()}>
+                        <i className="bi bi-file-earmark-pdf me-2"></i>
+                        Exportar a PDF
+                      </button>
+                    </li>
+                  </ul>
+                </div>
 
-    {/* Nuevo producto */}
-    <button
-      type="button"
-      className="btn btn-primary admin-primary-action"
-      onClick={() => setModalNuevoProductoAbierto(true)}
-    >
-      <PlusLg className="me-2" />
-      Nuevo producto
-    </button>
-  </div>
-            ): seccionActiva === "variantes" ? (
-  <button
-    type="button"
-    className="btn btn-primary admin-primary-action"
-    onClick={() => setModalNuevaVarianteAbierto(true)}
-  >
-    <PlusLg className="me-2" />
-    Nueva variante
-  </button>
-
-) : seccionActiva === "usuarios" ? (
-              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoUsuarioAbierto(true)}>
+                {/* Nuevo producto */}
+                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoProductoAbierto(true)}>
+                  <PlusLg className="me-2" />
+                  Nuevo producto
+                </button>
+              </div>
+            ) : seccionActiva === "variantes" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevaVarianteAbierto(true)}>
                 <PlusLg className="me-2" />
-                Nuevo usuario
+                Nueva variante
               </button>
+            ) : seccionActiva === "usuarios" ? (
+              <div className="d-flex gap-2">
+                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoUsuarioAbierto(true)}>
+                  <PlusLg className="me-2" />
+                  Nuevo usuario
+                </button>
+              </div>
             ) : seccionActiva === "accesos" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalGenerarAccesoAbierto(true)}>
                 <PlusLg className="me-2" />
                 Generar acceso
               </button>
-            ) : seccionActiva === "requests" ? null : seccionActiva === "servicios" ? (
-              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => {}}>
+            ) : seccionActiva === "requests" ? null : seccionActiva === "ordenes" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("La creación de órdenes estará disponible próximamente.")}>
                 <PlusLg className="me-2" />
-                Nueva acción
+                Nueva orden
               </button>
-            ) : (
-              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("Esta acción estará disponible próximamente.")}>
-                <PlusLg className="me-2" />
-                Nueva acción
-              </button>
-            )}
+            ) : null}
           </div>
 
           {seccionActiva === "dashboard" && (
@@ -397,29 +373,11 @@ export default function AdminDashboard() {
               onExportarPDF={setExportarPDF}
             />
           )}
-          {seccionActiva === "variantes" && (
-  <Variants
-    modalNuevoAbierto={modalNuevaVarianteAbierto}
-    cerrarModalNuevo={() => setModalNuevaVarianteAbierto(false)}
-  />
-)}
-
-
+          {seccionActiva === "variantes" && <Variants modalNuevoAbierto={modalNuevaVarianteAbierto} cerrarModalNuevo={() => setModalNuevaVarianteAbierto(false)} />}
 
           {seccionActiva === "requests" && <Requests />}
 
-          {seccionActiva === "ordenes" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-amber">
-                <Calendar3 />
-              </span>
-              <h2>Órdenes de servicio</h2>
-              <p>Aquí podrás revisar y controlar las órdenes de servicio en curso y su seguimiento operativo.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de órdenes de servicio estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+          {seccionActiva === "ordenes" && <ServiceOrders />}
 
           {seccionActiva === "usuarios" && <Users modalNuevoAbierto={modalNuevoUsuarioAbierto} cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)} />}
 
