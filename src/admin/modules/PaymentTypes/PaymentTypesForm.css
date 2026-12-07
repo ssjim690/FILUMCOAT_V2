@@ -1,0 +1,200 @@
+
+/* ========================================
+   MODAL DE TIPOS DE PAGO
+======================================== */
+
+.payment-types-form-modal {
+  z-index: 1055;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Contenedor */
+
+.payment-types-form__dialog {
+  max-width: 600px;
+  margin: 1rem auto;
+}
+
+/* Panel */
+
+.payment-types-form__content {
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+/* Formulario */
+
+.payment-types-form__content > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
+}
+
+/* ========================================
+   ENCABEZADO
+======================================== */
+
+.payment-types-form__header {
+  flex-shrink: 0;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.payment-types-form__eyebrow {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: var(--brand-primary, #0e7490);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.payment-types-form__header .modal-title {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.payment-types-form__header p {
+  margin-top: 0.35rem;
+}
+
+/* ========================================
+   CUERPO
+======================================== */
+
+.payment-types-form__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary, #0e7490) var(--bg-subtle);
+}
+
+/* Scrollbar */
+
+.payment-types-form__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.payment-types-form__body::-webkit-scrollbar-track {
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
+.payment-types-form__body::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: var(--brand-primary, #0e7490);
+}
+
+/* ========================================
+   CAMPOS
+======================================== */
+
+.payment-types-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.payment-types-form__field .form-label {
+  margin-bottom: 0;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.payment-types-form__field .form-control {
+  min-height: 43px;
+  border-color: var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.payment-types-form__field .form-control:focus {
+  border-color: var(--brand-primary, #0e7490);
+  box-shadow: 0 0 0 0.2rem rgba(14, 116, 144, 0.15);
+}
+
+/* ========================================
+   MENSAJE DE VALIDACIÓN
+======================================== */
+
+.payment-types-form__field .alert {
+  font-size: 0.875rem;
+}
+
+/* ========================================
+   PIE DEL FORMULARIO
+======================================== */
+
+.payment-types-form__footer {
+  flex-shrink: 0;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.payment-types-form__footer .btn {
+  min-width: 125px;
+}
+
+/* ========================================
+   FONDO OSCURO
+======================================== */
+
+.payment-types-form__backdrop {
+  z-index: 1050;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 576px) {
+  .payment-types-form-modal {
+    padding: 0.5rem;
+  }
+
+  .payment-types-form__dialog {
+    max-width: none;
+    margin: 0;
+  }
+
+  .payment-types-form__content {
+    max-height: calc(100dvh - 1rem);
+    border-radius: 12px;
+  }
+
+  .payment-types-form__content > form {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .payment-types-form__header {
+    padding: 1rem;
+  }
+
+  .payment-types-form__body {
+    padding: 1rem;
+  }
+
+  .payment-types-form__footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .payment-types-form__footer .btn {
+    width: 100%;
+  }
+}

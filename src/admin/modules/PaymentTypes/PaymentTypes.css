@@ -1,0 +1,141 @@
+/* ========================================
+   CONTENEDOR PRINCIPAL
+======================================== */
+
+.payment-types {
+  width: 100%;
+}
+
+/* ========================================
+   FILTROS
+======================================== */
+
+.payment-types__filters {
+  display: grid !important;
+  grid-template-columns: 2fr 1fr;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+/* Búsqueda */
+
+.payment-types__search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.payment-types__search i {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+}
+
+.payment-types__search .form-control {
+  width: 100%;
+  height: 43px;
+  padding-left: 38px;
+}
+
+/* Selector de estado */
+
+.payment-types__filter {
+  width: 100%;
+  min-width: 0;
+}
+
+.payment-types__filter .form-select {
+  width: 100%;
+  height: 43px;
+}
+
+/* ========================================
+   RESULTADOS
+======================================== */
+
+.payment-types__results {
+  margin-bottom: 15px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ========================================
+   BOTONES DE ACCIÓN
+======================================== */
+
+.payment-types__edit-button,
+.payment-types__disable-button,
+.payment-types__enable-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+/* Editar */
+
+.payment-types__edit-button {
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--brand-primary, #0e7490);
+}
+
+.payment-types__edit-button:hover {
+  border-color: var(--brand-primary, #0e7490);
+  background-color: var(--brand-primary, #0e7490);
+  color: #fff;
+}
+
+/* Deshabilitar */
+
+.payment-types__disable-button {
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.payment-types__disable-button:hover {
+  border-color: #dc2626;
+  background-color: #dc2626;
+  color: #fff;
+}
+
+/* Habilitar */
+
+.payment-types__enable-button {
+  border: 1px solid #a7f3d0;
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.payment-types__enable-button:hover {
+  border-color: #059669;
+  background-color: #059669;
+  color: #fff;
+}
+
+/* Accesibilidad */
+
+.payment-types__edit-button:focus-visible,
+.payment-types__disable-button:focus-visible,
+.payment-types__enable-button:focus-visible {
+  outline: 3px solid rgba(14, 116, 144, 0.25);
+  outline-offset: 2px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+  .payment-types__filters {
+    grid-template-columns: 1fr;
+  }
+}
