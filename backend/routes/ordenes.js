@@ -153,7 +153,7 @@ function consecutivoTemporal() {
     return `TMP${aleatorio}`;
 }
 
-async function conTransaccion(req, res, mensajeError, fn) {
+async function conTransaccion(req, res, mensajeError, fn, status) {
     const uid = idUsuario(req);
     if (!uid) return res.status(401).json({ mensaje: "La sesión no es válida." });
 
@@ -164,7 +164,8 @@ async function conTransaccion(req, res, mensajeError, fn) {
         await conn.query("SET @usuario_id = ?", [uid]);
         const resultado = await fn(conn, uid);
         await conn.commit();
-        return res.status(201).json(resultado);
+        const statusFinal = status ?? (req.method === "POST" ? 201 : 200);
+        return res.status(statusFinal).json(resultado);
     } catch (error) {
         if (conn) await conn.rollback();
         if (error instanceof ErrorNegocio) {
@@ -175,6 +176,93 @@ async function conTransaccion(req, res, mensajeError, fn) {
     } finally {
         if (conn) conn.release();
     }
+}
+
+function validarLineas(items) {
+    const lineas = [];
+    let subtotalGeneralCentavos = 0n;
+
+    if (!Array.isArray(items) || items.length === 0) {
+        throw new ErrorNegocio(400, "La orden debe incluir al menos un ítem.");
+    }
+
+    for (const item of items) {
+        if (!item || typeof item !== "object") {
+            throw new ErrorNegocio(400, "Cada ítem debe ser un objeto válido.");
+        }
+
+        const nombre = String(item.deto_nombre_producto ?? item.nombre_producto ?? item.nombre ?? "").trim();
+        if (!nombre) throw new ErrorNegocio(400, "Cada ítem necesita un nombre de producto.");
+        if (nombre.length > 150) {
+            throw new ErrorNegocio(400, "El nombre del producto no puede superar los 150 caracteres.");
+        }
+
+        const cantidadCruda = item.deto_cantidad ?? item.cantidad;
+        const valorCrudo = item.deto_valor_unitario ?? item.valor_unitario ?? item.precio;
+        const subtotalCrudo = item.deto_subtotal ?? item.subtotal;
+
+        const tieneCantidad = cantidadCruda !== null && cantidadCruda !== undefined && cantidadCruda !== "";
+        const tieneValor = valorCrudo !== null && valorCrudo !== undefined && valorCrudo !== "";
+
+        let cantidad = null;
+        let valorUnitarioCentavos = null;
+
+        if (tieneCantidad) {
+            cantidad = enteroValido(cantidadCruda);
+            if (!Number.isInteger(cantidad) || cantidad <= 0 || cantidad > 65535) {
+                throw new ErrorNegocio(400, `La cantidad de ${nombre} debe ser un entero entre 1 y 65535.`);
+            }
+        }
+
+        if (tieneValor) {
+            valorUnitarioCentavos = decimalACentavos(valorCrudo, `El valor unitario de ${nombre}`);
+        }
+
+        let subtotalCentavos;
+        if (tieneCantidad && tieneValor) {
+            subtotalCentavos = valorUnitarioCentavos * BigInt(cantidad);
+            if (subtotalCentavos <= 0n) {
+                throw new ErrorNegocio(400, `El subtotal de ${nombre} debe ser estrictamente mayor que cero.`);
+            }
+        } else {
+            subtotalCentavos = decimalACentavos(subtotalCrudo, `El subtotal de ${nombre}`);
+            if (subtotalCentavos === null) {
+                throw new ErrorNegocio(400, `El subtotal de ${nombre} es obligatorio cuando falte cantidad o valor unitario.`);
+            }
+        }
+
+        if (subtotalCentavos > 9999999999n) {
+            throw new ErrorNegocio(400, `El subtotal de ${nombre} supera el máximo permitido por el campo decimal.`);
+        }
+
+        subtotalGeneralCentavos += subtotalCentavos;
+        lineas.push({
+            id: idValido(item.deto_id_detalle_orden ?? item.detalle_id ?? item.id),
+            nombre,
+            cantidad,
+            valorUnitarioCentavos,
+            subtotalCentavos,
+        });
+    }
+
+    if (subtotalGeneralCentavos <= 0n || subtotalGeneralCentavos > 9999999999n) {
+        throw new ErrorNegocio(400, "El subtotal general debe ser mayor que cero y válido para DECIMAL(10,2).");
+    }
+
+    return { lineas, subtotalGeneralCentavos };
+}
+
+function calcularTotales(subtotalGeneralCentavos, descuento) {
+    const descuentoCentavos = dividirRedondeado(subtotalGeneralCentavos * BigInt(descuento), 100n);
+    const baseDespuesDescuento = subtotalGeneralCentavos - descuentoCentavos;
+    const ivaCentavos = dividirRedondeado(baseDespuesDescuento * 19n, 100n);
+    const totalCentavos = baseDespuesDescuento + ivaCentavos;
+
+    if (ivaCentavos > 9999999999n || totalCentavos > 9999999999n) {
+        throw new ErrorNegocio(400, "Los valores calculados superan el máximo permitido por los campos DECIMAL(10,2).");
+    }
+
+    return { descuentoCentavos, baseDespuesDescuento, ivaCentavos, totalCentavos };
 }
 
 // ------------------------------------------------------------
@@ -198,71 +286,12 @@ router.post("/", async (req, res) => {
         return res.status(400).json({ mensaje: "Las notas no pueden superar los 500 caracteres." });
     }
 
-    if (!Array.isArray(body.items) || body.items.length === 0) {
-        return res.status(400).json({ mensaje: "La orden debe incluir al menos un ítem." });
-    }
-
-    const lineas = [];
-    let subtotalGeneralCentavos = 0n;
-
+    let lineas;
+    let subtotalGeneralCentavos;
     try {
-        for (const item of body.items) {
-            if (!item || typeof item !== "object") {
-                throw new ErrorNegocio(400, "Cada ítem debe ser un objeto válido.");
-            }
-
-            const nombre = String(item.deto_nombre_producto ?? item.nombre_producto ?? item.nombre ?? "").trim();
-            if (!nombre) throw new ErrorNegocio(400, "Cada ítem necesita un nombre de producto.");
-            if (nombre.length > 150) {
-                throw new ErrorNegocio(400, "El nombre del producto no puede superar los 150 caracteres.");
-            }
-
-            const cantidadCruda = item.deto_cantidad ?? item.cantidad;
-            const valorCrudo = item.deto_valor_unitario ?? item.valor_unitario ?? item.precio;
-            const subtotalCrudo = item.deto_subtotal ?? item.subtotal;
-
-            const tieneCantidad = cantidadCruda !== null && cantidadCruda !== undefined && cantidadCruda !== "";
-            const tieneValor = valorCrudo !== null && valorCrudo !== undefined && valorCrudo !== "";
-
-            let cantidad = null;
-            let valorUnitarioCentavos = null;
-
-            if (tieneCantidad) {
-                cantidad = enteroValido(cantidadCruda);
-                if (!Number.isInteger(cantidad) || cantidad <= 0 || cantidad > 65535) {
-                    throw new ErrorNegocio(400, `La cantidad de ${nombre} debe ser un entero entre 1 y 65535.`);
-                }
-            }
-
-            if (tieneValor) {
-                valorUnitarioCentavos = decimalACentavos(valorCrudo, `El valor unitario de ${nombre}`);
-            }
-
-            let subtotalCentavos;
-            if (tieneCantidad && tieneValor) {
-                subtotalCentavos = valorUnitarioCentavos * BigInt(cantidad);
-                if (subtotalCentavos <= 0n) {
-                    throw new ErrorNegocio(400, `El subtotal de ${nombre} debe ser estrictamente mayor que cero.`);
-                }
-            } else {
-                subtotalCentavos = decimalACentavos(subtotalCrudo, `El subtotal de ${nombre}`);
-                if (subtotalCentavos === null) {
-                    throw new ErrorNegocio(400, `El subtotal de ${nombre} es obligatorio cuando falte cantidad o valor unitario.`);
-                }
-            }
-
-            if (subtotalCentavos > 9999999999n) {
-                throw new ErrorNegocio(400, `El subtotal de ${nombre} supera el máximo permitido por el campo decimal.`);
-            }
-
-            subtotalGeneralCentavos += subtotalCentavos;
-            lineas.push({
-                nombre,
-                cantidad,
-                valorUnitarioCentavos,
-                subtotalCentavos,
-            });
-        }
+        const resultadoItems = validarLineas(body.items);
+        lineas = resultadoItems.lineas;
+        subtotalGeneralCentavos = resultadoItems.subtotalGeneralCentavos;
     } catch (error) {
         if (error instanceof ErrorNegocio) {
             return res.status(error.status).json({ mensaje: error.message });
@@ -274,10 +303,7 @@ router.post("/", async (req, res) => {
         return res.status(400).json({ mensaje: "El subtotal general debe ser mayor que cero y válido para DECIMAL(10,2)." });
     }
 
-    const descuentoCentavos = dividirRedondeado(subtotalGeneralCentavos * BigInt(descuento), 100n);
-    const subtotalDespuesDescuento = subtotalGeneralCentavos - descuentoCentavos;
-    const ivaCentavos = dividirRedondeado(subtotalDespuesDescuento * 19n, 100n);
-    const totalCentavos = subtotalDespuesDescuento + ivaCentavos;
+    const { descuentoCentavos, baseDespuesDescuento, ivaCentavos, totalCentavos } = calcularTotales(subtotalGeneralCentavos, descuento);
 
     return conTransaccion(req, res, "No fue posible crear la orden de servicio", async (conn) => {
         const [clientes] = await conn.query(
@@ -344,6 +370,313 @@ router.post("/", async (req, res) => {
             consecutivo: `ORD-${idOrden}`,
         };
     });
+});
+
+// ------------------------------------------------------------
+// GET /api/ordenes/:id — detalle completo
+// ------------------------------------------------------------
+router.get("/:id", async (req, res) => {
+    const idOrden = idValido(req.params.id);
+    if (!idOrden) return res.status(400).json({ mensaje: "El ID de la orden no es válido." });
+
+    try {
+        const [ordenes] = await conexion.query(
+            `SELECT o.*,
+                    c.cli_nombre, c.cli_tipo, c.cli_tipo_documento, c.cli_numero_documento,
+                    c.cli_telefono, c.cli_correo, c.cli_domicilio, c.cli_ciudad,
+                    s.serv_nombre, s.serv_detalle, s.serv_dirigido_a
+             FROM orden_servicio o
+             INNER JOIN cliente c ON c.cli_id_cliente = o.oser_id_cliente
+             INNER JOIN servicio s ON s.serv_id_servicio = o.oser_id_servicio
+             WHERE o.oser_id_orden_servicio = ?`,
+            [idOrden],
+        );
+
+        if (ordenes.length === 0) {
+            return res.status(404).json({ mensaje: "Orden de servicio no encontrada." });
+        }
+
+        const [items] = await conexion.query(
+            `SELECT deto_id_detalle_orden, deto_nombre_producto,
+                    deto_cantidad, deto_valor_unitario, deto_subtotal
+             FROM detalle_orden
+             WHERE deto_id_orden_servicio = ?
+             ORDER BY deto_id_detalle_orden ASC`,
+            [idOrden],
+        );
+
+        res.set("Cache-Control", "no-store");
+        return res.json({ ...ordenes[0], items });
+    } catch (error) {
+        console.error("Error al consultar la orden de servicio:", error.message);
+        return res.status(500).json({ mensaje: "Error al consultar la orden de servicio." });
+    }
+});
+
+// ------------------------------------------------------------
+// PUT /api/ordenes/:id — editar según el estado actual
+// ------------------------------------------------------------
+router.put("/:id", async (req, res) => {
+    const idOrden = idValido(req.params.id);
+    if (!idOrden) return res.status(400).json({ mensaje: "El ID de la orden no es válido." });
+
+    const body = req.body || {};
+
+    return conTransaccion(req, res, "No fue posible actualizar la orden de servicio", async (conn) => {
+        const [ordenes] = await conn.query(
+            `SELECT oser_id_cliente, oser_id_servicio, oser_estado,
+                    oser_notas, oser_descuento
+             FROM orden_servicio
+             WHERE oser_id_orden_servicio = ?
+             FOR UPDATE`,
+            [idOrden],
+        );
+
+        if (ordenes.length === 0) throw new ErrorNegocio(404, "Orden de servicio no encontrada.");
+
+        const orden = ordenes[0];
+        const estado = orden.oser_estado;
+
+        if (estado === "Cancelado") {
+            throw new ErrorNegocio(409, "La orden está cancelada y no se puede modificar ni reactivar.");
+        }
+        if (estado === "Listo") {
+            throw new ErrorNegocio(409, "La orden está lista y solo permite consulta.");
+        }
+
+        const estadoSolicitado = body.estado ?? body.oser_estado ?? body.estado_orden;
+        const camposProtegidosPago = Object.prototype.hasOwnProperty.call(body, "oser_estado_pago")
+            || Object.prototype.hasOwnProperty.call(body, "estado_pago");
+        const camposProtegidosEntrega = Object.prototype.hasOwnProperty.call(body, "oser_estado_entrega")
+            || Object.prototype.hasOwnProperty.call(body, "estado_entrega");
+
+        if (camposProtegidosPago || camposProtegidosEntrega) {
+            throw new ErrorNegocio(400, "Los estados de pago y entrega no se pueden editar desde este CRUD.");
+        }
+
+        if (estadoSolicitado !== undefined && estadoSolicitado !== null && estadoSolicitado !== "") {
+            if (estadoSolicitado !== "Pendiente" && estadoSolicitado !== "En_proceso" && estadoSolicitado !== "Listo") {
+                throw new ErrorNegocio(400, "El estado solicitado no es válido.");
+            }
+            if (estado === "Pendiente" && estadoSolicitado !== "Pendiente" && estadoSolicitado !== "En_proceso") {
+                throw new ErrorNegocio(409, "Una orden pendiente no puede pasar directamente a Listo.");
+            }
+            if (estado === "En_proceso" && estadoSolicitado !== "En_proceso" && estadoSolicitado !== "Listo") {
+                throw new ErrorNegocio(409, "Desde En_proceso solo se puede conservar el estado o pasar a Listo.");
+            }
+        }
+
+        if (estado === "En_proceso") {
+            const cambiosProhibidos = [
+                "id_cliente", "oser_id_cliente", "cliente",
+                "id_servicio", "oser_id_servicio", "servicio",
+                "items", "detalles", "deto_nombre_producto",
+                "descuento", "oser_descuento",
+            ];
+
+            if (cambiosProhibidos.some((campo) => Object.prototype.hasOwnProperty.call(body, campo))) {
+                throw new ErrorNegocio(409, "En estado En_proceso solo se permiten notas y la transición a Listo.");
+            }
+
+            let notasEnProceso = orden.oser_notas;
+            if (Object.prototype.hasOwnProperty.call(body, "notas")) {
+                notasEnProceso = body.notas ? String(body.notas).trim() : "";
+            }
+            if (notasEnProceso && notasEnProceso.length > 500) {
+                throw new ErrorNegocio(400, "Las notas no pueden superar los 500 caracteres.");
+            }
+
+            await conn.query(
+                "UPDATE orden_servicio SET oser_notas = ?, oser_estado = ? WHERE oser_id_orden_servicio = ?",
+                [notasEnProceso || null, estadoSolicitado || "En_proceso", idOrden],
+            );
+
+            return { ok: true, mensaje: `Orden de servicio ${`ORD-${idOrden}`} actualizada correctamente.` };
+        }
+
+        const idCliente = Object.prototype.hasOwnProperty.call(body, "id_cliente")
+            ? idValido(body.id_cliente)
+            : Object.prototype.hasOwnProperty.call(body, "oser_id_cliente")
+                ? idValido(body.oser_id_cliente)
+                : orden.oser_id_cliente;
+        const idServicio = Object.prototype.hasOwnProperty.call(body, "id_servicio")
+            ? idValido(body.id_servicio)
+            : Object.prototype.hasOwnProperty.call(body, "oser_id_servicio")
+                ? idValido(body.oser_id_servicio)
+                : orden.oser_id_servicio;
+
+        if (!idCliente) throw new ErrorNegocio(400, "Debes seleccionar un cliente válido.");
+        if (!idServicio) throw new ErrorNegocio(400, "Debes seleccionar un servicio válido.");
+
+        const [clientes] = await conn.query(
+            "SELECT cli_estado FROM cliente WHERE cli_id_cliente = ? FOR UPDATE",
+            [idCliente],
+        );
+        if (clientes.length === 0) throw new ErrorNegocio(400, "El cliente seleccionado no existe.");
+        if (clientes[0].cli_estado !== "Activo") throw new ErrorNegocio(409, "El cliente seleccionado no está activo.");
+
+        const [servicios] = await conn.query(
+            "SELECT serv_estado FROM servicio WHERE serv_id_servicio = ? FOR UPDATE",
+            [idServicio],
+        );
+        if (servicios.length === 0) throw new ErrorNegocio(400, "El servicio seleccionado no existe.");
+        if (servicios[0].serv_estado !== "Activo") throw new ErrorNegocio(409, "El servicio seleccionado no está activo.");
+
+        const descuento = Object.prototype.hasOwnProperty.call(body, "descuento")
+            ? enteroValido(body.descuento)
+            : Object.prototype.hasOwnProperty.call(body, "oser_descuento")
+                ? enteroValido(body.oser_descuento)
+                : Number(orden.oser_descuento);
+
+        if (!Number.isInteger(descuento) || descuento < 0 || descuento > 100) {
+            throw new ErrorNegocio(400, "El descuento debe ser un entero entre 0 y 100.");
+        }
+
+        const notas = Object.prototype.hasOwnProperty.call(body, "notas")
+            ? (body.notas ? String(body.notas).trim() : "")
+            : (orden.oser_notas ? String(orden.oser_notas) : "");
+        if (notas.length > 500) throw new ErrorNegocio(400, "Las notas no pueden superar los 500 caracteres.");
+
+        let lineas;
+        let subtotalGeneralCentavos;
+        try {
+            const resultadoItems = validarLineas(body.items);
+            lineas = resultadoItems.lineas;
+            subtotalGeneralCentavos = resultadoItems.subtotalGeneralCentavos;
+        } catch (error) {
+            if (error instanceof ErrorNegocio) {
+                return res.status(error.status).json({ mensaje: error.message });
+            }
+            throw error;
+        }
+
+        const totales = calcularTotales(subtotalGeneralCentavos, descuento);
+
+        if (Object.prototype.hasOwnProperty.call(body, "items") || Object.prototype.hasOwnProperty.call(body, "detalles")) {
+            const [actuales] = await conn.query(
+                "SELECT deto_id_detalle_orden FROM detalle_orden WHERE deto_id_orden_servicio = ? FOR UPDATE",
+                [idOrden],
+            );
+            const idsActuales = new Set(actuales.map((d) => d.deto_id_detalle_orden));
+            const idsEnviados = new Set();
+
+            for (const linea of lineas) {
+                if (linea.id) {
+                    if (!idsActuales.has(linea.id)) {
+                        throw new ErrorNegocio(400, "Uno de los detalles no pertenece a esta orden.");
+                    }
+                    idsEnviados.add(linea.id);
+
+                    await conn.query(
+                        `UPDATE detalle_orden
+                         SET deto_nombre_producto = ?, deto_cantidad = ?,
+                             deto_valor_unitario = ?, deto_subtotal = ?
+                         WHERE deto_id_detalle_orden = ? AND deto_id_orden_servicio = ?`,
+                        [
+                            linea.nombre,
+                            linea.cantidad,
+                            linea.valorUnitarioCentavos === null ? null : centavosATexto(linea.valorUnitarioCentavos),
+                            centavosATexto(linea.subtotalCentavos),
+                            linea.id,
+                            idOrden,
+                        ],
+                    );
+                }
+            }
+
+            for (const idActual of idsActuales) {
+                if (!idsEnviados.has(idActual)) {
+                    await conn.query("DELETE FROM detalle_orden WHERE deto_id_detalle_orden = ? AND deto_id_orden_servicio = ?", [idActual, idOrden]);
+                }
+            }
+
+            for (const linea of lineas) {
+                if (!linea.id) {
+                    await conn.query(
+                        `INSERT INTO detalle_orden
+                         (deto_id_orden_servicio, deto_nombre_producto, deto_cantidad,
+                          deto_valor_unitario, deto_subtotal)
+                         VALUES (?, ?, ?, ?, ?)`,
+                        [
+                            idOrden,
+                            linea.nombre,
+                            linea.cantidad,
+                            linea.valorUnitarioCentavos === null ? null : centavosATexto(linea.valorUnitarioCentavos),
+                            centavosATexto(linea.subtotalCentavos),
+                        ],
+                    );
+                }
+            }
+        }
+
+        await conn.query(
+            `UPDATE orden_servicio
+             SET oser_id_cliente = ?, oser_id_servicio = ?, oser_notas = ?,
+                 oser_descuento = ?, oser_subtotal = ?, oser_iva = ?, oser_total = ?,
+                 oser_estado = ?
+             WHERE oser_id_orden_servicio = ?`,
+            [
+                idCliente,
+                idServicio,
+                notas || null,
+                descuento,
+                centavosATexto(subtotalGeneralCentavos),
+                centavosATexto(totales.ivaCentavos),
+                centavosATexto(totales.totalCentavos),
+                estadoSolicitado === "En_proceso" ? "En_proceso" : "Pendiente",
+                idOrden,
+            ],
+        );
+
+        return { ok: true, mensaje: `Orden de servicio ${`ORD-${idOrden}`} actualizada correctamente.` };
+    });
+});
+
+// ------------------------------------------------------------
+// POST /api/ordenes/:id/cancelar — cancelación con motivo
+// ------------------------------------------------------------
+router.post("/:id/cancelar", async (req, res) => {
+    const idOrden = idValido(req.params.id);
+    if (!idOrden) return res.status(400).json({ mensaje: "El ID de la orden no es válido." });
+
+    const motivo = req.body?.motivo ?? req.body?.oser_motivo_cancelacion;
+    const motivoTexto = motivo ? String(motivo).trim() : "";
+
+    if (!motivoTexto) {
+        return res.status(400).json({ mensaje: "El motivo de cancelación es obligatorio." });
+    }
+    if (motivoTexto.length > 255) {
+        return res.status(400).json({ mensaje: "El motivo no puede superar los 255 caracteres." });
+    }
+
+    return conTransaccion(req, res, "No fue posible cancelar la orden de servicio", async (conn) => {
+        const [ordenes] = await conn.query(
+            "SELECT oser_estado FROM orden_servicio WHERE oser_id_orden_servicio = ? FOR UPDATE",
+            [idOrden],
+        );
+
+        if (ordenes.length === 0) throw new ErrorNegocio(404, "Orden de servicio no encontrada.");
+
+        const estado = ordenes[0].oser_estado;
+        if (estado === "Cancelado") {
+            throw new ErrorNegocio(409, "La orden ya estaba cancelada.");
+        }
+        if (estado !== "Pendiente" && estado !== "En_proceso") {
+            throw new ErrorNegocio(409, "Solo se pueden cancelar órdenes Pendientes o En proceso.");
+        }
+
+        await conn.query(
+            `UPDATE orden_servicio
+             SET oser_estado = 'Cancelado', oser_motivo_cancelacion = ?
+             WHERE oser_id_orden_servicio = ?`,
+            [motivoTexto, idOrden],
+        );
+
+        return {
+            ok: true,
+            mensaje: `Orden de servicio ${`ORD-${idOrden}`} cancelada correctamente.`,
+        };
+    }, 200);
 });
 
 module.exports = router;
