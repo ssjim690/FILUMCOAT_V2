@@ -7,6 +7,7 @@ export const MODULOS = [
   "clientes",
   "servicios",
   "pedidos",
+  "ordenes",
   "productos",
   "variantes",
   "inventario",
