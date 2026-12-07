@@ -179,6 +179,14 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
     }
   };
 
+  useEffect(() => {
+  document.body.style.overflow = "hidden";
+
+  return () => {
+    document.body.style.overflow = "";
+  };
+}, []);
+
   return (
     <div className="payments-form-modal">
       <div className="payments-form__dialog">
@@ -280,7 +288,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
               </div>
 
               <div className="payments-form__group">
-                <label htmlFor="pago-comprobante">Comprobante</label>
+                <label htmlFor="pago-comprobante">Número de comprobante o referencia</label>
 
                 <input
                   id="pago-comprobante"

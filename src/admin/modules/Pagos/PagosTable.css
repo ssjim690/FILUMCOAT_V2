@@ -116,6 +116,7 @@
    ACCIONES
 ======================================== */
 
+/* ACCIONES */
 .payments__actions {
   display: flex;
   align-items: center;
@@ -135,24 +136,32 @@
   transition: all 0.2s ease;
 }
 
+/* VER HISTORIAL */
 .payments__action--history {
-  color: #0369a1;
-  background: #e0f2fe;
+  color: #0284c7;
+  background-color: #e0f2fe;
 }
 
 .payments__action--history:hover {
   color: #ffffff;
-  background: #0284c7;
+  background-color: #0284c7;
 }
 
+/* ANULAR PAGO */
 .payments__action--cancel {
-  color: #b91c1c;
-  background: #fee2e2;
+  color: #dc2626;
+  background-color: #fee2e2;
 }
 
 .payments__action--cancel:hover {
   color: #ffffff;
-  background: #dc2626;
+  background-color: #dc2626;
+}
+
+/* ICONOS */
+.payments__action svg {
+  color: inherit;
+  font-size: 17px;
 }
 
 /* ========================================

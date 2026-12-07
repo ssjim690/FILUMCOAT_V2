@@ -2,6 +2,7 @@
    MODAL DEL FORMULARIO
 ======================================== */
 
+/* MODAL */
 .payments-form-modal {
   position: fixed;
   inset: 0;
@@ -10,7 +11,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  overflow-y: auto;
+  overflow: hidden;
   background: rgba(10, 46, 56, 0.55);
 }
 
@@ -18,17 +19,22 @@
    CONTENEDOR DEL MODAL
 ======================================== */
 
+/* CONTENEDOR */
 .payments-form__dialog {
   width: 100%;
   max-width: 760px;
+  max-height: calc(100dvh - 40px);
   margin: auto;
+  overflow: hidden;
 }
 
+/* PANEL DEL FORMULARIO */
 .payments-form__content {
   width: 100%;
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  background: #ffffff;
+  overflow-x: hidden;
+  background: #fff;
   border-radius: 14px;
   box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
 }
@@ -312,6 +318,19 @@
 
 .payments-form__button--primary:hover:not(:disabled) {
   background: #0891b2;
+}
+
+/* ICONOS DEL FORMULARIO */
+.payments-form__header svg {
+  color: #0891b2;
+}
+
+.payments-form__close svg {
+  color: #64748b;
+}
+
+.payments-form__close:hover svg {
+  color: #b91c1c;
 }
 
 /* ========================================

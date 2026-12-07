@@ -84,7 +84,7 @@ export default function PagosTable({ pagos = [], hayPagosRegistrados = false, on
                   <div className="d-flex justify-content-center gap-2">
                     <button
                       type="button"
-                      className="btn btn-sm payments__history-button"
+                      className="payments__action payments__action--history"
                       onClick={() => onVerHistorial(pago.pag_id_pedido)}
                       title="Ver historial del pedido"
                       aria-label={`Ver historial del pedido ${pago.pag_id_pedido}`}
@@ -95,7 +95,7 @@ export default function PagosTable({ pagos = [], hayPagosRegistrados = false, on
                     {!anulado && (
                       <button
                         type="button"
-                        className="btn btn-sm payments__cancel-button"
+                        className="payments__action payments__action--cancel"
                         onClick={() => onAnular(pago)}
                         title="Anular pago"
                         aria-label={`Anular pago ${pago.pag_id_pago}`}
