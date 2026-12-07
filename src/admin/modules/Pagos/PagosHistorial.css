@@ -1,0 +1,402 @@
+/* ========================================
+   MODAL DEL HISTORIAL
+======================================== */
+
+.payments-history-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(10, 46, 56, 0.55);
+}
+
+/* ========================================
+   CONTENEDOR
+======================================== */
+
+.payments-history__dialog {
+  width: 100%;
+  max-width: 850px;
+  margin: auto;
+}
+
+.payments-history__content {
+  width: 100%;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+/* ========================================
+   ENCABEZADO
+======================================== */
+
+.payments-history__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 25px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.payments-history__header h3 {
+  margin: 0 0 6px;
+  color: #0a2e38;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.payments-history__header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.payments-history__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: #64748b;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.payments-history__close:hover {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+/* ========================================
+   RESUMEN DE PAGOS
+======================================== */
+
+.payments-history__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 22px 25px;
+}
+
+.payments-history__summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px;
+  background: #f0f5f6;
+  border: 1px solid #dce8eb;
+  border-radius: 10px;
+}
+
+.payments-history__summary span {
+  color: #64748b;
+  font-size: 0.83rem;
+}
+
+.payments-history__summary strong {
+  color: #004854;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* ========================================
+   LISTADO DE MOVIMIENTOS
+======================================== */
+
+.payments-history__list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  max-height: 440px;
+  margin: 0 25px;
+  padding: 3px 5px 3px 0;
+  overflow-y: auto;
+}
+
+/* ========================================
+   TARJETA DE CADA PAGO
+======================================== */
+
+.payments-history__item {
+  padding: 17px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
+}
+
+.payments-history__item:hover {
+  border-color: #0891b2;
+}
+
+/* ========================================
+   ENCABEZADO DEL MOVIMIENTO
+======================================== */
+
+.payments-history__item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.payments-history__item-header > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.payments-history__id {
+  color: #004854;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.payments-history__amount {
+  color: #0a2e38;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ========================================
+   ESTADOS
+======================================== */
+
+.payments-history__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 20px;
+}
+
+.payments-history__status--active {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.payments-history__status--cancelled {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+/* ========================================
+   DETALLES DEL MOVIMIENTO
+======================================== */
+
+.payments-history__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding-bottom: 13px;
+  color: #64748b;
+  font-size: 0.82rem;
+  border-bottom: 1px solid #edf1f2;
+}
+
+.payments-history__details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payments-history__details svg {
+  flex-shrink: 0;
+  color: #0891b2;
+}
+
+/* ========================================
+   COMPROBANTE Y OBSERVACIONES
+======================================== */
+
+.payments-history__observation {
+  margin-top: 13px;
+}
+
+.payments-history__observation strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #004854;
+  font-size: 0.82rem;
+}
+
+.payments-history__observation p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   MOTIVO DE ANULACIÓN
+======================================== */
+
+.payments-history__reason {
+  margin-top: 13px;
+  padding: 12px 14px;
+  background: #fff7f7;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.payments-history__reason strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #991b1b;
+  font-size: 0.82rem;
+}
+
+.payments-history__reason p {
+  margin: 0 0 7px;
+  color: #7f1d1d;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.payments-history__reason small {
+  color: #991b1b;
+  font-size: 0.75rem;
+}
+
+/* ========================================
+   ESTADO VACÍO
+======================================== */
+
+.payments-history__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 25px;
+  color: #64748b;
+  text-align: center;
+}
+
+.payments-history__empty svg {
+  margin-bottom: 12px;
+  color: #0891b2;
+}
+
+.payments-history__empty h4 {
+  margin-bottom: 7px;
+  color: #0a2e38;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.payments-history__empty p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* ========================================
+   CARGANDO
+======================================== */
+
+.payments-history__loading {
+  padding: 45px 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* ========================================
+   PIE DEL MODAL
+======================================== */
+
+.payments-history__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 25px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.payments-history__button {
+  min-width: 100px;
+  padding: 10px 18px;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: #004854;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.payments-history__button:hover {
+  background: #0891b2;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+  .payments-history-modal {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .payments-history__content {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .payments-history__header {
+    padding: 18px;
+  }
+
+  .payments-history__summary {
+    margin: 18px;
+  }
+
+  .payments-history__list {
+    max-height: 400px;
+    margin: 0 18px;
+  }
+
+  .payments-history__footer {
+    padding: 15px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .payments-history__summary {
+    grid-template-columns: 1fr;
+  }
+
+  .payments-history__item-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .payments-history__details {
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .payments-history__footer {
+    justify-content: stretch;
+  }
+
+  .payments-history__button {
+    width: 100%;
+  }
+}

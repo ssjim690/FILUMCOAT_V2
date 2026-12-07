@@ -23,6 +23,7 @@ import { usePendingRequests } from "@/admin/modules/Requests/usePendingRequests"
 import Orders from "@/admin/modules/Orders/Orders";
 
 import PaymentTypes from "@/admin/modules/PaymentTypes/PaymentTypes";
+import Pagos from "@/admin/modules/Pagos/Pagos";
 
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
@@ -41,6 +42,7 @@ const secciones = [
   { id: "remisiones", modulo: "remisiones", label: "Remisiones", icon: ArrowUpRight },
   { id: "accesos", modulo: "accesos", label: "Accesos", icon: Key },
 
+  { id: "pagos", modulo: "pagos", label: "Pagos", icon: CreditCard },
   { id: "tipos-pago", modulo: "tipos_pago", label: "Tipos de pago", icon: CreditCard },
 ];
 
@@ -60,6 +62,7 @@ const titulos = {
   remisiones: ["Remisiones", "Gestiona las remisiones y sus movimientos asociados."],
   accesos: ["Accesos al catálogo", "Códigos de acceso al catálogo web de cada cliente."],
 
+  pagos: ["Pagos", "Consulta y administra los pagos y abonos realizados a los pedidos."],
   "tipos-pago": ["Tipos de pago", "Consulta y administra los métodos de pago disponibles en FILUMCOAT."],
 };
 
@@ -83,6 +86,8 @@ export default function AdminDashboard() {
   const [modalGenerarAccesoAbierto, setModalGenerarAccesoAbierto] = useState(false);
 
   const [modalNuevoPedidoAbierto, setModalNuevoPedidoAbierto] = useState(false);
+
+  const [modalNuevoPagoAbierto, setModalNuevoPagoAbierto] = useState(false);
 
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
@@ -325,15 +330,39 @@ export default function AdminDashboard() {
                 </button>
               </div>
             ) : seccionActiva === "tipos-pago" ? (
-  <button
-    type="button"
-    className="btn btn-primary admin-primary-action"
-    onClick={() => setModalNuevoTipoPagoAbierto(true)}
-  >
-    <PlusLg className="me-2" />
-    Nuevo tipo de pago
-  </button>
-) : (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoTipoPagoAbierto(true)}>
+                <PlusLg className="me-2" />
+                Nuevo tipo de pago
+              </button>
+            ) : seccionActiva === "pagos" ? (
+              <div className="d-flex gap-2">
+                <div className="dropdown">
+                  <button type="button" className="btn btn-outline-secondary dropdown-toggle admin-export-action" data-bs-toggle="dropdown">
+                    <i className="bi bi-download me-2"></i>
+                    Exportar
+                  </button>
+                  <ul className="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarExcel?.()}>
+                        <i className="bi bi-file-earmark-excel me-2"></i>
+                        Exportar a Excel
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarPDF?.()}>
+                        <i className="bi bi-file-earmark-pdf me-2"></i>
+                        Exportar a PDF
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoPagoAbierto(true)}>
+                  <PlusLg className="me-2" />
+                  Registrar pago
+                </button>
+              </div>
+            ) : (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => mostrarAviso("Esta acción estará disponible próximamente.")}>
                 <PlusLg className="me-2" />
                 Nueva acción
@@ -367,6 +396,15 @@ export default function AdminDashboard() {
           )}
 
           {seccionActiva === "tipos-pago" && <PaymentTypes modalNuevoAbierto={modalNuevoTipoPagoAbierto} cerrarModalNuevo={() => setModalNuevoTipoPagoAbierto(false)} />}
+
+          {seccionActiva === "pagos" && (
+            <Pagos
+              modalNuevoAbierto={modalNuevoPagoAbierto}
+              cerrarModalNuevo={() => setModalNuevoPagoAbierto(false)}
+              onExportarExcel={setExportarExcel}
+              onExportarPDF={setExportarPDF}
+            />
+          )}
 
           {seccionActiva === "inventario" && (
             <section className="admin-placeholder-grid">

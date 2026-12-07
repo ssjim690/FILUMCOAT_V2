@@ -1,0 +1,189 @@
+/* ========================================
+   CONTENEDOR DE LA TABLA
+======================================== */
+
+.payments__table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+/* ========================================
+   TABLA
+======================================== */
+
+.payments__table {
+  width: 100%;
+  min-width: 950px;
+  margin: 0;
+  border-collapse: collapse;
+  color: #0a2e38;
+  font-size: 0.9rem;
+}
+
+.payments__table thead {
+  background: #f0f5f6;
+}
+
+.payments__table th {
+  padding: 15px 14px;
+  color: #004854;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid #dce5e8;
+}
+
+.payments__table td {
+  padding: 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid #edf1f2;
+}
+
+.payments__table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.payments__table tbody tr:hover {
+  background: #f8fbfc;
+}
+
+.payments__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ========================================
+   IDENTIFICADOR DEL PAGO
+======================================== */
+
+.payments__id {
+  color: #0891b2;
+  font-weight: 700;
+}
+
+/* ========================================
+   VALOR DEL PAGO
+======================================== */
+
+.payments__amount {
+  color: #0a2e38;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ========================================
+   FECHA
+======================================== */
+
+.payments__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* ========================================
+   ESTADOS
+======================================== */
+
+.payments__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.payments__status--active {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.payments__status--cancelled {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+/* ========================================
+   ACCIONES
+======================================== */
+
+.payments__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.payments__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.payments__action--history {
+  color: #0369a1;
+  background: #e0f2fe;
+}
+
+.payments__action--history:hover {
+  color: #ffffff;
+  background: #0284c7;
+}
+
+.payments__action--cancel {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.payments__action--cancel:hover {
+  color: #ffffff;
+  background: #dc2626;
+}
+
+/* ========================================
+   CARGA Y ESTADO VACÍO
+======================================== */
+
+.payments__loading,
+.payments__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 230px;
+  padding: 30px 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+.payments__empty svg {
+  margin-bottom: 12px;
+  color: #0891b2;
+}
+
+.payments__empty h3 {
+  margin-bottom: 8px;
+  color: #0a2e38;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.payments__empty p {
+  margin: 0;
+  font-size: 0.9rem;
+}
