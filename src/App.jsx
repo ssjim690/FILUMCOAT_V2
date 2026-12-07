@@ -18,6 +18,8 @@ import Footer from "@/components/Footer/Footer.jsx";
 import AdminLogin from "@/admin/modules/Login/AdminLogin.jsx";
 import AdminRouteGuard from "@/admin/auth/AdminRouteGuard.jsx";
 import AdminDashboard from "@/admin/modules/Dashboard/AdminDashboard.jsx";
+import ForgotPassword from "@/admin/modules/Login/ForgotPassword.jsx";
+import ResetPassword from "@/admin/modules/Login/ResetPassword.jsx";
 
 
 function AppContent() {
@@ -42,6 +44,8 @@ function AppContent() {
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="/services" element={<Services />} />
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/recuperar-password" element={<ForgotPassword />} />
+        <Route path="/admin/restablecer-password" element={<ResetPassword />} />
         <Route
           path="/admin/dashboard"
           element={

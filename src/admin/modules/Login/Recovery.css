@@ -1,0 +1,37 @@
+/* Recuperar contraseña: reutiliza los estilos de AdminLogin.css y solo ajusta el contenedor */
+
+.admin-login__layout--single {
+  max-width: 460px;
+}
+
+.admin-login__layout--single > .row {
+  min-height: 0;
+}
+
+.recovery__rules {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.recovery__rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.recovery__rules .is-ok {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.recovery__code {
+  padding-left: 0.5rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.5rem;
+}

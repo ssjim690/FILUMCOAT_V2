@@ -243,6 +243,13 @@ export default function AdminLogin() {
                   </div>
                 </div>
 
+                    <div className="text-end mt-2">
+                      <Link to="/admin/recuperar-password" className="admin-login__back">
+                      ¿Olvidaste tu contraseña?
+                      </Link>
+                    </div>
+
+                    
                 {/* Mensaje de éxito o error */}
                 {mensaje && (
                   <div className={`alert alert-${tipoMensaje} py-2`} role="alert" aria-live="polite">

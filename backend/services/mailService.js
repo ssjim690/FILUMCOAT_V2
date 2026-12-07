@@ -184,8 +184,40 @@ async function enviarSolicitudRechazada({ correo, nombre, idSolicitud, motivo })
   });
 }
 
+function escaparHtml(texto) {
+  return String(texto || "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[c]);
+}
+
+// ---- NUEVO: código de recuperación de contraseña ----
+async function enviarCodigoRecuperacion({ correo, nombre, codigo, minutos = 10, maxIntentos = 3 }) {
+  const html = plantillaBase({
+    titulo: "Código para recuperar tu contraseña",
+    cuerpo: `
+      <p>Hola <strong>${escaparHtml(nombre)}</strong>:</p>
+      <p>Usa este código para crear una contraseña nueva en Filumcoat:</p>
+      <p style="text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 8px;
+                background: #EEF6FA; border: 1px dashed #00364A; border-radius: 10px;
+                padding: 16px; color: #00364A;">
+        ${codigo}
+      </p>
+      <p>Vence en <strong>${minutos} minutos</strong> y solo se puede usar una vez.
+      Después de ${maxIntentos} intentos fallidos tendrás que pedir uno nuevo.</p>
+      <p><strong>No compartas este código con nadie.</strong> Si no lo pediste, ignora este mensaje: tu contraseña actual sigue funcionando.</p>`,
+  });
+
+  await enviarCorreo({
+    correo,
+    subject: "Tu código de recuperación - Filumcoat",
+    html,
+    text: `Hola ${nombre}:\n\nTu código para recuperar la contraseña es: ${codigo}\n\nVence en ${minutos} minutos y solo se puede usar una vez. No lo compartas con nadie.\n\nSi no lo pediste, ignora este mensaje.`,
+  });
+}
+
 module.exports = {
   enviarCredencialesAcceso,
   enviarSolicitudAceptada,
   enviarSolicitudRechazada,
+  enviarCodigoRecuperacion,
 };

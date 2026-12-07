@@ -53,6 +53,7 @@ app.use("/api/solicitudes", solicitudesRoutes);
 
 app.use("/api/catalogo", require("./routes/catalogo"));
 app.use("/api/pedidos", pedidosRoutes);
+app.use("/api/recuperacion", require("./routes/recuperacion"));
 
 
 app.get("/api/estado", (req, res) => {
