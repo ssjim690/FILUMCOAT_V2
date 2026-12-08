@@ -21,6 +21,7 @@ import Accesses from "@/admin/modules/Accesses/Accesses";
 import Requests from "@/admin/modules/Requests/Requests";
 import { usePendingRequests } from "@/admin/modules/Requests/usePendingRequests";
 import Orders from "@/admin/modules/Orders/Orders";
+import ServiceOrders from "@/admin/modules/ServiceOrders/ServiceOrders";
 
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
@@ -246,65 +247,43 @@ export default function AdminDashboard() {
                 </button>
               </div>
             ) : seccionActiva === "productos" ? (
-  <div className="d-flex gap-2">
-    {/* Menú de exportación */}
-    <div className="dropdown">
-      <button
-        type="button"
-        className="btn btn-outline-secondary dropdown-toggle admin-export-action"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-      >
-        <i className="bi bi-download me-2"></i>
-        Exportar
-      </button>
+              <div className="d-flex gap-2">
+                {/* Menú de exportación */}
+                <div className="dropdown">
+                  <button type="button" className="btn btn-outline-secondary dropdown-toggle admin-export-action" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i className="bi bi-download me-2"></i>
+                    Exportar
+                  </button>
 
-      <ul className="dropdown-menu dropdown-menu-end">
-        <li>
-          <button
-            type="button"
-            className="dropdown-item"
-            onClick={() => exportarExcel?.()}
-          >
-            <i className="bi bi-file-earmark-excel me-2"></i>
-            Exportar a Excel
-          </button>
-        </li>
+                  <ul className="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarExcel?.()}>
+                        <i className="bi bi-file-earmark-excel me-2"></i>
+                        Exportar a Excel
+                      </button>
+                    </li>
 
-        <li>
-          <button
-            type="button"
-            className="dropdown-item"
-            onClick={() => exportarPDF?.()}
-          >
-            <i className="bi bi-file-earmark-pdf me-2"></i>
-            Exportar a PDF
-          </button>
-        </li>
-      </ul>
-    </div>
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarPDF?.()}>
+                        <i className="bi bi-file-earmark-pdf me-2"></i>
+                        Exportar a PDF
+                      </button>
+                    </li>
+                  </ul>
+                </div>
 
-    {/* Nuevo producto */}
-    <button
-      type="button"
-      className="btn btn-primary admin-primary-action"
-      onClick={() => setModalNuevoProductoAbierto(true)}
-    >
-      <PlusLg className="me-2" />
-      Nuevo producto
-    </button>
-  </div>
-            ): seccionActiva === "variantes" ? (
-  <button
-    type="button"
-    className="btn btn-primary admin-primary-action"
-    onClick={() => setModalNuevaVarianteAbierto(true)}
-  >
-    <PlusLg className="me-2" />
-    Nueva variante
-  </button>
-
-) : seccionActiva === "usuarios" ? (
+                {/* Nuevo producto */}
+                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoProductoAbierto(true)}>
+                  <PlusLg className="me-2" />
+                  Nuevo producto
+                </button>
+              </div>
+            ) : seccionActiva === "variantes" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevaVarianteAbierto(true)}>
+                <PlusLg className="me-2" />
+                Nueva variante
+              </button>
+            ) : seccionActiva === "usuarios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoUsuarioAbierto(true)}>
                 <PlusLg className="me-2" />
                 Nuevo usuario
@@ -314,22 +293,31 @@ export default function AdminDashboard() {
                 <PlusLg className="me-2" />
                 Generar acceso
               </button>
-              ) : seccionActiva === "pedidos" ? (
-  <div className="d-flex gap-2">
-    <div className="dropdown">
-      <button type="button" className="btn btn-outline-secondary dropdown-toggle admin-export-action" data-bs-toggle="dropdown" aria-expanded="false">
-        <i className="bi bi-download me-2"></i>Exportar
-      </button>
-      <ul className="dropdown-menu dropdown-menu-end">
-        <li><button type="button" className="dropdown-item" onClick={() => exportarExcel?.()}><i className="bi bi-file-earmark-excel me-2"></i>Exportar a Excel</button></li>
-        <li><button type="button" className="dropdown-item" onClick={() => exportarPDF?.()}><i className="bi bi-file-earmark-pdf me-2"></i>Exportar a PDF</button></li>
-      </ul>
-    </div>
-    <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoPedidoAbierto(true)}>
-      <PlusLg className="me-2" />Nuevo pedido
-    </button>
-  </div>
-            ) : seccionActiva === "requests" ? null : seccionActiva === "servicios" ? (
+            ) : seccionActiva === "pedidos" ? (
+              <div className="d-flex gap-2">
+                <div className="dropdown">
+                  <button type="button" className="btn btn-outline-secondary dropdown-toggle admin-export-action" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i className="bi bi-download me-2"></i>Exportar
+                  </button>
+                  <ul className="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarExcel?.()}>
+                        <i className="bi bi-file-earmark-excel me-2"></i>Exportar a Excel
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" className="dropdown-item" onClick={() => exportarPDF?.()}>
+                        <i className="bi bi-file-earmark-pdf me-2"></i>Exportar a PDF
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+                <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoPedidoAbierto(true)}>
+                  <PlusLg className="me-2" />
+                  Nuevo pedido
+                </button>
+              </div>
+            ) : seccionActiva === "requests" ? null : seccionActiva === "ordenes" ? null : seccionActiva === "servicios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => {}}>
                 <PlusLg className="me-2" />
                 Nueva acción
@@ -358,14 +346,14 @@ export default function AdminDashboard() {
             </>
           )}
 
-{seccionActiva === "pedidos" && (
-  <Orders
-    modalNuevoAbierto={modalNuevoPedidoAbierto}
-    cerrarModalNuevo={() => setModalNuevoPedidoAbierto(false)}
-    onExportarExcel={setExportarExcel}
-    onExportarPDF={setExportarPDF}
-  />
-)}
+          {seccionActiva === "pedidos" && (
+            <Orders
+              modalNuevoAbierto={modalNuevoPedidoAbierto}
+              cerrarModalNuevo={() => setModalNuevoPedidoAbierto(false)}
+              onExportarExcel={setExportarExcel}
+              onExportarPDF={setExportarPDF}
+            />
+          )}
 
           {seccionActiva === "inventario" && (
             <section className="admin-placeholder-grid">
@@ -411,28 +399,11 @@ export default function AdminDashboard() {
               onExportarPDF={setExportarPDF}
             />
           )}
-          {seccionActiva === "variantes" && (
-  <Variants
-    modalNuevoAbierto={modalNuevaVarianteAbierto}
-    cerrarModalNuevo={() => setModalNuevaVarianteAbierto(false)}
-  />
-)}
-
+          {seccionActiva === "variantes" && <Variants modalNuevoAbierto={modalNuevaVarianteAbierto} cerrarModalNuevo={() => setModalNuevaVarianteAbierto(false)} />}
 
           {seccionActiva === "requests" && <Requests />}
 
-          {seccionActiva === "ordenes" && (
-            <section className="admin-panel admin-empty-panel">
-              <span className="admin-placeholder-card__icon is-amber">
-                <Calendar3 />
-              </span>
-              <h2>Órdenes de servicio</h2>
-              <p>Aquí podrás revisar y controlar las órdenes de servicio en curso y su seguimiento operativo.</p>
-              <button className="btn btn-outline-primary" onClick={() => mostrarAviso("La gestión de órdenes de servicio estará disponible próximamente.")}>
-                Ver estado de integración
-              </button>
-            </section>
-          )}
+          {seccionActiva === "ordenes" && <ServiceOrders />}
 
           {seccionActiva === "usuarios" && <Users modalNuevoAbierto={modalNuevoUsuarioAbierto} cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)} />}
 

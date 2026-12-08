@@ -1,0 +1,99 @@
+.sor-page {
+    --sor-brand: #00364a;
+    --sor-accent: #00e699;
+    --sor-soft: #eef6fa;
+    --sor-line: #c3dae5;
+    --sor-muted: #678392;
+}
+
+.sor-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.sor-stat {
+    padding: 16px 18px;
+    background: #fff;
+    border: 1px solid var(--sor-line);
+    border-top: 4px solid var(--sor-brand);
+    border-radius: 14px;
+}
+
+.sor-stat--pending {
+    border-top-color: #d98200;
+}
+
+.sor-stat--process {
+    border-top-color: #1a5f99;
+}
+
+.sor-stat--ready {
+    border-top-color: #1e8c4e;
+}
+
+.sor-stat__label {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sor-muted);
+}
+
+.sor-stat__value {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--sor-brand);
+}
+
+.sor-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border-radius: 999px;
+}
+
+.sor-badge--gris {
+    color: #4d5f6b;
+    background: #e6edf1;
+}
+
+.sor-badge--azul {
+    color: #1a5f99;
+    background: #dcecfa;
+}
+
+.sor-badge--verde {
+    color: #0b6b3d;
+    background: #d6f5e4;
+}
+
+.sor-badge--ambar {
+    color: #8a5a00;
+    background: #fff0cc;
+}
+
+.sor-badge--rojo {
+    color: #a22a1e;
+    background: #fde3df;
+}
+
+@media (max-width: 575.98px) {
+    .sor-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sor-stat {
+        padding: 14px;
+    }
+
+    .sor-stat__value {
+        font-size: 1.55rem;
+    }
+}

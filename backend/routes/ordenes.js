@@ -111,46 +111,52 @@ function idUsuario(req) {
     return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-function decimalACentavos(valor, campo) {
+function validarPesoEntero(valor, campo, permitirCeroDecimal = false) {
     if (valor === null || valor === undefined || valor === "") return null;
 
-    if (typeof valor !== "number" && typeof valor !== "string") {
-        throw new ErrorNegocio(400, `${campo} debe ser un valor decimal válido.`);
+    if (typeof valor === "number") {
+        if (!Number.isInteger(valor) || valor <= 0) {
+            throw new ErrorNegocio(400, `${campo} debe ser un número entero positivo.`);
+        }
+        if (valor > 99999999) {
+            throw new ErrorNegocio(400, `${campo} supera el máximo permitido por el campo decimal.`);
+        }
+        return BigInt(valor);
     }
 
-    const texto = String(valor).trim().replace(",", ".");
-    if (!/^\d+(?:\.\d{1,2})?$/.test(texto)) {
-        throw new ErrorNegocio(400, `${campo} debe ser mayor que cero y tener máximo dos decimales.`);
+    if (typeof valor !== "string") {
+        throw new ErrorNegocio(400, `${campo} debe ser un número entero positivo.`);
     }
 
-    const [entera, decimal = ""] = texto.split(".");
-    const centavos = BigInt(entera || "0") * 100n + BigInt(decimal.padEnd(2, "0").slice(0, 2));
+    const texto = valor.trim();
+    const enteroValido = /^\d+$/.test(texto);
+    const almacenadoComoDecimalEntero = permitirCeroDecimal && /^\d+\.00$/.test(texto);
 
-    if (centavos <= 0n) {
+    if (!enteroValido && !almacenadoComoDecimalEntero) {
+        throw new ErrorNegocio(400, `${campo} debe ser un número entero de pesos, sin decimales.`);
+    }
+
+    const parteEntera = texto.split(".")[0];
+    const pesos = BigInt(parteEntera);
+
+    if (pesos <= 0n) {
         throw new ErrorNegocio(400, `${campo} debe ser estrictamente mayor que cero.`);
     }
-    if (centavos > 9999999999n) {
+    if (pesos > 99999999n) {
         throw new ErrorNegocio(400, `${campo} supera el máximo permitido por el campo decimal.`);
     }
 
-    return centavos;
+    return pesos;
 }
 
-function centavosATexto(centavos) {
-    const enteros = centavos / 100n;
-    const decimales = centavos % 100n;
-    return `${enteros}.${decimales.toString().padStart(2, "0")}`;
+function pesosATexto(pesos) {
+    return `${pesos}.00`;
 }
 
-function dividirRedondeado(numerador, divisor) {
+function redondearPeso(numerador, divisor) {
     const cociente = numerador / divisor;
     const residuo = numerador % divisor;
     return residuo * 2n >= divisor ? cociente + 1n : cociente;
-}
-
-function consecutivoTemporal() {
-    const aleatorio = crypto.randomBytes(4).toString("base64url").slice(0, 7);
-    return `TMP${aleatorio}`;
 }
 
 async function conTransaccion(req, res, mensajeError, fn, status) {
@@ -178,9 +184,9 @@ async function conTransaccion(req, res, mensajeError, fn, status) {
     }
 }
 
-function validarLineas(items) {
+function validarLineas(items, permitirCeroDecimalEnExistentes = false) {
     const lineas = [];
-    let subtotalGeneralCentavos = 0n;
+    let subtotalGeneralPesos = 0n;
 
     if (!Array.isArray(items) || items.length === 0) {
         throw new ErrorNegocio(400, "La orden debe incluir al menos un ítem.");
@@ -205,7 +211,7 @@ function validarLineas(items) {
         const tieneValor = valorCrudo !== null && valorCrudo !== undefined && valorCrudo !== "";
 
         let cantidad = null;
-        let valorUnitarioCentavos = null;
+        let valorUnitarioPesos = null;
 
         if (tieneCantidad) {
             cantidad = enteroValido(cantidadCruda);
@@ -215,54 +221,59 @@ function validarLineas(items) {
         }
 
         if (tieneValor) {
-            valorUnitarioCentavos = decimalACentavos(valorCrudo, `El valor unitario de ${nombre}`);
+            valorUnitarioPesos = validarPesoEntero(
+                valorCrudo,
+                `El valor unitario de ${nombre}`,
+                permitirCeroDecimalEnExistentes,
+            );
         }
 
-        let subtotalCentavos;
+        let subtotalPesos;
         if (tieneCantidad && tieneValor) {
-            subtotalCentavos = valorUnitarioCentavos * BigInt(cantidad);
-            if (subtotalCentavos <= 0n) {
-                throw new ErrorNegocio(400, `El subtotal de ${nombre} debe ser estrictamente mayor que cero.`);
-            }
+            subtotalPesos = valorUnitarioPesos * BigInt(cantidad);
         } else {
-            subtotalCentavos = decimalACentavos(subtotalCrudo, `El subtotal de ${nombre}`);
-            if (subtotalCentavos === null) {
+            subtotalPesos = validarPesoEntero(
+                subtotalCrudo,
+                `El subtotal de ${nombre}`,
+                permitirCeroDecimalEnExistentes,
+            );
+            if (subtotalPesos === null) {
                 throw new ErrorNegocio(400, `El subtotal de ${nombre} es obligatorio cuando falte cantidad o valor unitario.`);
             }
         }
 
-        if (subtotalCentavos > 9999999999n) {
+        if (subtotalPesos > 99999999n) {
             throw new ErrorNegocio(400, `El subtotal de ${nombre} supera el máximo permitido por el campo decimal.`);
         }
 
-        subtotalGeneralCentavos += subtotalCentavos;
+        subtotalGeneralPesos += subtotalPesos;
         lineas.push({
             id: idValido(item.deto_id_detalle_orden ?? item.detalle_id ?? item.id),
             nombre,
             cantidad,
-            valorUnitarioCentavos,
-            subtotalCentavos,
+            valorUnitarioPesos,
+            subtotalPesos,
         });
     }
 
-    if (subtotalGeneralCentavos <= 0n || subtotalGeneralCentavos > 9999999999n) {
-        throw new ErrorNegocio(400, "El subtotal general debe ser mayor que cero y válido para DECIMAL(10,2).");
+    if (subtotalGeneralPesos <= 0n || subtotalGeneralPesos > 99999999n) {
+        throw new ErrorNegocio(400, "El subtotal general debe ser mayor que cero y válido para los campos monetarios.");
     }
 
-    return { lineas, subtotalGeneralCentavos };
+    return { lineas, subtotalGeneralPesos };
 }
 
-function calcularTotales(subtotalGeneralCentavos, descuento) {
-    const descuentoCentavos = dividirRedondeado(subtotalGeneralCentavos * BigInt(descuento), 100n);
-    const baseDespuesDescuento = subtotalGeneralCentavos - descuentoCentavos;
-    const ivaCentavos = dividirRedondeado(baseDespuesDescuento * 19n, 100n);
-    const totalCentavos = baseDespuesDescuento + ivaCentavos;
+function calcularTotales(subtotalGeneralPesos, descuento) {
+    const descuentoPesos = redondearPeso(subtotalGeneralPesos * BigInt(descuento), 100n);
+    const baseDespuesDescuento = subtotalGeneralPesos - descuentoPesos;
+    const ivaPesos = redondearPeso(baseDespuesDescuento * 19n, 100n);
+    const totalPesos = baseDespuesDescuento + ivaPesos;
 
-    if (ivaCentavos > 9999999999n || totalCentavos > 9999999999n) {
-        throw new ErrorNegocio(400, "Los valores calculados superan el máximo permitido por los campos DECIMAL(10,2).");
+    if (ivaPesos > 99999999n || totalPesos > 99999999n) {
+        throw new ErrorNegocio(400, "Los valores calculados superan el máximo permitido por los campos monetarios.");
     }
 
-    return { descuentoCentavos, baseDespuesDescuento, ivaCentavos, totalCentavos };
+    return { descuentoPesos, baseDespuesDescuento, ivaPesos, totalPesos };
 }
 
 // ------------------------------------------------------------
@@ -287,11 +298,11 @@ router.post("/", async (req, res) => {
     }
 
     let lineas;
-    let subtotalGeneralCentavos;
+    let subtotalGeneralPesos;
     try {
         const resultadoItems = validarLineas(body.items);
         lineas = resultadoItems.lineas;
-        subtotalGeneralCentavos = resultadoItems.subtotalGeneralCentavos;
+        subtotalGeneralPesos = resultadoItems.subtotalGeneralPesos;
     } catch (error) {
         if (error instanceof ErrorNegocio) {
             return res.status(error.status).json({ mensaje: error.message });
@@ -299,11 +310,11 @@ router.post("/", async (req, res) => {
         throw error;
     }
 
-    if (subtotalGeneralCentavos <= 0n || subtotalGeneralCentavos > 9999999999n) {
-        return res.status(400).json({ mensaje: "El subtotal general debe ser mayor que cero y válido para DECIMAL(10,2)." });
+    if (subtotalGeneralPesos <= 0n || subtotalGeneralPesos > 99999999n) {
+        return res.status(400).json({ mensaje: "El subtotal general debe ser mayor que cero y válido para los campos monetarios." });
     }
 
-    const { descuentoCentavos, baseDespuesDescuento, ivaCentavos, totalCentavos } = calcularTotales(subtotalGeneralCentavos, descuento);
+    const { descuentoPesos, baseDespuesDescuento, ivaPesos, totalPesos } = calcularTotales(subtotalGeneralPesos, descuento);
 
     return conTransaccion(req, res, "No fue posible crear la orden de servicio", async (conn) => {
         const [clientes] = await conn.query(
@@ -344,8 +355,8 @@ router.post("/", async (req, res) => {
                     idOrden,
                     linea.nombre,
                     linea.cantidad,
-                    linea.valorUnitarioCentavos === null ? null : centavosATexto(linea.valorUnitarioCentavos),
-                    centavosATexto(linea.subtotalCentavos),
+                    linea.valorUnitarioPesos === null ? null : pesosATexto(linea.valorUnitarioPesos),
+                    pesosATexto(linea.subtotalPesos),
                 ],
             );
         }
@@ -356,9 +367,9 @@ router.post("/", async (req, res) => {
        WHERE oser_id_orden_servicio = ?`,
             [
                 `ORD-${idOrden}`,
-                centavosATexto(subtotalGeneralCentavos),
-                centavosATexto(ivaCentavos),
-                centavosATexto(totalCentavos),
+                pesosATexto(subtotalGeneralPesos),
+                pesosATexto(ivaPesos),
+                pesosATexto(totalPesos),
                 idOrden,
             ],
         );
@@ -538,19 +549,40 @@ router.put("/:id", async (req, res) => {
         if (notas.length > 500) throw new ErrorNegocio(400, "Las notas no pueden superar los 500 caracteres.");
 
         let lineas;
-        let subtotalGeneralCentavos;
+        let subtotalGeneralPesos;
         try {
-            const resultadoItems = validarLineas(body.items);
+            const resultadoItems = Object.prototype.hasOwnProperty.call(body, "items") || Object.prototype.hasOwnProperty.call(body, "detalles")
+                ? validarLineas(body.items ?? body.detalles)
+                : await (async () => {
+                    const [detallesActuales] = await conn.query(
+                        `SELECT deto_id_detalle_orden,
+                                deto_nombre_producto,
+                                deto_cantidad,
+                                deto_valor_unitario,
+                                deto_subtotal
+                         FROM detalle_orden
+                         WHERE deto_id_orden_servicio = ?
+                         FOR UPDATE`,
+                        [idOrden],
+                    );
+                    return validarLineas(detallesActuales.map((d) => ({
+                        deto_id_detalle_orden: d.deto_id_detalle_orden,
+                        deto_nombre_producto: d.deto_nombre_producto,
+                        deto_cantidad: d.deto_cantidad,
+                        deto_valor_unitario: d.deto_valor_unitario,
+                        deto_subtotal: d.deto_subtotal,
+                    })), true);
+                })();
             lineas = resultadoItems.lineas;
-            subtotalGeneralCentavos = resultadoItems.subtotalGeneralCentavos;
+            subtotalGeneralPesos = resultadoItems.subtotalGeneralPesos;
         } catch (error) {
             if (error instanceof ErrorNegocio) {
-                return res.status(error.status).json({ mensaje: error.message });
+                throw error;
             }
             throw error;
         }
 
-        const totales = calcularTotales(subtotalGeneralCentavos, descuento);
+        const totales = calcularTotales(subtotalGeneralPesos, descuento);
 
         if (Object.prototype.hasOwnProperty.call(body, "items") || Object.prototype.hasOwnProperty.call(body, "detalles")) {
             const [actuales] = await conn.query(
@@ -575,8 +607,8 @@ router.put("/:id", async (req, res) => {
                         [
                             linea.nombre,
                             linea.cantidad,
-                            linea.valorUnitarioCentavos === null ? null : centavosATexto(linea.valorUnitarioCentavos),
-                            centavosATexto(linea.subtotalCentavos),
+                            linea.valorUnitarioPesos === null ? null : pesosATexto(linea.valorUnitarioPesos),
+                            pesosATexto(linea.subtotalPesos),
                             linea.id,
                             idOrden,
                         ],
@@ -601,8 +633,8 @@ router.put("/:id", async (req, res) => {
                             idOrden,
                             linea.nombre,
                             linea.cantidad,
-                            linea.valorUnitarioCentavos === null ? null : centavosATexto(linea.valorUnitarioCentavos),
-                            centavosATexto(linea.subtotalCentavos),
+                            linea.valorUnitarioPesos === null ? null : pesosATexto(linea.valorUnitarioPesos),
+                            pesosATexto(linea.subtotalPesos),
                         ],
                     );
                 }
@@ -620,9 +652,9 @@ router.put("/:id", async (req, res) => {
                 idServicio,
                 notas || null,
                 descuento,
-                centavosATexto(subtotalGeneralCentavos),
-                centavosATexto(totales.ivaCentavos),
-                centavosATexto(totales.totalCentavos),
+                pesosATexto(subtotalGeneralPesos),
+                pesosATexto(totales.ivaPesos),
+                pesosATexto(totales.totalPesos),
                 estadoSolicitado === "En_proceso" ? "En_proceso" : "Pendiente",
                 idOrden,
             ],
@@ -678,5 +710,10 @@ router.post("/:id/cancelar", async (req, res) => {
         };
     }, 200);
 });
+
+function consecutivoTemporal() {
+    const aleatorio = crypto.randomBytes(4).toString("base64url").slice(0, 7);
+    return `TMP${aleatorio}`;
+}
 
 module.exports = router;
