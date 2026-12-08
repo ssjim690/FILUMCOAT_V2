@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowClockwise, Inbox, Search } from "react-bootstrap-icons";
+import { ArrowClockwise, Inbox, Search, Eye } from "react-bootstrap-icons";
 import { obtenerToken } from "@/admin/auth/session";
-import "@/admin/modules/Requests/Requests.css";
+import ServiceOrderModal from "./ServiceOrderModal";
+
 import "./ServiceOrders.css";
 
 const API_URL = "http://localhost:3000/api/ordenes";
@@ -50,17 +51,22 @@ const dinero = (valor) => {
 
 const fecha = (valor) => (valor ? new Date(valor).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" }) : "—");
 
-async function api() {
-  const respuesta = await fetch(API_URL, {
+async function api(ruta = "", opciones = {}) {
+  const respuesta = await fetch(`${API_URL}${ruta}`, {
+    ...opciones,
     headers: {
+      ...opciones.headers,
       Authorization: `Bearer ${obtenerToken()}`,
+      ...(opciones.body ? { "Content-Type": "application/json" } : {}),
     },
   });
 
   const datos = await respuesta.json().catch(() => ({}));
+
   if (!respuesta.ok) {
-    throw new Error(datos.mensaje || "No fue posible consultar las órdenes de servicio.");
+    throw new Error(datos.mensaje || datos.error || "No fue posible consultar las órdenes de servicio.");
   }
+
   return datos;
 }
 
@@ -73,6 +79,10 @@ function Badge({ mapa, valor }) {
 export default function ServiceOrders() {
   const [ordenes, setOrdenes] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [ordenSeleccionada, setOrdenSeleccionada] = useState(null);
+  const cerrarModal = useCallback(() => {
+    setOrdenSeleccionada(null);
+  }, []);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("Todos");
   const [busqueda, setBusqueda] = useState("");
@@ -215,12 +225,13 @@ export default function ServiceOrders() {
                 <th>Estado</th>
                 <th>Pago</th>
                 <th>Entrega</th>
+                <th className="text-center">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {cargando && (
                 <tr>
-                  <td colSpan="8" className="sol-empty">
+                  <td colSpan="9" className="sol-empty">
                     Cargando órdenes de servicio...
                   </td>
                 </tr>
@@ -228,7 +239,7 @@ export default function ServiceOrders() {
 
               {!cargando && filtradas.length === 0 && (
                 <tr>
-                  <td colSpan="8" className="sol-empty">
+                  <td colSpan="9" className="sol-empty">
                     <Inbox size={28} />
                     <p>{ordenes.length === 0 ? "Aún no hay órdenes de servicio registradas." : "Ninguna orden coincide con el filtro."}</p>
                   </td>
@@ -267,6 +278,17 @@ export default function ServiceOrders() {
                         <Badge mapa={ESTADO_ENTREGA} valor={orden.oser_estado_entrega} />
                       )}
                     </td>
+                    <td className="text-center">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-primary"
+                        onClick={() => setOrdenSeleccionada(orden.oser_id_orden_servicio)}
+                        title="Ver detalle"
+                        aria-label={`Ver detalle de ${orden.oser_consecutivo}`}
+                      >
+                        <Eye />
+                      </button>
+                    </td>
                   </tr>
                 ))}
             </tbody>
@@ -289,6 +311,7 @@ export default function ServiceOrders() {
           </nav>
         )}
       </div>
+      {ordenSeleccionada !== null && <ServiceOrderModal id={ordenSeleccionada} api={api} onClose={cerrarModal} />}
     </div>
   );
 }

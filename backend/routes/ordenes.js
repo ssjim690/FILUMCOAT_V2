@@ -1,6 +1,5 @@
 // ============================================================
 // Rutas básicas del CRUD de órdenes de servicio (PANEL).
-// Fase 1: listado y opciones de selección.
 // ============================================================
 
 const express = require("express");

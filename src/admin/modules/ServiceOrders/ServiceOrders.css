@@ -97,3 +97,196 @@
         font-size: 1.55rem;
     }
 }
+
+
+/* ---- Modal de órdenes de servicio ---- */
+.sor-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.sor-modal__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 19, 29, 0.55);
+}
+
+.sor-modal__dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(860px, 100%);
+    max-height: 92vh;
+    color: #002233;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 19, 29, 0.3);
+    animation: sor-modal-in 0.22s ease-out;
+}
+
+@keyframes sor-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sor-modal__dialog {
+        animation: none;
+    }
+}
+
+.sor-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--sor-line);
+}
+
+.sor-modal__title {
+    margin: 0 0 6px;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.sor-modal__body {
+    display: grid;
+    gap: 18px;
+    padding: 20px 22px;
+    overflow-y: auto;
+}
+
+.sor-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--sor-line);
+}
+
+.sor-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    padding: 14px;
+    background: var(--sor-soft);
+    border-radius: 12px;
+}
+
+.sor-info>div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sor-info__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--sor-muted);
+}
+
+.sor-section-title {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sor-notes {
+    margin: 0;
+    padding: 10px 12px;
+    white-space: pre-wrap;
+    background: #fafcfd;
+    border: 1px dashed var(--sor-line);
+    border-radius: 10px;
+}
+
+@media (max-width: 575.98px) {
+    .sor-modal__header {
+        padding: 16px;
+    }
+
+    .sor-modal__body {
+        padding: 16px;
+    }
+
+    .sor-modal__footer {
+        flex-direction: column-reverse;
+    }
+}
+
+.sor-icon-btn {
+    padding: 4px;
+    color: var(--sor-muted);
+    background: none;
+    border: 0;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sor-icon-btn:hover {
+    color: #a22a1e;
+}
+
+.sor-icon-btn:focus-visible {
+    outline: 2px solid var(--sor-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.sor-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sor-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.sor-btn--primary {
+    color: #fff;
+    background: var(--sor-brand);
+    border-color: var(--sor-brand);
+}
+
+.sor-btn--primary:hover:not(:disabled) {
+    background: var(--sor-ink, #002233);
+    border-color: var(--sor-ink, #002233);
+}
+
+.sor-btn--outline {
+    color: var(--sor-brand);
+    background: #fff;
+    border-color: var(--sor-brand);
+}
+
+.sor-btn--outline:hover:not(:disabled) {
+    background: var(--sor-soft);
+}
+
+.sor-btn:focus-visible {
+    outline: 2px solid var(--sor-accent);
+    outline-offset: 3px;
+}
