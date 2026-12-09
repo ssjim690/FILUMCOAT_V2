@@ -24,6 +24,7 @@ const usersRoutes = require("./routes/users");
 const pedidosRoutes = require("./routes/pedidos");
 const ordenesRoutes = require("./routes/ordenes");
 
+const pagosRoutes = require("./routes/pagos");
 const tiposPagoRoutes = require("./routes/tiposPago");
 
 const app = express();
@@ -57,6 +58,8 @@ app.use("/api/solicitudes", solicitudesRoutes);
 app.use("/api/catalogo", require("./routes/catalogo"));
 app.use("/api/pedidos", pedidosRoutes);
 app.use("/api/ordenes", ordenesRoutes);
+
+app.use("/api/pagos", pagosRoutes);
 app.use("/api/tipos-pago", tiposPagoRoutes);
 
 app.get("/api/estado", (req, res) => {

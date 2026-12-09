@@ -90,10 +90,7 @@ const nombreVariante = (v) => `${v.pro_nombre} (${v.varp_referencia || v.varp_mo
 // Suma al stock disponible (cancelación o menos cantidad). Si la variante
 // estaba inactiva y vuelve a superar el mínimo, se reactiva.
 async function devolverStock(conn, idVariante, cantidad) {
-  await conn.query(
-    "UPDATE variante_producto SET varp_stock_disponible = varp_stock_disponible + ? WHERE varp_id_variante = ?",
-    [cantidad, idVariante],
-  );
+  await conn.query("UPDATE variante_producto SET varp_stock_disponible = varp_stock_disponible + ? WHERE varp_id_variante = ?", [cantidad, idVariante]);
   await conn.query(
     `UPDATE variante_producto SET varp_estado = 'Activo'
      WHERE varp_id_variante = ? AND varp_estado = 'Inactivo' AND varp_stock_disponible > varp_stock_minimo`,
@@ -104,10 +101,7 @@ async function devolverStock(conn, idVariante, cantidad) {
 // Resta del stock disponible (más cantidad en una edición). Si llega al
 // mínimo o menos, la variante queda inactiva por bajo stock.
 async function reservarStock(conn, idVariante, cantidad) {
-  await conn.query(
-    "UPDATE variante_producto SET varp_stock_disponible = varp_stock_disponible - ? WHERE varp_id_variante = ?",
-    [cantidad, idVariante],
-  );
+  await conn.query("UPDATE variante_producto SET varp_stock_disponible = varp_stock_disponible - ? WHERE varp_id_variante = ?", [cantidad, idVariante]);
   await conn.query(
     `UPDATE variante_producto SET varp_estado = 'Inactivo'
      WHERE varp_id_variante = ? AND varp_estado = 'Activo' AND varp_stock_disponible <= varp_stock_minimo`,
@@ -118,20 +112,13 @@ async function reservarStock(conn, idVariante, cantidad) {
 // Recalcula subtotal y total (los triggers solo cubren INSERT/UPDATE del detalle,
 // no el borrado de ítems ni el cambio de descuento).
 async function recalcularTotales(conn, idPedido) {
-  const [[sub]] = await conn.query(
-    "SELECT COALESCE(SUM(detp_cantidad * detp_precio_unitario), 0) AS subtotal FROM detalle_pedido WHERE detp_id_pedido = ?",
-    [idPedido],
-  );
+  const [[sub]] = await conn.query("SELECT COALESCE(SUM(detp_cantidad * detp_precio_unitario), 0) AS subtotal FROM detalle_pedido WHERE detp_id_pedido = ?", [idPedido]);
   const [[ped]] = await conn.query("SELECT ped_descuento FROM pedido WHERE ped_id_pedido = ?", [idPedido]);
 
   const subtotal = Number(sub.subtotal);
   const total = Math.round(subtotal * (100 - Number(ped.ped_descuento))) / 100;
 
-  await conn.query("UPDATE pedido SET ped_subtotal = ?, ped_total = ? WHERE ped_id_pedido = ?", [
-    subtotal,
-    total,
-    idPedido,
-  ]);
+  await conn.query("UPDATE pedido SET ped_subtotal = ?, ped_total = ? WHERE ped_id_pedido = ?", [subtotal, total, idPedido]);
 }
 
 // Ejecuta una función dentro de una transacción con manejo de errores común.
@@ -226,7 +213,10 @@ router.get("/:id", async (req, res) => {
       `SELECT p.*, DATE_FORMAT(p.ped_fecha_estimada_entrega, '%Y-%m-%d') AS fecha_estimada,
               c.cli_nombre, c.cli_correo, c.cli_telefono, c.cli_tipo, c.cli_ciudad,
               u.usu_nombre AS atendido_por,
-              (SELECT COALESCE(SUM(pag_monto), 0) FROM pago WHERE pag_id_pedido = p.ped_id_pedido) AS total_pagado
+              (SELECT COALESCE(SUM(pag_monto), 0) FROM pago
+ WHERE pag_id_pedido = p.ped_id_pedido
+   AND pag_tipo_mov = 'Ingreso'
+   AND pag_estado = 'Vigente') AS total_pagado
        FROM pedido p
        INNER JOIN cliente c ON c.cli_id_cliente = p.ped_id_cliente
        LEFT JOIN usuario u ON u.usu_id_usuario = p.ped_id_usuario
@@ -307,10 +297,7 @@ router.post("/", async (req, res) => {
 
       const cantidad = Number(item.cantidad);
       if (Number(variante.varp_stock_disponible) < cantidad) {
-        throw new ErrorNegocio(
-          409,
-          `Stock insuficiente de ${nombreVariante(variante)}. Disponible: ${variante.varp_stock_disponible}, solicitado: ${cantidad}.`,
-        );
+        throw new ErrorNegocio(409, `Stock insuficiente de ${nombreVariante(variante)}. Disponible: ${variante.varp_stock_disponible}, solicitado: ${cantidad}.`);
       }
 
       const precio = item.precio ? Number(item.precio) : Number(variante.varp_precio_venta);
@@ -394,20 +381,14 @@ async function aplicarItems(conn, idPedido, items) {
     if (diferencia > 0) {
       const variante = await bloquearVariante(conn, fila.idVariante);
       if (Number(variante.varp_stock_disponible) < diferencia) {
-        throw new ErrorNegocio(
-          409,
-          `Stock insuficiente de ${nombreVariante(variante)}. Puedes agregar hasta ${variante.varp_stock_disponible} unidad(es) más.`,
-        );
+        throw new ErrorNegocio(409, `Stock insuficiente de ${nombreVariante(variante)}. Puedes agregar hasta ${variante.varp_stock_disponible} unidad(es) más.`);
       }
       await reservarStock(conn, fila.idVariante, diferencia);
     } else {
       await devolverStock(conn, fila.idVariante, -diferencia);
     }
 
-    await conn.query("UPDATE detalle_pedido SET detp_cantidad = ? WHERE detp_id_detalle_pedido = ?", [
-      cantidad,
-      fila.id,
-    ]);
+    await conn.query("UPDATE detalle_pedido SET detp_cantidad = ? WHERE detp_id_detalle_pedido = ?", [cantidad, fila.id]);
   }
 
   // 3. Líneas nuevas (el trigger reserva el stock al insertar).
@@ -418,10 +399,7 @@ async function aplicarItems(conn, idPedido, items) {
       throw new ErrorNegocio(409, `${nombreVariante(variante)} no está activo.`);
     }
     if (Number(variante.varp_stock_disponible) < cantidad) {
-      throw new ErrorNegocio(
-        409,
-        `Stock insuficiente de ${nombreVariante(variante)}. Disponible: ${variante.varp_stock_disponible}, solicitado: ${cantidad}.`,
-      );
+      throw new ErrorNegocio(409, `Stock insuficiente de ${nombreVariante(variante)}. Disponible: ${variante.varp_stock_disponible}, solicitado: ${cantidad}.`);
     }
     const precio = Number(variante.varp_precio_venta);
     if (!(precio > 0)) throw new ErrorNegocio(400, `${nombreVariante(variante)} no tiene precio de venta.`);
@@ -462,10 +440,7 @@ router.put("/:id", async (req, res) => {
   }
 
   return conTransaccion(req, res, "No fue posible actualizar el pedido", async (conn) => {
-    const [pedidos] = await conn.query(
-      "SELECT ped_estado_pedido, ped_estado_entrega FROM pedido WHERE ped_id_pedido = ? FOR UPDATE",
-      [idPedido],
-    );
+    const [pedidos] = await conn.query("SELECT ped_estado_pedido, ped_estado_entrega FROM pedido WHERE ped_id_pedido = ? FOR UPDATE", [idPedido]);
     if (pedidos.length === 0) throw new ErrorNegocio(404, "Pedido no encontrado.");
 
     if (pedidos[0].ped_estado_pedido === "Cancelado") {
@@ -489,7 +464,33 @@ router.put("/:id", async (req, res) => {
 
     await recalcularTotales(conn, idPedido);
 
-    return { ok: true, mensaje: `Pedido #${idPedido} actualizado correctamente.` };
+// Consultar el nuevo total del pedido y sus pagos vigentes.
+const [[resumenPago]] = await conn.query(
+  `SELECT
+     p.ped_total,
+     COALESCE(SUM(
+       CASE
+         WHEN pg.pag_estado = 'Vigente'
+          AND pg.pag_tipo_mov = 'Ingreso'
+         THEN pg.pag_monto
+         ELSE 0
+       END
+     ), 0) AS total_pagado
+   FROM pedido p
+   LEFT JOIN pago pg ON pg.pag_id_pedido = p.ped_id_pedido
+   WHERE p.ped_id_pedido = ?
+   GROUP BY p.ped_id_pedido, p.ped_total`,
+  [idPedido],
+);
+
+if (Number(resumenPago.ped_total) < Number(resumenPago.total_pagado)) {
+  throw new ErrorNegocio(
+    409,
+    "No puedes reducir el total del pedido por debajo del valor que ya se ha pagado.",
+  );
+}
+
+return { ok: true, mensaje: `Pedido #${idPedido} actualizado correctamente.` };
   });
 });
 
@@ -507,10 +508,7 @@ router.post("/:id/cancelar", async (req, res) => {
   if (motivo.length > 255) return res.status(400).json({ mensaje: "El motivo no puede superar los 255 caracteres." });
 
   return conTransaccion(req, res, "No fue posible cancelar el pedido", async (conn) => {
-    const [pedidos] = await conn.query(
-      "SELECT ped_estado_pedido, ped_estado_entrega FROM pedido WHERE ped_id_pedido = ? FOR UPDATE",
-      [idPedido],
-    );
+    const [pedidos] = await conn.query("SELECT ped_estado_pedido, ped_estado_entrega FROM pedido WHERE ped_id_pedido = ? FOR UPDATE", [idPedido]);
     if (pedidos.length === 0) throw new ErrorNegocio(404, "Pedido no encontrado.");
 
     if (pedidos[0].ped_estado_pedido === "Cancelado") {
@@ -519,19 +517,29 @@ router.post("/:id/cancelar", async (req, res) => {
     if (pedidos[0].ped_estado_entrega !== "Pendiente") {
       throw new ErrorNegocio(409, "El pedido ya tiene entregas registradas y no se puede cancelar.");
     }
+    // Verificar si el pedido tiene pagos vigentes.
+const [[resumenPago]] = await conn.query(
+  `SELECT COALESCE(SUM(pag_monto), 0) AS total_pagado
+   FROM pago
+   WHERE pag_id_pedido = ?
+     AND pag_tipo_mov = 'Ingreso'
+     AND pag_estado = 'Vigente'`,
+  [idPedido],
+);
 
-    const [[remisiones]] = await conn.query(
-      "SELECT COUNT(*) AS activas FROM remision WHERE rem_id_pedido = ? AND rem_estado <> 'Anulada'",
-      [idPedido],
-    );
+if (Number(resumenPago.total_pagado) > 0) {
+  throw new ErrorNegocio(
+    409,
+    "No puedes cancelar este pedido porque tiene pagos vigentes registrados.",
+  );
+}
+
+    const [[remisiones]] = await conn.query("SELECT COUNT(*) AS activas FROM remision WHERE rem_id_pedido = ? AND rem_estado <> 'Anulada'", [idPedido]);
     if (Number(remisiones.activas) > 0) {
       throw new ErrorNegocio(409, "El pedido tiene remisiones activas. Anúlalas antes de cancelarlo.");
     }
 
-    const [detalle] = await conn.query(
-      "SELECT detp_id_variante, detp_cantidad FROM detalle_pedido WHERE detp_id_pedido = ?",
-      [idPedido],
-    );
+    const [detalle] = await conn.query("SELECT detp_id_variante, detp_cantidad FROM detalle_pedido WHERE detp_id_pedido = ?", [idPedido]);
     for (const d of detalle) {
       await devolverStock(conn, d.detp_id_variante, d.detp_cantidad);
     }

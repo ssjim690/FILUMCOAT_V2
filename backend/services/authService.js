@@ -21,6 +21,7 @@ const MODULOS = [
     "usuarios",
     "remisiones",
     "accesos",
+    "pagos",
     "tipos_pago",
 ];
 
@@ -35,6 +36,7 @@ const MAPEO_PERMISOS = {
     "Acceso a órdenes de servicio": "ordenes",
     "Acceso a usuarios": "usuarios",
     "Acceso a remisiones": "remisiones",
+    "Acceso a pagos": "pagos",
     "Acceso a tipos de pago": "tipos_pago",
 };
 
@@ -75,12 +77,21 @@ const roleIdNumber = Number(roleId);
 
 if (roleIdNumber === 1) {
     for (const modulo of MODULOS) {
-        permisos[modulo] = {
-            ver: true,
-            crear: true,
-            editar: true,
-            eliminar: true,
-        };
+        if (modulo === "pagos") {
+  permisos[modulo] = {
+    ver: true,
+    crear: true,
+    editar: true,
+    eliminar: false,
+  };
+} else {
+  permisos[modulo] = {
+    ver: true,
+    crear: false,
+    editar: false,
+    eliminar: false,
+  };
+}
     }
 
     return permisos;

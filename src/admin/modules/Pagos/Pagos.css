@@ -1,0 +1,234 @@
+/* ========================================
+   CONTENEDOR PRINCIPAL
+======================================== */
+
+.payments {
+  width: 100%;
+  min-width: 0;
+  color: #0a2e38;
+}
+
+/* ========================================
+   FILTROS Y BÚSQUEDA
+======================================== */
+
+.payments__filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.payments__search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.payments__search i {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  z-index: 2;
+  color: #64748b;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.payments__search input {
+  width: 100%;
+  min-height: 42px;
+  padding-left: 39px;
+  color: #0a2e38;
+  font-size: 0.88rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.payments__search input:focus {
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+}
+
+/* ========================================
+   FILTROS INDIVIDUALES
+======================================== */
+
+.payments__filter {
+  min-width: 180px;
+}
+
+.payments__filter select {
+  width: 100%;
+  min-height: 42px;
+  color: #0a2e38;
+  font-size: 0.88rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.payments__filter select:focus {
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+}
+
+/* ========================================
+   RESULTADOS
+======================================== */
+
+.payments__results {
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 0.87rem;
+}
+
+.payments__results strong {
+  color: #0a2e38;
+  font-weight: 700;
+}
+
+/* ========================================
+   CARGANDO PAGOS
+======================================== */
+
+.payments__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 230px;
+  gap: 12px;
+  color: #64748b;
+  text-align: center;
+}
+
+.payments__loading .spinner-border {
+  width: 2rem;
+  height: 2rem;
+}
+
+.payments__loading p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* ========================================
+   MENSAJE DE ERROR
+======================================== */
+
+.payments__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  color: #991b1b;
+  font-size: 0.88rem;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.payments__error button {
+  padding: 7px 13px;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: #b91c1c;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.payments__error button:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.payments__error button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   PAGINACIÓN BOOTSTRAP
+======================================== */
+
+.payments .pagination {
+  gap: 3px;
+}
+
+.payments .pagination .page-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  color: #004854;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transition: all 0.2s ease;
+}
+
+.payments .pagination .page-link:hover:not(:disabled) {
+  color: #0891b2;
+  background: #e0f2fe;
+}
+
+.payments .pagination .page-item.disabled .page-link {
+  color: #cbd5e1;
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.payments .pagination .page-item .page-link[aria-current="page"] {
+  color: #ffffff;
+  background: #0e7490;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+  .payments__filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .payments__search,
+  .payments__filter {
+    width: 100%;
+    min-width: 100%;
+  }
+
+  .payments__error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .payments__error button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .payments__results {
+    font-size: 0.82rem;
+  }
+
+  .payments .pagination .page-link {
+    min-width: 29px;
+    height: 29px;
+  }
+}
