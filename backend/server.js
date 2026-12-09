@@ -58,6 +58,7 @@ app.use("/api/solicitudes", solicitudesRoutes);
 app.use("/api/catalogo", require("./routes/catalogo"));
 app.use("/api/pedidos", pedidosRoutes);
 app.use("/api/ordenes", ordenesRoutes);
+app.use("/api/recuperacion", require("./routes/recuperacion"));
 
 app.use("/api/pagos", pagosRoutes);
 app.use("/api/tipos-pago", tiposPagoRoutes);
