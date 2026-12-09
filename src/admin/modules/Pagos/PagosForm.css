@@ -333,6 +333,83 @@
   color: #b91c1c;
 }
 
+
+
+/* ========================================
+   COMPROBANTE DE PAGO
+======================================== */
+
+.payments-form__file {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d9e2e5;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #0a2e38;
+  font-size: 0.9rem;
+}
+
+.payments-form__file:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.payments-form__file-error {
+  display: block;
+  margin-top: 7px;
+  color: #dc3545;
+}
+
+/* Previsualización */
+
+.payments-form__receipt-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.payments-form__receipt-preview img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  max-height: 300px;
+  object-fit: contain;
+  border: 1px solid #d9e2e5;
+  border-radius: 8px;
+  background-color: #f8fafb;
+}
+
+.payments-form__receipt-preview button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #dc3545;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.payments-form__receipt-preview button:hover {
+  background-color: #bb2d3b;
+}
+
+.payments-form__receipt-preview button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.payments-form__receipt-preview small {
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+
+
 /* ========================================
    RESPONSIVE
 ======================================== */

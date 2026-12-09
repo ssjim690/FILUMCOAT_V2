@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import { crearPago, obtenerHistorialPagos } from "./pagosService";
 
 import "./PagosForm.css";
+
 const API_URL = "http://localhost:3000/api";
 
 const formatoMoneda = (valor) =>
@@ -38,6 +39,7 @@ async function consultarAPI(url) {
 function obtenerLista(respuesta, propiedad) {
   if (Array.isArray(respuesta)) return respuesta;
   if (Array.isArray(respuesta[propiedad])) return respuesta[propiedad];
+
   return [];
 }
 
@@ -49,7 +51,14 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
   const [idTipoPago, setIdTipoPago] = useState("");
   const [monto, setMonto] = useState("");
   const [notas, setNotas] = useState("");
-  const [comprobante, setComprobante] = useState("");
+
+  // Archivo del comprobante.
+  const [comprobante, setComprobante] = useState(null);
+
+  // URL temporal para mostrar la imagen seleccionada.
+  const [previsualizacion, setPrevisualizacion] = useState("");
+
+  const [errorComprobante, setErrorComprobante] = useState("");
 
   const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -90,6 +99,22 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
     cargarDatos();
   }, []);
 
+  // Crear y liberar la URL temporal de previsualización.
+  useEffect(() => {
+    if (!comprobante) {
+      setPrevisualizacion("");
+      return;
+    }
+
+    const url = URL.createObjectURL(comprobante);
+
+    setPrevisualizacion(url);
+
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [comprobante]);
+
   // Consultar el saldo real cuando se selecciona un pedido.
   const manejarSeleccionPedido = async (valor) => {
     setIdPedido(valor);
@@ -112,12 +137,51 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
     }
   };
 
+  // Seleccionar el comprobante.
+  const manejarComprobante = (e) => {
+    const archivo = e.target.files[0];
+
+    setErrorComprobante("");
+
+    if (!archivo) return;
+
+    const formatosPermitidos = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!formatosPermitidos.includes(archivo.type)) {
+      setComprobante(null);
+      setErrorComprobante("Solo se permiten imágenes JPG, PNG o WEBP.");
+      e.target.value = "";
+      return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+      setComprobante(null);
+      setErrorComprobante("La imagen no puede superar los 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setComprobante(archivo);
+    e.target.value = "";
+  };
+
+  // Quitar el comprobante seleccionado.
+  const eliminarComprobante = () => {
+    setComprobante(null);
+    setErrorComprobante("");
+  };
+
   const saldoPendiente = Number(pedidoSeleccionado?.saldo_pendiente || 0);
 
+  // Validar el formulario.
   const validarFormulario = () => {
-    if (!idPedido) return "Debes seleccionar un pedido.";
+    if (!idPedido) {
+      return "Debes seleccionar un pedido.";
+    }
 
-    if (!idTipoPago) return "Debes seleccionar un tipo de pago.";
+    if (!idTipoPago) {
+      return "Debes seleccionar un tipo de pago.";
+    }
 
     if (!monto || !Number.isFinite(Number(monto)) || Number(monto) <= 0) {
       return "Ingresa un monto válido mayor que cero.";
@@ -135,13 +199,14 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
       return "Las observaciones no pueden superar los 255 caracteres.";
     }
 
-    if (comprobante.trim().length > 255) {
-      return "El comprobante no puede superar los 255 caracteres.";
+    if (errorComprobante) {
+      return errorComprobante;
     }
 
     return null;
   };
 
+  // Registrar el pago.
   const manejarSubmit = async (e) => {
     e.preventDefault();
 
@@ -161,7 +226,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
         idTipoPago: Number(idTipoPago),
         monto: Number(monto),
         notas: notas.trim(),
-        comprobante: comprobante.trim(),
+        comprobante,
       });
 
       await Swal.fire({
@@ -179,13 +244,14 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
     }
   };
 
+  // Bloquear el desplazamiento de la página detrás del modal.
   useEffect(() => {
-  document.body.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
 
-  return () => {
-    document.body.style.overflow = "";
-  };
-}, []);
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
 
   return (
     <div className="payments-form-modal">
@@ -208,6 +274,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
             <form onSubmit={manejarSubmit}>
               {error && <div className="payments-form__error">{error}</div>}
 
+              {/* Pedido */}
               <div className="payments-form__group">
                 <label htmlFor="pago-pedido">
                   Pedido <span>*</span>
@@ -228,6 +295,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
 
               {consultandoSaldo && <div className="payments-form__info">Consultando saldo del pedido...</div>}
 
+              {/* Resumen del pedido */}
               {pedidoSeleccionado && (
                 <div className="payments-form__balance">
                   <div>
@@ -247,6 +315,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
                 </div>
               )}
 
+              {/* Tipo de pago */}
               <div className="payments-form__group">
                 <label htmlFor="pago-tipo">
                   Tipo de pago <span>*</span>
@@ -263,6 +332,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
                 </select>
               </div>
 
+              {/* Monto */}
               <div className="payments-form__group">
                 <label htmlFor="pago-monto">
                   Valor del pago <span>*</span>
@@ -270,6 +340,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
 
                 <div className="payments-form__input-money">
                   <span>$</span>
+
                   <input
                     id="pago-monto"
                     type="number"
@@ -287,20 +358,39 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
                 <small>El valor no puede superar el saldo pendiente.</small>
               </div>
 
+              {/* Comprobante de pago */}
               <div className="payments-form__group">
-                <label htmlFor="pago-comprobante">Número de comprobante o referencia</label>
+                <label htmlFor="pago-comprobante">Comprobante de pago</label>
 
                 <input
                   id="pago-comprobante"
-                  type="text"
-                  maxLength={255}
-                  value={comprobante}
-                  onChange={(e) => setComprobante(e.target.value)}
-                  placeholder="Número o referencia del comprobante"
+                  type="file"
+                  className="payments-form__file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={manejarComprobante}
                   disabled={guardando}
                 />
+
+                <small>Adjunta una imagen del comprobante. Formatos JPG, PNG o WEBP. Máximo 5 MB.</small>
+
+                {errorComprobante && <small className="payments-form__file-error">{errorComprobante}</small>}
+
+                {/* Previsualización */}
+                {previsualizacion && (
+                  <div className="payments-form__receipt-preview">
+                    <img src={previsualizacion} alt="Previsualización del comprobante de pago" />
+
+                    <button type="button" onClick={eliminarComprobante} disabled={guardando} aria-label="Quitar comprobante">
+                      <X size={16} />
+                      Quitar imagen
+                    </button>
+
+                    <small>{comprobante?.name}</small>
+                  </div>
+                )}
               </div>
 
+              {/* Observaciones */}
               <div className="payments-form__group">
                 <label htmlFor="pago-notas">Observaciones</label>
 
@@ -313,9 +403,11 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
                   placeholder="Información adicional del pago..."
                   disabled={guardando}
                 />
+
                 <small>{notas.length}/255 caracteres</small>
               </div>
 
+              {/* Botones */}
               <div className="payments-form__footer">
                 <button type="button" className="payments-form__button payments-form__button--secondary" onClick={onCerrar} disabled={guardando}>
                   Cancelar
@@ -323,6 +415,7 @@ export default function PagosForm({ onCerrar, onPagoCreado }) {
 
                 <button type="submit" className="payments-form__button payments-form__button--primary" disabled={guardando || cargando || consultandoSaldo || !pedidoSeleccionado}>
                   <CashCoin size={17} />
+
                   {guardando ? "Registrando..." : "Registrar pago"}
                 </button>
               </div>

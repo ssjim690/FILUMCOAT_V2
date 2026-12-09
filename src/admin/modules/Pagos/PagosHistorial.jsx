@@ -1,5 +1,8 @@
-import { X, Calendar, Receipt } from "react-bootstrap-icons";
+import { useState } from "react";
+import { X, Calendar, Receipt, Eye } from "react-bootstrap-icons";
 import "./PagosHistorial.css";
+
+const API_BASE_URL = "http://localhost:3000";
 
 const formatoMoneda = (valor) =>
   new Intl.NumberFormat("es-CO", {
@@ -24,7 +27,23 @@ const formatoFecha = (fecha) => {
   });
 };
 
+// Construir la dirección de la imagen guardada en el servidor
+const obtenerUrlComprobante = (ruta) => {
+  if (!ruta) return "";
+
+  const rutaLimpia = String(ruta).replace(/\\/g, "/").replace(/^\/+/, "");
+
+  const rutaFinal = rutaLimpia.startsWith("uploads/") ? rutaLimpia.substring("uploads/".length) : rutaLimpia;
+
+  return `${API_BASE_URL}/uploads/${rutaFinal
+    .split("/")
+    .map((parte) => encodeURIComponent(parte))
+    .join("/")}`;
+};
+
 export default function PagosHistorial({ idPedido, pagos = [], cargando, onCerrar }) {
+  const [comprobanteSeleccionado, setComprobanteSeleccionado] = useState(null);
+
   const totalVigente = pagos.filter((pago) => pago.pag_estado === "Vigente").reduce((total, pago) => total + Number(pago.pag_monto || 0), 0);
 
   const totalAnulado = pagos.filter((pago) => pago.pag_estado === "Anulado").reduce((total, pago) => total + Number(pago.pag_monto || 0), 0);
@@ -99,7 +118,20 @@ export default function PagosHistorial({ idPedido, pagos = [], cargando, onCerra
                         {pago.pag_comprobante && (
                           <div className="payments-history__observation">
                             <strong>Comprobante:</strong>
-                            <p>{pago.pag_comprobante}</p>
+
+                            <button
+                              type="button"
+                              className="payments-history__receipt-button"
+                              onClick={() =>
+                                setComprobanteSeleccionado({
+                                  url: obtenerUrlComprobante(pago.pag_comprobante),
+                                  id: pago.pag_id_pago,
+                                })
+                              }
+                            >
+                              <Eye size={16} />
+                              Ver comprobante
+                            </button>
                           </div>
                         )}
 
@@ -133,6 +165,25 @@ export default function PagosHistorial({ idPedido, pagos = [], cargando, onCerra
           )}
         </div>
       </div>
+
+      {/* Modal para visualizar el comprobante */}
+      {comprobanteSeleccionado && (
+        <div className="payments-receipt-modal" onClick={() => setComprobanteSeleccionado(null)}>
+          <div className="payments-receipt-modal__content" role="dialog" aria-modal="true" aria-label="Visualización del comprobante" onClick={(e) => e.stopPropagation()}>
+            <div className="payments-receipt-modal__header">
+              <h4>Comprobante del pago #{comprobanteSeleccionado.id}</h4>
+
+              <button type="button" onClick={() => setComprobanteSeleccionado(null)} aria-label="Cerrar comprobante">
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="payments-receipt-modal__body">
+              <img src={comprobanteSeleccionado.url} alt={`Comprobante del pago ${comprobanteSeleccionado.id}`} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

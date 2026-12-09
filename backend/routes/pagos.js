@@ -1,9 +1,13 @@
 const express = require("express");
 const router = express.Router();
 
+const fs = require("fs");
+const path = require("path");
+
 const conexion = require("../database");
 const authMiddleware = require("../middlewares/auth");
 const requirePermission = require("../middlewares/permissions");
+const uploadComprobante = require("../middlewares/uploadComprobante");
 
 // ==================================================
 // UTILIDADES
@@ -33,6 +37,21 @@ function validarMonto(valor) {
   }
 
   return monto;
+}
+
+// Eliminar un comprobante del servidor.
+async function eliminarComprobante(ruta) {
+  if (!ruta) return;
+
+  const archivo = path.join(__dirname, "../uploads", ruta);
+
+  try {
+    await fs.promises.unlink(archivo);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      console.error("No fue posible eliminar el comprobante:", error);
+    }
+  }
 }
 
 // Ejecuta operaciones dentro de una transacción.
@@ -259,122 +278,145 @@ router.get("/pedido/:id", authMiddleware, requirePermission("pagos", "ver"), asy
 // REGISTRAR UN PAGO O ABONO
 // POST /api/pagos
 //
-// Body:
-// {
-//   pag_id_pedido,
-//   pag_id_tipo_pago,
-//   pag_monto,
-//   pag_notas?,
-//   pag_comprobante?
-// }
+// FormData:
+// pag_id_pedido
+// pag_id_tipo_pago
+// pag_monto
+// pag_notas
+// pag_comprobante (archivo opcional)
 // ==================================================
 
-router.post("/", authMiddleware, requirePermission("pagos", "crear"), async (req, res) => {
-  const body = req.body || {};
+router.post(
+  "/",
+  authMiddleware,
+  requirePermission("pagos", "crear"),
+  (req, res, next) => {
+    uploadComprobante.single("pag_comprobante")(req, res, (error) => {
+      if (error) {
+        const mensaje = error.code === "LIMIT_FILE_SIZE" ? "El comprobante no puede superar los 5 MB." : error.message;
 
-  const idPedido = idValido(body.pag_id_pedido);
-  const idTipoPago = idValido(body.pag_id_tipo_pago);
-  const monto = validarMonto(body.pag_monto);
+        return res.status(400).json({
+          ok: false,
+          mensaje,
+        });
+      }
 
-  if (!idPedido) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: "Debes seleccionar un pedido válido.",
+      next();
     });
-  }
+  },
+  async (req, res) => {
+    const body = req.body || {};
 
-  if (!idTipoPago) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: "Debes seleccionar un tipo de pago válido.",
-    });
-  }
+    const idPedido = idValido(body.pag_id_pedido);
+    const idTipoPago = idValido(body.pag_id_tipo_pago);
+    const monto = validarMonto(body.pag_monto);
 
-  if (monto === null) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: "El monto debe ser mayor que cero y tener máximo dos decimales.",
-    });
-  }
+    const rutaComprobante = req.file ? `comprobantes/${req.file.filename}` : null;
 
-  const notas = body.pag_notas ? String(body.pag_notas).trim() : null;
+    // Validar pedido.
+    if (!idPedido) {
+      await eliminarComprobante(rutaComprobante);
 
-  const comprobante = body.pag_comprobante ? String(body.pag_comprobante).trim() : null;
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Debes seleccionar un pedido válido.",
+      });
+    }
 
-  if (notas && notas.length > 255) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: "Las notas no pueden superar los 255 caracteres.",
-    });
-  }
+    // Validar tipo de pago.
+    if (!idTipoPago) {
+      await eliminarComprobante(rutaComprobante);
 
-  if (comprobante && comprobante.length > 255) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: "El comprobante no puede superar los 255 caracteres.",
-    });
-  }
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Debes seleccionar un tipo de pago válido.",
+      });
+    }
 
-  return conTransaccion(req, res, "No fue posible registrar el pago", async (conn, uid) => {
-    // Bloquear el pedido para evitar pagos simultáneos
-    // que superen su valor total.
-    const [pedidos] = await conn.query(
-      `SELECT
+    // Validar monto.
+    if (monto === null) {
+      await eliminarComprobante(rutaComprobante);
+
+      return res.status(400).json({
+        ok: false,
+        mensaje: "El monto debe ser mayor que cero y tener máximo dos decimales.",
+      });
+    }
+
+    const notas = body.pag_notas ? String(body.pag_notas).trim() : null;
+
+    if (notas && notas.length > 255) {
+      await eliminarComprobante(rutaComprobante);
+
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Las notas no pueden superar los 255 caracteres.",
+      });
+    }
+
+    // Registrar el pago dentro de una transacción.
+    const respuesta = await conTransaccion(req, res, "No fue posible registrar el pago", async (conn, uid) => {
+      // Bloquear el pedido para evitar pagos simultáneos
+      // que superen su valor total.
+      const [pedidos] = await conn.query(
+        `SELECT
               ped_id_pedido,
               ped_total,
               ped_estado_pedido
            FROM pedido
            WHERE ped_id_pedido = ?
            FOR UPDATE`,
-      [idPedido],
-    );
+        [idPedido],
+      );
 
-    if (pedidos.length === 0) {
-      throw new ErrorNegocio(404, "El pedido no existe.");
-    }
+      if (pedidos.length === 0) {
+        throw new ErrorNegocio(404, "El pedido no existe.");
+      }
 
-    const pedido = pedidos[0];
+      const pedido = pedidos[0];
 
-    if (pedido.ped_estado_pedido === "Cancelado") {
-      throw new ErrorNegocio(409, "No puedes registrar pagos para un pedido cancelado.");
-    }
+      if (pedido.ped_estado_pedido === "Cancelado") {
+        throw new ErrorNegocio(409, "No puedes registrar pagos para un pedido cancelado.");
+      }
 
-    const [tiposPago] = await conn.query(
-      `SELECT tpag_id_tipo_pago
+      // Verificar que el tipo de pago esté activo.
+      const [tiposPago] = await conn.query(
+        `SELECT tpag_id_tipo_pago
            FROM tipo_pago
            WHERE tpag_id_tipo_pago = ?
              AND tpag_estado = 'Activo'`,
-      [idTipoPago],
-    );
+        [idTipoPago],
+      );
 
-    if (tiposPago.length === 0) {
-      throw new ErrorNegocio(409, "El tipo de pago no existe o no está activo.");
-    }
+      if (tiposPago.length === 0) {
+        throw new ErrorNegocio(409, "El tipo de pago no existe o no está activo.");
+      }
 
-    // Calcular el dinero recibido mediante pagos vigentes.
-    const [[resumen]] = await conn.query(
-      `SELECT COALESCE(SUM(pag_monto), 0) AS total_pagado
+      // Calcular el dinero recibido mediante pagos vigentes.
+      const [[resumen]] = await conn.query(
+        `SELECT COALESCE(SUM(pag_monto), 0) AS total_pagado
            FROM pago
            WHERE pag_id_pedido = ?
              AND pag_tipo_mov = 'Ingreso'
              AND pag_estado = 'Vigente'`,
-      [idPedido],
-    );
+        [idPedido],
+      );
 
-    const totalPedido = Number(pedido.ped_total);
-    const totalPagado = Number(resumen.total_pagado);
-    const saldoPendiente = totalPedido - totalPagado;
+      const totalPedido = Number(pedido.ped_total);
+      const totalPagado = Number(resumen.total_pagado);
+      const saldoPendiente = totalPedido - totalPagado;
 
-    if (saldoPendiente <= 0) {
-      throw new ErrorNegocio(409, "Este pedido ya se encuentra completamente pagado.");
-    }
+      if (saldoPendiente <= 0) {
+        throw new ErrorNegocio(409, "Este pedido ya se encuentra completamente pagado.");
+      }
 
-    if (monto > saldoPendiente + 0.000001) {
-      throw new ErrorNegocio(409, `El monto supera el saldo pendiente de $${saldoPendiente.toFixed(2)}.`);
-    }
+      if (monto > saldoPendiente + 0.000001) {
+        throw new ErrorNegocio(409, `El monto supera el saldo pendiente de $${saldoPendiente.toFixed(2)}.`);
+      }
 
-    const [resultado] = await conn.query(
-      `INSERT INTO pago (
+      // Insertar el pago y la ruta del comprobante.
+      const [resultado] = await conn.query(
+        `INSERT INTO pago (
               pag_id_pedido,
               pag_id_usuario,
               pag_id_tipo_pago,
@@ -385,25 +427,28 @@ router.post("/", authMiddleware, requirePermission("pagos", "crear"), async (req
               pag_estado
            )
            VALUES (?, ?, ?, ?, ?, ?, 'Ingreso', 'Vigente')`,
-      [idPedido, uid, idTipoPago, monto, notas, comprobante],
-    );
+        [idPedido, uid, idTipoPago, monto, notas, rutaComprobante],
+      );
 
-    return {
-      ok: true,
-      mensaje: "Pago registrado correctamente.",
-      id: resultado.insertId,
-    };
-  });
-});
+      return {
+        ok: true,
+        mensaje: "Pago registrado correctamente.",
+        id: resultado.insertId,
+      };
+    });
+
+    // Si la transacción falla, eliminar el archivo subido.
+    if (res.statusCode >= 400 && rutaComprobante) {
+      await eliminarComprobante(rutaComprobante);
+    }
+
+    return respuesta;
+  },
+);
 
 // ==================================================
 // ANULAR UN PAGO
 // PATCH /api/pagos/:id/anular
-//
-// Body:
-// {
-//   motivo: "Motivo de la anulación"
-// }
 // ==================================================
 
 router.patch("/:id/anular", authMiddleware, requirePermission("pagos", "editar"), async (req, res) => {
@@ -436,8 +481,8 @@ router.patch("/:id/anular", authMiddleware, requirePermission("pagos", "editar")
     // Consultar el pago para identificar su pedido.
     const [pagosIniciales] = await conn.query(
       `SELECT pag_id_pedido, pag_tipo_mov
-           FROM pago
-           WHERE pag_id_pago = ?`,
+         FROM pago
+         WHERE pag_id_pago = ?`,
       [idPago],
     );
 
@@ -451,13 +496,12 @@ router.patch("/:id/anular", authMiddleware, requirePermission("pagos", "editar")
       throw new ErrorNegocio(409, "Este módulo solo permite anular pagos de pedidos.");
     }
 
-    // Bloquear primero el pedido, manteniendo el mismo orden
-    // de bloqueo utilizado al registrar pagos.
+    // Bloquear primero el pedido.
     const [pedidos] = await conn.query(
       `SELECT ped_id_pedido
-           FROM pedido
-           WHERE ped_id_pedido = ?
-           FOR UPDATE`,
+         FROM pedido
+         WHERE ped_id_pedido = ?
+         FOR UPDATE`,
       [pagoInicial.pag_id_pedido],
     );
 
@@ -468,9 +512,9 @@ router.patch("/:id/anular", authMiddleware, requirePermission("pagos", "editar")
     // Bloquear y volver a consultar el pago.
     const [pagos] = await conn.query(
       `SELECT pag_estado, pag_id_pedido, pag_tipo_mov
-           FROM pago
-           WHERE pag_id_pago = ?
-           FOR UPDATE`,
+         FROM pago
+         WHERE pag_id_pago = ?
+         FOR UPDATE`,
       [idPago],
     );
 
@@ -494,10 +538,10 @@ router.patch("/:id/anular", authMiddleware, requirePermission("pagos", "editar")
 
     await conn.query(
       `UPDATE pago
-           SET pag_estado = 'Anulado',
-               pag_motivo_anulacion = ?,
-               pag_fecha_anulacion = NOW()
-           WHERE pag_id_pago = ?`,
+         SET pag_estado = 'Anulado',
+             pag_motivo_anulacion = ?,
+             pag_fecha_anulacion = NOW()
+         WHERE pag_id_pago = ?`,
       [motivo, idPago],
     );
 
