@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  obtenerTiposPago,
-  crearTipoPago,
-  actualizarTipoPago,
-  actualizarEstadoTipoPago,
-} from "./tiposPagoService";
+import { obtenerTiposPago, crearTipoPago, actualizarTipoPago, actualizarEstadoTipoPago } from "./tiposPagoService";
 
 import PaymentTypesTable from "./PaymentTypesTable";
 import PaymentTypesForm from "./PaymentTypesForm";
@@ -35,10 +30,7 @@ function mostrarToast(mensaje) {
 // COMPONENTE PRINCIPAL
 // ==================================================
 
-export default function PaymentTypes({
-  modalNuevoAbierto,
-  cerrarModalNuevo,
-}) {
+export default function PaymentTypes({ modalNuevoAbierto, cerrarModalNuevo }) {
   const [tiposPago, setTiposPago] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -82,10 +74,7 @@ export default function PaymentTypes({
       setError("");
 
       if (tipoPagoEditar) {
-        await actualizarTipoPago(
-          tipoPagoEditar.tpag_id_tipo_pago,
-          tipoPago
-        );
+        await actualizarTipoPago(tipoPagoEditar.tpag_id_tipo_pago, tipoPago);
       } else {
         await crearTipoPago(tipoPago);
       }
@@ -110,54 +99,53 @@ export default function PaymentTypes({
   // CAMBIAR ESTADO
   // ==================================================
 
-  async function cambiarEstadoTipoPago(tipoPago) {
-    const estaDeshabilitado =
-      tipoPago.tpag_estado === "Deshabilitado";
 
-    const nuevoEstado = estaDeshabilitado
-      ? "Activo"
-      : "Deshabilitado";
+async function cambiarEstadoTipoPago(tipoPago, nuevoEstado) {
+  const acciones = {
+    Activo: "activar",
+    Inactivo: "inactivar",
+    Deshabilitado: "deshabilitar",
+  };
 
-    const accion = estaDeshabilitado
-      ? "habilitar"
-      : "deshabilitar";
+  const accion = acciones[nuevoEstado];
 
-    const resultado = await Swal.fire({
-      title: `¿${estaDeshabilitado ? "Habilitar" : "Deshabilitar"} tipo de pago?`,
-      text: `¿Deseas ${accion} ${tipoPago.tpag_nombre}?`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: `Sí, ${accion}`,
-      cancelButtonText: "Cancelar",
-      reverseButtons: true,
-      buttonsStyling: false,
-      customClass: {
-        confirmButton: `btn ${estaDeshabilitado ? "btn-success" : "btn-danger"} px-3`,
-        cancelButton: "btn btn-secondary px-3 me-2",
-      },
-    });
+  const resultado = await Swal.fire({
+    title: `¿${accion.charAt(0).toUpperCase() + accion.slice(1)} tipo de pago?`,
+    text: `¿Deseas ${accion} ${tipoPago.tpag_nombre}?`,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: `Sí, ${accion}`,
+    cancelButtonText: "Cancelar",
+    reverseButtons: true,
+    buttonsStyling: false,
+    customClass: {
+      confirmButton: `btn ${
+        nuevoEstado === "Activo" ? "btn-success" : "btn-danger"
+      } px-3`,
+      cancelButton: "btn btn-secondary px-3 me-2",
+    },
+  });
 
-    if (!resultado.isConfirmed) return;
+  if (!resultado.isConfirmed) return;
 
-    try {
-      setError("");
+  try {
+    setError("");
 
-      await actualizarEstadoTipoPago(
-        tipoPago.tpag_id_tipo_pago,
-        nuevoEstado
-      );
+    await actualizarEstadoTipoPago(
+      tipoPago.tpag_id_tipo_pago,
+      nuevoEstado
+    );
 
-      await cargarTiposPago();
+    await cargarTiposPago();
 
-      mostrarToast(
-        estaDeshabilitado
-          ? "El tipo de pago se habilitó correctamente."
-          : "El tipo de pago se deshabilitó correctamente."
-      );
-    } catch (error) {
-      setError(error.message);
-    }
+    mostrarToast(
+      `El tipo de pago se ${accion} correctamente.`
+    );
+  } catch (error) {
+    setError(error.message);
   }
+}
+
 
   // ==================================================
   // CERRAR FORMULARIO
@@ -175,18 +163,15 @@ export default function PaymentTypes({
   // FILTRAR TIPOS DE PAGO
   // ==================================================
 
-const tiposPagoFiltrados = tiposPago.filter((tipoPago) => {
-  const texto = busqueda.toLowerCase();
+  const tiposPagoFiltrados = tiposPago.filter((tipoPago) => {
+    const texto = busqueda.toLowerCase();
 
-  const coincideBusqueda =
-    (tipoPago.tpag_nombre || "").toLowerCase().includes(texto);
+    const coincideBusqueda = (tipoPago.tpag_nombre || "").toLowerCase().includes(texto);
 
-  const coincideEstado =
-    filtroEstado === "Todos" ||
-    tipoPago.tpag_estado === filtroEstado;
+    const coincideEstado = filtroEstado === "Todos" || tipoPago.tpag_estado === filtroEstado;
 
-  return coincideBusqueda && coincideEstado;
-});
+    return coincideBusqueda && coincideEstado;
+  });
 
   // ==================================================
   // RENDERIZADO
@@ -194,17 +179,11 @@ const tiposPagoFiltrados = tiposPago.filter((tipoPago) => {
 
   return (
     <section className="payment-types">
-
       {error && (
         <div className="alert alert-danger" role="alert">
           {error}
 
-          <button
-            type="button"
-            className="btn btn-outline-danger btn-sm ms-3"
-            onClick={cargarTiposPago}
-            disabled={cargando}
-          >
+          <button type="button" className="btn btn-outline-danger btn-sm ms-3" onClick={cargarTiposPago} disabled={cargando}>
             Reintentar
           </button>
         </div>
@@ -212,40 +191,26 @@ const tiposPagoFiltrados = tiposPago.filter((tipoPago) => {
 
       {!cargando && !error && (
         <div className="payment-types__filters">
-
           <div className="payment-types__search">
             <i className="bi bi-search"></i>
 
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Buscar tipos de pago..."
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-            />
+            <input type="text" className="form-control" placeholder="Buscar tipos de pago..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
           </div>
 
           <div className="payment-types__filter">
-            <select
-              className="form-select"
-              value={filtroEstado}
-              onChange={(e) => setFiltroEstado(e.target.value)}
-            >
+            <select className="form-select" value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}>
               <option value="Todos">Todos los estados</option>
               <option value="Activo">Activos</option>
               <option value="Inactivo">Inactivos</option>
               <option value="Deshabilitado">Deshabilitados</option>
             </select>
           </div>
-
         </div>
       )}
 
       {!cargando && !error && (
         <p className="payment-types__results">
-          Mostrando{" "}
-          <strong>{tiposPagoFiltrados.length}</strong> de{" "}
-          <strong>{tiposPago.length}</strong> tipos de pago
+          Mostrando <strong>{tiposPagoFiltrados.length}</strong> de <strong>{tiposPago.length}</strong> tipos de pago
         </p>
       )}
 
@@ -258,23 +223,12 @@ const tiposPagoFiltrados = tiposPago.filter((tipoPago) => {
           <p>Cargando tipos de pago...</p>
         </div>
       ) : !error ? (
-        <PaymentTypesTable
-          tiposPago={tiposPagoFiltrados}
-          onEditar={setTipoPagoEditar}
-          onCambiarEstado={cambiarEstadoTipoPago}
-        />
+        <PaymentTypesTable tiposPago={tiposPagoFiltrados} onEditar={setTipoPagoEditar} onCambiarEstado={cambiarEstadoTipoPago} />
       ) : null}
 
       {(modalNuevoAbierto || tipoPagoEditar) && (
-        <PaymentTypesForm
-          onGuardar={guardarTipoPago}
-          onCancelar={cerrarFormulario}
-          guardando={guardando}
-          tipoPagoInicial={tipoPagoEditar}
-          modoEdicion={Boolean(tipoPagoEditar)}
-        />
+        <PaymentTypesForm onGuardar={guardarTipoPago} onCancelar={cerrarFormulario} guardando={guardando} tipoPagoInicial={tipoPagoEditar} modoEdicion={Boolean(tipoPagoEditar)} />
       )}
-
     </section>
   );
 }

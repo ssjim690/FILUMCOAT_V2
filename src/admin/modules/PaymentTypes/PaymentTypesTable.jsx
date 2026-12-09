@@ -25,7 +25,7 @@ export default function PaymentTypesTable({ tiposPago, onEditar, onCambiarEstado
 
         <tbody>
           {tiposPago.map((tipoPago) => {
-            const estaDeshabilitado = tipoPago.tpag_estado === "Deshabilitado";
+            const estado = tipoPago.tpag_estado;
 
             return (
               <tr key={tipoPago.tpag_id_tipo_pago}>
@@ -34,9 +34,7 @@ export default function PaymentTypesTable({ tiposPago, onEditar, onCambiarEstado
                 <td className="fw-semibold">{tipoPago.tpag_nombre}</td>
 
                 <td>
-                  <span className={`badge ${tipoPago.tpag_estado === "Activo" ? "text-bg-success" : tipoPago.tpag_estado === "Inactivo" ? "text-bg-warning" : "text-bg-danger"}`}>
-                    {tipoPago.tpag_estado}
-                  </span>
+                  <span className={`badge ${estado === "Activo" ? "text-bg-success" : estado === "Inactivo" ? "text-bg-warning" : "text-bg-danger"}`}>{estado}</span>
                 </td>
 
                 <td className="text-center">
@@ -52,16 +50,44 @@ export default function PaymentTypesTable({ tiposPago, onEditar, onCambiarEstado
                       <i className="bi bi-pencil-square"></i>
                     </button>
 
-                    {/* HABILITAR / DESHABILITAR */}
-                    <button
-                      type="button"
-                      className={`btn btn-sm ${estaDeshabilitado ? "payment-types__enable-button" : "payment-types__disable-button"}`}
-                      onClick={() => onCambiarEstado(tipoPago)}
-                      title={estaDeshabilitado ? "Habilitar tipo de pago" : "Deshabilitar tipo de pago"}
-                      aria-label={estaDeshabilitado ? `Habilitar ${tipoPago.tpag_nombre}` : `Deshabilitar ${tipoPago.tpag_nombre}`}
-                    >
-                      <i className={`bi ${estaDeshabilitado ? "bi-check-circle" : "bi-slash-circle"}`}></i>
-                    </button>
+                    {/* ACTIVAR */}
+                    {estado !== "Activo" && (
+                      <button
+                        type="button"
+                        className="btn btn-sm payment-types__enable-button"
+                        onClick={() => onCambiarEstado(tipoPago, "Activo")}
+                        title="Activar tipo de pago"
+                        aria-label={`Activar ${tipoPago.tpag_nombre}`}
+                      >
+                        <i className="bi bi-check-circle"></i>
+                      </button>
+                    )}
+
+                    {/* INACTIVAR */}
+                    {estado === "Activo" && (
+                      <button
+                        type="button"
+                        className="btn btn-sm payment-types__disable-button"
+                        onClick={() => onCambiarEstado(tipoPago, "Inactivo")}
+                        title="Inactivar tipo de pago"
+                        aria-label={`Inactivar ${tipoPago.tpag_nombre}`}
+                      >
+                        <i className="bi bi-pause-circle"></i>
+                      </button>
+                    )}
+
+                    {/* DESHABILITAR */}
+                    {estado !== "Deshabilitado" && (
+                      <button
+                        type="button"
+                        className="btn btn-sm payment-types__disable-button"
+                        onClick={() => onCambiarEstado(tipoPago, "Deshabilitado")}
+                        title="Deshabilitar tipo de pago"
+                        aria-label={`Deshabilitar ${tipoPago.tpag_nombre}`}
+                      >
+                        <i className="bi bi-slash-circle"></i>
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
