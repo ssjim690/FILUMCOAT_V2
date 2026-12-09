@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
 // prettier-ignore
-import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, List, ArrowUpRight, ThreeDots, PlusLg, Calendar3, CheckCircle, ClockHistory, ExclamationTriangle, X, Tools, Box} from "react-bootstrap-icons";
+import { Bell, BoxSeam, Cart3, People, HouseDoor, Gear, Search, BoxArrowRight, List, ArrowUpRight, ThreeDots, PlusLg, Calendar3, CheckCircle, ClockHistory, ExclamationTriangle, X, Tools, Box, CreditCard } from "react-bootstrap-icons";
 
 import { cerrarSesion as cerrarSesionAdmin, obtenerSesion, obtenerIniciales } from "@/admin/auth/session";
 import { ROLES_LABELS } from "@/admin/auth/roles";
@@ -23,6 +23,8 @@ import { usePendingRequests } from "@/admin/modules/Requests/usePendingRequests"
 import Orders from "@/admin/modules/Orders/Orders";
 import ServiceOrders from "@/admin/modules/ServiceOrders/ServiceOrders";
 
+import PaymentTypes from "@/admin/modules/PaymentTypes/PaymentTypes";
+
 const secciones = [
   { id: "dashboard", modulo: "dashboard", label: "Dashboard", icon: HouseDoor },
   { id: "clientes", modulo: "clientes", label: "Clientes", icon: People },
@@ -39,6 +41,8 @@ const secciones = [
   { id: "usuarios", modulo: "usuarios", label: "Usuarios", icon: People },
   { id: "remisiones", modulo: "remisiones", label: "Remisiones", icon: ArrowUpRight },
   { id: "accesos", modulo: "accesos", label: "Accesos", icon: Key },
+
+  { id: "tipos-pago", modulo: "tipos_pago", label: "Tipos de pago", icon: CreditCard },
 ];
 
 const titulos = {
@@ -56,6 +60,8 @@ const titulos = {
   usuarios: ["Usuarios", "Administra los usuarios del panel y su acceso al sistema."],
   remisiones: ["Remisiones", "Gestiona las remisiones y sus movimientos asociados."],
   accesos: ["Accesos al catálogo", "Códigos de acceso al catálogo web de cada cliente."],
+
+  "tipos-pago": ["Tipos de pago", "Consulta y administra los métodos de pago disponibles en FILUMCOAT."],
 };
 
 export default function AdminDashboard() {
@@ -72,6 +78,8 @@ export default function AdminDashboard() {
   const [modalNuevoClienteAbierto, setModalNuevoClienteAbierto] = useState(false);
   const [modalNuevoProductoAbierto, setModalNuevoProductoAbierto] = useState(false);
   const [modalNuevaVarianteAbierto, setModalNuevaVarianteAbierto] = useState(false);
+
+  const [modalNuevoTipoPagoAbierto, setModalNuevoTipoPagoAbierto] = useState(false);
 
   const [modalGenerarAccesoAbierto, setModalGenerarAccesoAbierto] = useState(false);
 
@@ -324,6 +332,11 @@ export default function AdminDashboard() {
                 <PlusLg className="me-2" />
                 Registrar orden
               </button>
+            ) : seccionActiva === "tipos-pago" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevoTipoPagoAbierto(true)}>
+                <PlusLg className="me-2" />
+                Nuevo tipo de pago
+              </button>
             ) : seccionActiva === "servicios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => {}}>
                 <PlusLg className="me-2" />
@@ -361,6 +374,8 @@ export default function AdminDashboard() {
               onExportarPDF={setExportarPDF}
             />
           )}
+
+          {seccionActiva === "tipos-pago" && <PaymentTypes modalNuevoAbierto={modalNuevoTipoPagoAbierto} cerrarModalNuevo={() => setModalNuevoTipoPagoAbierto(false)} />}
 
           {seccionActiva === "inventario" && (
             <section className="admin-placeholder-grid">

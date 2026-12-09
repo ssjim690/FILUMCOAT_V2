@@ -21,6 +21,7 @@ const MODULOS = [
     "usuarios",
     "remisiones",
     "accesos",
+    "tipos_pago",
 ];
 
 const MAPEO_PERMISOS = {
@@ -34,6 +35,7 @@ const MAPEO_PERMISOS = {
     "Acceso a órdenes de servicio": "ordenes",
     "Acceso a usuarios": "usuarios",
     "Acceso a remisiones": "remisiones",
+    "Acceso a tipos de pago": "tipos_pago",
 };
 
 function createEmptyPermissions() {
@@ -68,18 +70,22 @@ function buildPermissions(permissionNames, roleId) {
         eliminar: false,
     };
 
-    const roleIdNumber = Number(roleId);
-    if (roleIdNumber === 1) {
-        for (const modulo of MODULOS) {
-            permisos[modulo] = {
-                ver: true,
-                crear: false,
-                editar: false,
-                eliminar: false,
-            };
-        }
-        return permisos;
+
+const roleIdNumber = Number(roleId);
+
+if (roleIdNumber === 1) {
+    for (const modulo of MODULOS) {
+        permisos[modulo] = {
+            ver: true,
+            crear: true,
+            editar: true,
+            eliminar: true,
+        };
     }
+
+    return permisos;
+}
+
 
     const nombresUnicos = new Set(
         (permissionNames || []).map((nombre) => String(nombre || "").trim()).filter(Boolean),
