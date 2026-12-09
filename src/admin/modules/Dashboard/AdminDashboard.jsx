@@ -77,6 +77,8 @@ export default function AdminDashboard() {
 
   const [modalNuevoPedidoAbierto, setModalNuevoPedidoAbierto] = useState(false);
 
+  const [modalNuevaOrdenAbierto, setModalNuevaOrdenAbierto] = useState(false);
+
   const nombreUsuario = sesion?.nombre ?? "Usuario";
   const inicialesUsuario = obtenerIniciales(sesion?.nombre);
   const rolUsuario = ROLES_LABELS[sesion?.rol] ?? "Sin rol";
@@ -317,7 +319,12 @@ export default function AdminDashboard() {
                   Nuevo pedido
                 </button>
               </div>
-            ) : seccionActiva === "requests" ? null : seccionActiva === "ordenes" ? null : seccionActiva === "servicios" ? (
+            ) : seccionActiva === "requests" ? null : seccionActiva === "ordenes" ? (
+              <button type="button" className="btn btn-primary admin-primary-action" onClick={() => setModalNuevaOrdenAbierto(true)}>
+                <PlusLg className="me-2" />
+                Registrar orden
+              </button>
+            ) : seccionActiva === "servicios" ? (
               <button type="button" className="btn btn-primary admin-primary-action" onClick={() => {}}>
                 <PlusLg className="me-2" />
                 Nueva acción
@@ -403,7 +410,7 @@ export default function AdminDashboard() {
 
           {seccionActiva === "requests" && <Requests />}
 
-          {seccionActiva === "ordenes" && <ServiceOrders />}
+          {seccionActiva === "ordenes" && <ServiceOrders modalNuevoAbierto={modalNuevaOrdenAbierto} cerrarModalNuevo={() => setModalNuevaOrdenAbierto(false)} />}
 
           {seccionActiva === "usuarios" && <Users modalNuevoAbierto={modalNuevoUsuarioAbierto} cerrarModalNuevo={() => setModalNuevoUsuarioAbierto(false)} />}
 

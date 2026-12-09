@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowClockwise, Inbox, Search, Eye } from "react-bootstrap-icons";
+import { ArrowClockwise, Inbox, Search, Eye, Plus } from "react-bootstrap-icons";
 import { obtenerToken } from "@/admin/auth/session";
 import ServiceOrderModal from "./ServiceOrderModal";
+import ServiceOrderFormModal from "./ServiceOrderFormModal";
 
 import "./ServiceOrders.css";
 
@@ -76,13 +77,14 @@ function Badge({ mapa, valor }) {
   return <span className={`sor-badge sor-badge--${estado.clase}`}>{estado.label}</span>;
 }
 
-export default function ServiceOrders() {
+export default function ServiceOrders({ modalNuevoAbierto, cerrarModalNuevo }) {
   const [ordenes, setOrdenes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [ordenSeleccionada, setOrdenSeleccionada] = useState(null);
   const cerrarModal = useCallback(() => {
     setOrdenSeleccionada(null);
   }, []);
+
   const [error, setError] = useState("");
   const [tab, setTab] = useState("Todos");
   const [busqueda, setBusqueda] = useState("");
@@ -312,6 +314,7 @@ export default function ServiceOrders() {
         )}
       </div>
       {ordenSeleccionada !== null && <ServiceOrderModal id={ordenSeleccionada} api={api} onClose={cerrarModal} />}
+      {modalNuevoAbierto && <ServiceOrderFormModal api={api} onClose={cerrarModalNuevo} onCreated={cargar} />}
     </div>
   );
 }

@@ -227,7 +227,15 @@ function validarLineas(items, permitirCeroDecimalEnExistentes = false) {
             );
         }
 
+        if (tieneCantidad !== tieneValor) {
+            throw new ErrorNegocio(
+                400,
+                `Debes ingresar tanto la cantidad como el valor unitario de ${nombre}, o dejar ambos vacíos para ingresar el subtotal manualmente.`
+            );
+        }
+
         let subtotalPesos;
+
         if (tieneCantidad && tieneValor) {
             subtotalPesos = valorUnitarioPesos * BigInt(cantidad);
         } else {
@@ -236,8 +244,12 @@ function validarLineas(items, permitirCeroDecimalEnExistentes = false) {
                 `El subtotal de ${nombre}`,
                 permitirCeroDecimalEnExistentes,
             );
+
             if (subtotalPesos === null) {
-                throw new ErrorNegocio(400, `El subtotal de ${nombre} es obligatorio cuando falte cantidad o valor unitario.`);
+                throw new ErrorNegocio(
+                    400,
+                    `El subtotal de ${nombre} es obligatorio cuando no se ingresan cantidad y valor unitario.`
+                );
             }
         }
 
