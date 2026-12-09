@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowClockwise, Inbox, Search, Eye, Plus } from "react-bootstrap-icons";
+import { ArrowClockwise, Inbox, Search, Eye, PencilSquare } from "react-bootstrap-icons";
 import { obtenerToken } from "@/admin/auth/session";
 import ServiceOrderModal from "./ServiceOrderModal";
 import ServiceOrderFormModal from "./ServiceOrderFormModal";
@@ -80,9 +80,14 @@ function Badge({ mapa, valor }) {
 export default function ServiceOrders({ modalNuevoAbierto, cerrarModalNuevo }) {
   const [ordenes, setOrdenes] = useState([]);
   const [cargando, setCargando] = useState(true);
+
   const [ordenSeleccionada, setOrdenSeleccionada] = useState(null);
+  const [ordenEditando, setOrdenEditando] = useState(null);
   const cerrarModal = useCallback(() => {
     setOrdenSeleccionada(null);
+  }, []);
+  const cerrarModalEdicion = useCallback(() => {
+    setOrdenEditando(null);
   }, []);
 
   const [error, setError] = useState("");
@@ -281,15 +286,32 @@ export default function ServiceOrders({ modalNuevoAbierto, cerrarModalNuevo }) {
                       )}
                     </td>
                     <td className="text-center">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-primary"
-                        onClick={() => setOrdenSeleccionada(orden.oser_id_orden_servicio)}
-                        title="Ver detalle"
-                        aria-label={`Ver detalle de ${orden.oser_consecutivo}`}
-                      >
-                        <Eye />
-                      </button>
+                      <div className="d-flex justify-content-center gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary"
+                          onClick={() => setOrdenSeleccionada(orden.oser_id_orden_servicio)}
+                          title="Ver detalle"
+                          aria-label={`Ver detalle de ${orden.oser_consecutivo}`}
+                        >
+                          <Eye />
+                        </button>
+
+                        {(orden.oser_estado === "Pendiente" || orden.oser_estado === "En_proceso") && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            onClick={() => {
+                              setOrdenSeleccionada(null);
+                              setOrdenEditando(orden.oser_id_orden_servicio);
+                            }}
+                            title="Editar orden"
+                            aria-label={`Editar ${orden.oser_consecutivo}`}
+                          >
+                            <PencilSquare />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -315,6 +337,7 @@ export default function ServiceOrders({ modalNuevoAbierto, cerrarModalNuevo }) {
       </div>
       {ordenSeleccionada !== null && <ServiceOrderModal id={ordenSeleccionada} api={api} onClose={cerrarModal} />}
       {modalNuevoAbierto && <ServiceOrderFormModal api={api} onClose={cerrarModalNuevo} onCreated={cargar} />}
+      {ordenEditando !== null && <ServiceOrderFormModal api={api} ordenId={ordenEditando} onClose={cerrarModalEdicion} onUpdated={cargar} />}
     </div>
   );
 }

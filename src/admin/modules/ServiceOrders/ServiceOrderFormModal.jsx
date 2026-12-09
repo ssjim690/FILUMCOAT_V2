@@ -19,13 +19,14 @@ const limpiarPesos = (valor) => valor.replace(/\D/g, "");
 
 const crearItem = (id) => ({
   id,
+  detalleId: null,
   nombre: "",
   cantidad: "",
   valor_unitario: "",
   subtotal: "",
 });
 
-export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
+export default function ServiceOrderFormModal({ api, onClose, onCreated, ordenId = null, onUpdated }) {
   const siguienteId = useRef(3);
   const errorRef = useRef(null);
 
@@ -39,6 +40,14 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
   const [descuento, setDescuento] = useState("0");
   const [notas, setNotas] = useState("");
   const [items, setItems] = useState([crearItem(1), crearItem(2)]);
+
+  const [cargandoOrden, setCargandoOrden] = useState(false);
+  const [estadoOriginal, setEstadoOriginal] = useState("");
+  const [estadoDestino, setEstadoDestino] = useState("Pendiente");
+
+  const esEdicion = Boolean(ordenId);
+  const esEnProceso = estadoOriginal === "En_proceso";
+  const camposBloqueados = esEdicion && esEnProceso;
 
   const itemsActivos = items.filter((item) => {
     const cantidadVacia = item.cantidad.trim() === "";
@@ -101,6 +110,56 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
 
     cargarOpciones();
   }, [api]);
+
+  useEffect(() => {
+    if (!ordenId) return;
+
+    let activo = true;
+
+    const cargarOrden = async () => {
+      try {
+        setCargandoOrden(true);
+        setError("");
+
+        const orden = await api(`/${ordenId}`);
+
+        if (!activo) return;
+
+        setIdCliente(String(orden.oser_id_cliente));
+        setIdServicio(String(orden.oser_id_servicio));
+        setDescuento(String(orden.oser_descuento ?? 0));
+        setNotas(orden.oser_notas ?? "");
+
+        setEstadoOriginal(orden.oser_estado);
+        setEstadoDestino(orden.oser_estado);
+
+        const itemsCargados = (orden.items ?? []).map((item) => ({
+          id: item.deto_id_detalle_orden,
+          detalleId: item.deto_id_detalle_orden,
+          nombre: item.deto_nombre_producto ?? "",
+          cantidad: item.deto_cantidad == null ? "" : String(item.deto_cantidad),
+          valor_unitario: item.deto_valor_unitario == null ? "" : String(Math.round(Number(item.deto_valor_unitario))),
+          subtotal: String(Math.round(Number(item.deto_subtotal))),
+        }));
+
+        siguienteId.current = Math.max(0, ...itemsCargados.map((item) => Number(item.id) || 0)) + 1;
+
+        setItems([...itemsCargados, crearItem(siguienteId.current++)]);
+      } catch (error) {
+        if (activo) {
+          setError(error.message || "No fue posible cargar la orden.");
+        }
+      } finally {
+        if (activo) setCargandoOrden(false);
+      }
+    };
+
+    cargarOrden();
+
+    return () => {
+      activo = false;
+    };
+  }, [ordenId, api]);
 
   useEffect(() => {
     const manejarEscape = (event) => {
@@ -235,6 +294,13 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
   };
 
   const validarFormulario = () => {
+    if (notas.length > 500) {
+      return "Las notas no pueden superar los 500 caracteres.";
+    }
+
+    if (esEdicion && esEnProceso) {
+      return "";
+    }
     if (!idCliente) {
       return "Selecciona un cliente.";
     }
@@ -247,10 +313,6 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
 
     if (descuento.trim() === "" || !Number.isInteger(porcentaje) || porcentaje < 0 || porcentaje > 100) {
       return "El descuento debe ser un número entero entre 0 y 100.";
-    }
-
-    if (notas.length > 500) {
-      return "Las notas no pueden superar los 500 caracteres.";
     }
 
     if (itemsActivos.length === 0) {
@@ -334,38 +396,81 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
     try {
       setGuardando(true);
 
-      const resultado = await api("", {
-        method: "POST",
-        body: JSON.stringify({
-          id_cliente: Number(idCliente),
-          id_servicio: Number(idServicio),
-          descuento: Number(descuento),
-          notas: notas.trim(),
-          items: itemsActivos.map((item) => {
-            const cantidadVacia = item.cantidad.trim() === "";
-            const valorVacio = item.valor_unitario.trim() === "";
+      let resultado;
 
-            return {
+      if (ordenId) {
+        let datosActualizacion;
+
+        if (estadoOriginal === "En_proceso") {
+          datosActualizacion = {
+            notas: notas.trim(),
+            estado: estadoDestino,
+          };
+        } else {
+          datosActualizacion = {
+            id_cliente: Number(idCliente),
+            id_servicio: Number(idServicio),
+            descuento: Number(descuento),
+            notas: notas.trim(),
+            estado: estadoDestino,
+            items: itemsActivos.map((item) => ({
+              deto_id_detalle_orden: item.detalleId ?? undefined,
               nombre: item.nombre.trim(),
-              cantidad: cantidadVacia ? null : Number(item.cantidad),
-              valor_unitario: valorVacio ? null : Number(item.valor_unitario),
+              cantidad: item.cantidad.trim() === "" ? null : Number(item.cantidad),
+              valor_unitario: item.valor_unitario.trim() === "" ? null : Number(item.valor_unitario),
               subtotal: calcularSubtotalItem(item),
-            };
+            })),
+          };
+        }
+
+        resultado = await api(`/${ordenId}`, {
+          method: "PUT",
+          body: JSON.stringify(datosActualizacion),
+        });
+
+        setExito(resultado.mensaje || "La orden fue actualizada correctamente.");
+
+        if (onUpdated) {
+          try {
+            await onUpdated();
+          } catch (err) {
+            console.error("No fue posible actualizar el listado:", err);
+          }
+        }
+      } else {
+        resultado = await api("", {
+          method: "POST",
+          body: JSON.stringify({
+            id_cliente: Number(idCliente),
+            id_servicio: Number(idServicio),
+            descuento: Number(descuento),
+            notas: notas.trim(),
+            items: itemsActivos.map((item) => {
+              const cantidadVacia = item.cantidad.trim() === "";
+              const valorVacio = item.valor_unitario.trim() === "";
+
+              return {
+                nombre: item.nombre.trim(),
+                cantidad: cantidadVacia ? null : Number(item.cantidad),
+                valor_unitario: valorVacio ? null : Number(item.valor_unitario),
+                subtotal: calcularSubtotalItem(item),
+              };
+            }),
           }),
-        }),
-      });
+        });
 
-      setExito(resultado.mensaje || `La orden ${resultado.consecutivo || ""} fue registrada correctamente.`);
+        setExito(resultado.mensaje || `La orden ${resultado.consecutivo || ""} fue registrada correctamente.`);
 
-      if (onCreated) {
-        try {
-          await onCreated();
-        } catch (err) {
-          console.error("No fue posible actualizar el listado:", err);
+        if (onCreated) {
+          try {
+            await onCreated();
+          } catch (err) {
+            console.error("No fue posible actualizar el listado:", err);
+          }
         }
       }
     } catch (err) {
-      setError(err.message || "No fue posible registrar la orden.");
+      setError(err.message || "No fue posible guardar la orden.");
     } finally {
       setGuardando(false);
     }
@@ -384,8 +489,8 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
       <div className="sor-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="sor-form-title">
         <div className="sor-modal__header">
           <div>
-            <h2 id="sor-form-title">Registrar orden de servicio</h2>
-            <p>Ingresa la información de la nueva orden.</p>
+            <h2 id="sor-form-title">{esEdicion ? "Editar orden de servicio" : "Registrar orden de servicio"}</h2>
+            <p>{esEdicion ? "Modifica la información permitida de la orden." : "Ingresa la información de la nueva orden."}</p>
           </div>
 
           <button type="button" className="sor-icon-btn" onClick={onClose} disabled={guardando} aria-label="Cerrar">
@@ -396,7 +501,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
         <div className="sor-modal__body">
           {exito ? (
             <div className="alert alert-success mb-0">
-              <h5 className="mb-2">Orden registrada correctamente</h5>
+              <h5 className="mb-2">{esEdicion ? "Orden actualizada correctamente" : "Orden registrada correctamente"}</h5>
               <p className="mb-3">{exito}</p>
 
               <button type="button" className="btn btn-success" onClick={onClose}>
@@ -411,8 +516,8 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                 </div>
               )}
 
-              {cargandoOpciones ? (
-                <p className="text-center py-4">Cargando clientes y servicios...</p>
+              {cargandoOpciones || cargandoOrden ? (
+                <p className="text-center py-4">{cargandoOrden ? "Cargando orden de servicio..." : "Cargando clientes y servicios..."}</p>
               ) : (
                 <>
                   <div className="row g-3 mb-4">
@@ -421,7 +526,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                         Cliente *
                       </label>
 
-                      <select id="sor-cliente" className="form-select" value={idCliente} onChange={(e) => setIdCliente(e.target.value)} required>
+                      <select id="sor-cliente" className="form-select" value={idCliente} onChange={(e) => setIdCliente(e.target.value)} disabled={camposBloqueados} required>
                         <option value="">Seleccionar cliente</option>
 
                         {clientes.map((cliente) => (
@@ -437,7 +542,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                         Servicio *
                       </label>
 
-                      <select id="sor-servicio" className="form-select" value={idServicio} onChange={(e) => setIdServicio(e.target.value)} required>
+                      <select id="sor-servicio" className="form-select" value={idServicio} onChange={(e) => setIdServicio(e.target.value)} disabled={camposBloqueados} required>
                         <option value="">Seleccionar servicio</option>
 
                         {servicios.map((servicio) => (
@@ -471,6 +576,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                               maxLength={150}
                               value={item.nombre}
                               onChange={(e) => actualizarItem(item.id, "nombre", e.target.value)}
+                              disabled={camposBloqueados}
                               placeholder="Ej. Pieza metálica"
                             />
                           </div>
@@ -486,6 +592,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                               value={item.cantidad}
                               onChange={(e) => actualizarItem(item.id, "cantidad", e.target.value)}
                               onWheel={(e) => e.currentTarget.blur()}
+                              disabled={camposBloqueados}
                               placeholder="—"
                             />
                           </div>
@@ -498,6 +605,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                               className="form-control"
                               value={formatearPesos(item.valor_unitario)}
                               onChange={(e) => manejarCambioMonetario(e, item.id, "valor_unitario")}
+                              disabled={camposBloqueados}
                               placeholder="—"
                             />
                           </div>
@@ -512,7 +620,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                               onChange={(e) => manejarCambioMonetario(e, item.id, "subtotal")}
                               placeholder={subtotalAutomatico ? "Calculado" : "Subtotal manual"}
                               readOnly={subtotalAutomatico}
-                              disabled={!cantidadYValorCompletos && (item.cantidad.trim() !== "" || item.valor_unitario.trim() !== "")}
+                              disabled={camposBloqueados || (!cantidadYValorCompletos && (item.cantidad.trim() !== "" || item.valor_unitario.trim() !== ""))}
                             />
                           </div>
 
@@ -523,6 +631,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                                 className="btn btn-outline-danger btn-sm"
                                 onClick={() => eliminarItem(item.id)}
                                 aria-label={`Eliminar elemento ${index + 1}`}
+                                disabled={camposBloqueados}
                                 title="Eliminar elemento"
                               >
                                 <Trash />
@@ -548,6 +657,7 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                         max="100"
                         step="1"
                         value={descuento}
+                        disabled={camposBloqueados}
                         onChange={(e) => setDescuento(e.target.value)}
                         onWheel={(e) => e.currentTarget.blur()}
                       />
@@ -568,6 +678,27 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
                         placeholder="Observaciones de la orden..."
                       />
                     </div>
+                    {esEdicion && (
+                      <div className="col-md-6">
+                        <label className="form-label" htmlFor="sor-estado">
+                          Estado de la orden
+                        </label>
+
+                        <select id="sor-estado" className="form-select" value={estadoDestino} onChange={(e) => setEstadoDestino(e.target.value)}>
+                          {estadoOriginal === "Pendiente" ? (
+                            <>
+                              <option value="Pendiente">Pendiente</option>
+                              <option value="En_proceso">En proceso</option>
+                            </>
+                          ) : (
+                            <>
+                              <option value="En_proceso">En proceso</option>
+                              <option value="Listo">Listo</option>
+                            </>
+                          )}
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   <div className="border rounded p-3 mt-4">
@@ -609,8 +740,8 @@ export default function ServiceOrderFormModal({ api, onClose, onCreated }) {
               Cancelar
             </button>
 
-            <button type="submit" form="sor-register-form" className="sor-btn sor-btn--primary" disabled={guardando || cargandoOpciones}>
-              {guardando ? "Registrando..." : "Registrar orden"}
+            <button type="submit" form="sor-register-form" className="sor-btn sor-btn--primary" disabled={guardando || cargandoOpciones || cargandoOrden}>
+              {guardando ? (esEdicion ? "Guardando cambios..." : "Registrando...") : esEdicion ? "Guardar cambios" : "Registrar orden"}
             </button>
           </div>
         )}
